@@ -39,10 +39,15 @@ import {
   loadExamAttemptsForStudent,
   setChapterStudyStatus,
 } from '../utils/v3Storage';
-import {ResilientImage} from './ResilientImage';
+import {HardwareArtwork} from './HardwareArtworks';
 import {ChapterIllustration} from './ChapterIllustrations';
 import {ExamDiagram} from './ExamDiagrams';
-import {APPLE_EASE, APPLE_SPRING, AnimatedNumber} from './FluidPrimitives';
+import {
+  APPLE_EASE,
+  APPLE_SPRING,
+  AnimatedNumber,
+  KineticScrambleText,
+} from './FluidPrimitives';
 
 interface SubjectTrackerSectionProps {
   selectedSubjectId?: SubjectId;
@@ -57,6 +62,8 @@ interface SubjectTrackerSectionProps {
   onResetSubject: (subjectId: SubjectId) => void;
   onEnterExamHallForSubject: (subjectId: SubjectId) => void;
   onOpenThreeLab?: (sceneId: SubjectId) => void;
+  onOpenInteractiveLab?: (chapterId: string) => void;
+  onOpenSubjectLab?: (subjectId: SubjectId) => void;
 }
 
 const CHAPTER_STUDY_STATUS_OPTIONS: ChapterStudyStatus[] = [
@@ -99,6 +106,8 @@ export function SubjectTrackerSection({
   onResetSubject,
   onEnterExamHallForSubject,
   onOpenThreeLab,
+  onOpenInteractiveLab,
+  onOpenSubjectLab,
 }: SubjectTrackerSectionProps) {
   const [activeSubjectId, setActiveSubjectId] = useState<SubjectId>(
     selectedSubjectId ?? 'physics',
@@ -246,21 +255,19 @@ export function SubjectTrackerSection({
   return (
     <section aria-labelledby="tracker-heading" className="space-y-8">
       {/* Header & Overall PCMB Progress Summary */}
-      <div className="bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-xl p-6 sm:p-8 apple-surface">
+      <div className="bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_rgba(30,27,24,0.05)] apple-surface">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div>
-            <div className="flex items-center gap-3 text-xs font-medium tracking-[0.12em] text-[#A64B33] dark:text-[#D4785E]">
+            <div className="flex items-center gap-3 text-xs font-mono font-medium tracking-[0.12em] uppercase text-[#A64B33] dark:text-[#D4785E]">
               <span className="w-5 h-px bg-[#A64B33] dark:bg-[#D4785E] shrink-0" aria-hidden="true" />
               <span>CBSE Class 12 Syllabus · Study Library, Diagrams &amp; Chapter Matrix</span>
             </div>
             <h1
               id="tracker-heading"
               className="mt-2.5 text-2xl sm:text-3xl font-semibold tracking-tight text-[#1E1B18] dark:text-[#F5F2EB]"
+              style={{fontFamily: 'var(--font-display)'}}
             >
-              PCMB Subject{' '}
-              <em className="italic font-medium text-[#A64B33] dark:text-[#D4785E]">
-                Tracker
-              </em>
+              <KineticScrambleText text="PCMB Subject" accentTail="Tracker." intervalMs={11000} />
             </h1>
             <p className="mt-2 text-sm sm:text-base text-[#575048] dark:text-[#CBC3B6] max-w-[65ch]">
               Check off completed chapters, inspect dedicated NCERT Formula, Derivation,
@@ -272,7 +279,7 @@ export function SubjectTrackerSection({
           <div className="flex flex-wrap items-center gap-6 sm:gap-8 pt-4 lg:pt-0 border-t lg:border-t-0 border-[#DDD6C7] dark:border-[#332E28]">
             <div>
               <p className="text-xs text-[#787066] dark:text-[#9C9387]">Overall PCMB</p>
-              <p className="mt-1 text-2xl font-semibold text-[#1E1B18] dark:text-[#F5F2EB] font-mono tabular-nums">
+              <p className="mt-1 text-2xl font-semibold text-[#A64B33] dark:text-[#D4785E] font-mono tabular-nums">
                 <AnimatedNumber value={overallPercent} suffix="%" />
               </p>
             </div>
@@ -317,17 +324,17 @@ export function SubjectTrackerSection({
                   onSelectSubject?.(subject.id);
                 }}
                 aria-pressed={isSelected}
-                className={`relative text-left p-4 rounded-xl border transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A64B33] ${
+                className={`relative text-left p-4 rounded-2xl border transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A64B33] dark:focus-visible:outline-[#D4785E] ${
                   isSelected
-                    ? 'bg-[#ECE6D9] dark:bg-[#28231F] border-[#A64B33] dark:border-[#D4785E]'
-                    : 'bg-[#F5F2EB] dark:bg-[#161412] border-[#DDD6C7] dark:border-[#332E28] hover:border-[#B8AF9F] dark:hover:border-[#4A423A]'
+                    ? 'bg-[#F9ECE8] dark:bg-[#D4785E]/12 border-[#A64B33] dark:border-[#D4785E] shadow-[0_8px_24px_rgba(166,75,51,0.12)]'
+                    : 'bg-[#F2EDE2] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] hover:border-[#A64B33]/50 dark:hover:border-[#D4785E]/50'
                 }`}
               >
                 {isSelected && (
                   <motion.span
                     layoutId="tracker-active-subject-accent"
                     transition={APPLE_SPRING}
-                    className="absolute inset-x-4 top-0 h-[2px] rounded-b-full bg-[#A64B33] dark:bg-[#D4785E]"
+                    className="absolute inset-x-4 top-0 h-[2.5px] rounded-b-full bg-[#A64B33] dark:bg-[#D4785E]"
                   />
                 )}
                 <div className="flex items-center justify-between gap-2">
@@ -367,7 +374,7 @@ export function SubjectTrackerSection({
                     transition={{type: 'spring', stiffness: 125, damping: 21}}
                     className={`h-full w-full origin-left rounded-full ${
                       stats.isCompleted
-                        ? 'bg-[#3D6B4F] dark:bg-[#7AB88F] progress-shimmer'
+                        ? 'bg-[#3D6B4F] dark:bg-[#6BA37F] progress-shimmer'
                         : 'bg-[#A64B33] dark:bg-[#D4785E]'
                     }`}
                   />
@@ -379,14 +386,12 @@ export function SubjectTrackerSection({
       </div>
 
       {/* Subject Overview Plate & Progress Banner */}
-      <div className="bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-xl overflow-hidden transition-colors duration-200">
+      <div className="bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-3xl overflow-hidden shadow-[0_8px_30px_rgba(30,27,24,0.05)] transition-colors duration-200">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-          <div className="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-[#DDD6C7] dark:border-[#332E28] bg-[#ECE6D9] dark:bg-[#24201C]">
-            <ResilientImage
-              src={activeSubject.imageUrl}
-              alt={activeSubject.imageAlt}
-              fallbackTitle={`${activeSubject.name} Overview Plate`}
-              className="w-full aspect-[16/9] lg:h-full object-cover"
+          <div className="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-[#DDD6C7] dark:border-[#332E28] bg-[#181613]">
+            <HardwareArtwork
+              subjectId={activeSubject.id}
+              className="w-full aspect-[16/9] lg:h-full min-h-[220px]"
             />
           </div>
 
@@ -414,7 +419,10 @@ export function SubjectTrackerSection({
                 )}
               </div>
 
-              <h2 className="mt-2.5 text-2xl font-semibold tracking-tight text-[#1E1B18] dark:text-[#F5F2EB]">
+              <h2
+                className="mt-2.5 text-2xl font-semibold tracking-tight text-[#1E1B18] dark:text-[#F5F2EB]"
+                style={{fontFamily: 'var(--font-display)'}}
+              >
                 {activeSubject.name} Overview &amp; Study Library
               </h2>
 
@@ -435,14 +443,14 @@ export function SubjectTrackerSection({
                     <AnimatedNumber value={activeStats.percent} suffix="%" />
                   </span>
                 </div>
-                <div className="h-2 w-full bg-[#E5DFD2] dark:bg-[#2E2924] rounded-full overflow-hidden">
+                <div className="h-2 w-full bg-[#DDD6C7] dark:bg-[#332E28] rounded-full overflow-hidden">
                   <motion.div
                     initial={false}
                     animate={{scaleX: activeStats.percent / 100}}
                     transition={{type: 'spring', stiffness: 125, damping: 21}}
                     className={`h-full w-full origin-left rounded-full ${
                       activeStats.isCompleted
-                        ? 'bg-[#3D6B4F] dark:bg-[#7AB88F] progress-shimmer'
+                        ? 'bg-[#3D6B4F] dark:bg-[#6BA37F] progress-shimmer'
                         : 'bg-[#A64B33] dark:bg-[#D4785E]'
                     }`}
                   />
@@ -476,10 +484,10 @@ export function SubjectTrackerSection({
                       onClick={() =>
                         onToggleSubjectStage(activeSubject.id, stage.key)
                       }
-                      className={`flex flex-col justify-between gap-1.5 p-3 rounded-lg border text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A64B33] ${
+                      className={`flex flex-col justify-between gap-1.5 p-3 rounded-2xl border text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A64B33] dark:focus-visible:outline-[#D4785E] ${
                         allStageDone
-                          ? 'bg-[#E8F0EA] dark:bg-[#1C2E22] border-[#3D6B4F] dark:border-[#7AB88F] text-[#23422F] dark:text-[#B6DFC3]'
-                          : 'bg-[#F5F2EB] dark:bg-[#161412] border-[#DDD6C7] dark:border-[#332E28] text-[#1E1B18] dark:text-[#F5F2EB] hover:border-[#B8AF9F] dark:hover:border-[#4A423A]'
+                          ? 'bg-[#EBF3EE] dark:bg-[#182920] border-[#3D6B4F] dark:border-[#6BA37F] text-[#2E543D] dark:text-[#7AB88F]'
+                          : 'bg-[#F2EDE2] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#1E1B18] dark:text-[#F5F2EB] hover:border-[#A64B33]/50 dark:hover:border-[#D4785E]/50'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2 w-full">
@@ -487,10 +495,10 @@ export function SubjectTrackerSection({
                           aria-hidden="true"
                           className={`w-4 h-4 rounded-[4px] border flex items-center justify-center shrink-0 transition-colors ${
                             allStageDone
-                              ? 'bg-[#3D6B4F] dark:bg-[#7AB88F] border-[#3D6B4F] dark:border-[#7AB88F] text-[#F5F2EB] dark:text-[#161412]'
+                              ? 'bg-[#3D6B4F] dark:bg-[#6BA37F] border-[#3D6B4F] dark:border-[#6BA37F] text-[#FAF8F3] dark:text-[#161412]'
                               : partialStageDone
-                                ? 'border-[#A64B33] dark:border-[#D4785E] bg-[#A64B33]/10 dark:bg-[#D4785E]/15'
-                                : 'border-[#B8AF9F] dark:border-[#575048] bg-[#FAF8F3] dark:bg-[#1E1B18]'
+                                ? 'border-[#A64B33] dark:border-[#D4785E] bg-[#A64B33]/15 dark:bg-[#D4785E]/15'
+                                : 'border-[#C9C0AE] dark:border-[#3D372F] bg-[#FAF8F3] dark:bg-[#1E1B18]'
                           }`}
                         >
                           {allStageDone ? (
@@ -517,7 +525,7 @@ export function SubjectTrackerSection({
                   animate={{opacity: 1, y: 0, scale: 1}}
                   exit={{opacity: 0, y: -6, scale: 0.98}}
                   transition={{duration: 0.24, ease: [0.16, 1, 0.3, 1]}}
-                  className="p-4 rounded-lg bg-[#E8F0EA] dark:bg-[#1C2E22] border border-[#B8D0BF] dark:border-[#2F4D39] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  className="p-4 rounded-2xl bg-[#EBF3EE] dark:bg-[#182920] border border-[#3D6B4F]/50 dark:border-[#6BA37F]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div className="flex items-start gap-3">
                     <CheckCircle2
@@ -525,10 +533,10 @@ export function SubjectTrackerSection({
                       aria-hidden="true"
                     />
                     <div>
-                      <p className="text-sm font-semibold text-[#23422F] dark:text-[#B6DFC3]">
+                      <p className="text-sm font-semibold text-[#2E543D] dark:text-[#7AB88F]">
                         {activeSubject.name} Progress Completed (100%)
                       </p>
-                      <p className="text-xs text-[#315940] dark:text-[#8FC4A1] mt-0.5">
+                      <p className="text-xs text-[#2E543D]/90 dark:text-[#7AB88F]/90 mt-0.5">
                         All {activeStats.total} chapters finished. Launch a timed OMR mock paper in Examination Hall.
                       </p>
                     </div>
@@ -537,7 +545,7 @@ export function SubjectTrackerSection({
                     type="button"
                     whileTap={{scale: 0.97}}
                     onClick={() => onEnterExamHallForSubject(activeSubject.id)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-[#F5F2EB] bg-[#3D6B4F] hover:bg-[#315940] rounded-lg transition-colors whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#FAF8F3] dark:text-[#161412] bg-[#3D6B4F] hover:bg-[#2E543D] dark:bg-[#6BA37F] dark:hover:bg-[#7AB88F] rounded-xl transition-colors whitespace-nowrap shrink-0"
                   >
                     <span>Attempt OMR Paper</span>
                     <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -560,17 +568,28 @@ export function SubjectTrackerSection({
                     setSheetFocusSection('all');
                     setShowSubjectSheetModal(true);
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-[#3D6B4F]/45 dark:border-[#7AB88F]/45 bg-[#E8F0EA] dark:bg-[#1C2E22] text-[#23422F] dark:text-[#B6DFC3] hover:bg-[#3D6B4F] hover:text-[#F5F2EB] dark:hover:bg-[#7AB88F] dark:hover:text-[#161412] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-xl border border-[#3D6B4F]/45 dark:border-[#6BA37F]/45 bg-[#EBF3EE] dark:bg-[#182920] text-[#2E543D] dark:text-[#7AB88F] hover:bg-[#3D6B4F] hover:text-[#FAF8F3] dark:hover:bg-[#6BA37F] dark:hover:text-[#161412] transition-colors whitespace-nowrap"
                 >
                   <Layers className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Formula, Derivation &amp; Diagram Sheet</span>
                 </motion.button>
+                {onOpenSubjectLab && (
+                  <motion.button
+                    type="button"
+                    whileTap={{scale: 0.97}}
+                    onClick={() => onOpenSubjectLab(activeSubject.id)}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-[#A64B33] dark:border-[#D4785E] bg-[#A64B33] hover:bg-[#8D3E29] dark:bg-[#D4785E] dark:hover:bg-[#E38A71] text-[#FAF8F3] dark:text-[#161412] transition-colors whitespace-nowrap"
+                  >
+                    <FlaskConical className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Interactive Lab ({activeSubject.chapters.length})</span>
+                  </motion.button>
+                )}
                 {onOpenThreeLab && (
                   <motion.button
                     type="button"
                     whileTap={{scale: 0.97}}
                     onClick={() => onOpenThreeLab(activeSubject.id)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-[#A64B33]/50 dark:border-[#D4785E]/50 bg-[#F7EBE7] dark:bg-[#2F1D19] text-[#A64B33] dark:text-[#D4785E] hover:bg-[#A64B33] hover:text-[#FAF8F3] dark:hover:bg-[#D4785E] dark:hover:text-[#161412] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-xl border border-[#A64B33]/40 dark:border-[#D4785E]/40 bg-[#F9ECE8] dark:bg-[#D4785E]/15 text-[#A64B33] dark:text-[#D4785E] hover:bg-[#A64B33] hover:text-[#FAF8F3] dark:hover:bg-[#D4785E] dark:hover:text-[#161412] transition-colors whitespace-nowrap"
                   >
                     <Box className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>3D Lab Model</span>
@@ -580,7 +599,7 @@ export function SubjectTrackerSection({
                   type="button"
                   whileTap={{scale: 0.97}}
                   onClick={() => onEnterExamHallForSubject(activeSubject.id)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C] text-[#1E1B18] dark:text-[#F5F2EB] whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-[#1E1B18] dark:text-[#F5F2EB] hover:border-[#A64B33]/50 dark:hover:border-[#D4785E]/50 whitespace-nowrap"
                 >
                   <FileText className="w-3.5 h-3.5" />
                   <span>Examination Hall</span>
@@ -590,7 +609,7 @@ export function SubjectTrackerSection({
                     type="button"
                     whileTap={{scale: 0.97}}
                     onClick={() => onMarkSubjectComplete(activeSubject.id)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#F5F2EB] dark:text-[#1E1B18] bg-[#1E1B18] hover:bg-[#332E28] dark:bg-[#F5F2EB] dark:hover:bg-[#E8E2D5] rounded-lg transition-colors whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#FAF8F3] dark:text-[#161412] bg-[#1E1B18] hover:bg-[#332E28] dark:bg-[#F5F2EB] dark:hover:bg-[#EAE4D7] rounded-xl transition-colors whitespace-nowrap shrink-0"
                   >
                     <Check className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Mark All Complete</span>
@@ -600,7 +619,7 @@ export function SubjectTrackerSection({
                     type="button"
                     whileTap={{scale: 0.97}}
                     onClick={() => onResetSubject(activeSubject.id)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#575048] dark:text-[#CBC3B6] bg-[#F5F2EB] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] rounded-lg transition-colors whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#575048] dark:text-[#CBC3B6] bg-[#F2EDE2] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] rounded-xl transition-colors whitespace-nowrap shrink-0"
                   >
                     <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Reset Subject</span>
@@ -613,10 +632,13 @@ export function SubjectTrackerSection({
       </div>
 
       {/* Chapter Checklist Card */}
-      <div className="bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-xl overflow-hidden transition-colors duration-200">
+      <div className="bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-3xl overflow-hidden shadow-[0_8px_30px_rgba(30,27,24,0.05)] transition-colors duration-200">
         <div className="px-6 py-5 border-b border-[#DDD6C7] dark:border-[#332E28] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#1E1B18] dark:text-[#F5F2EB]">
+            <h2
+              className="text-xl sm:text-2xl font-semibold tracking-tight text-[#1E1B18] dark:text-[#F5F2EB]"
+              style={{fontFamily: 'var(--font-display)'}}
+            >
               {activeSubject.name} Chapter Checklist &amp; Study Sheets
             </h2>
             <p className="mt-1 text-xs text-[#787066] dark:text-[#9C9387]">
@@ -635,7 +657,7 @@ export function SubjectTrackerSection({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={`Search ${activeSubject.name} chapters or units...`}
               aria-label={`Search ${activeSubject.name} chapters`}
-              className="w-full pl-9 pr-3.5 py-2 text-sm bg-[#F5F2EB] dark:bg-[#161412] border border-[#DDD6C7] dark:border-[#332E28] rounded-lg text-[#1E1B18] dark:text-[#F5F2EB] placeholder:text-[#968E83] dark:placeholder:text-[#787066] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#A64B33]"
+              className="w-full pl-9 pr-3.5 py-2 text-sm bg-[#F2EDE2] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28] rounded-xl text-[#1E1B18] dark:text-[#F5F2EB] placeholder:text-[#787066] dark:placeholder:text-[#9C9387] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#A64B33] dark:focus-visible:outline-[#D4785E]"
             />
           </div>
         </div>
@@ -674,8 +696,8 @@ export function SubjectTrackerSection({
                   transition={{duration: 0.28, ease: APPLE_EASE}}
                   className={`flex flex-col lg:flex-row lg:items-center justify-between gap-4 px-5 sm:px-6 py-4 transition-colors duration-150 ${
                     isDone
-                      ? 'bg-[#F5F2EB]/70 dark:bg-[#24201C]/60'
-                      : 'bg-[#FAF8F3] dark:bg-[#1E1B18] hover:bg-[#F5F2EB] dark:hover:bg-[#24201C]/40'
+                      ? 'bg-[#F2EDE2]/75 dark:bg-[#24201C]/70'
+                      : 'bg-[#FAF8F3] dark:bg-[#1E1B18] hover:bg-[#F2EDE2]/60 dark:hover:bg-[#24201C]/60'
                   }`}
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center gap-4 flex-1 min-w-0">
@@ -683,12 +705,12 @@ export function SubjectTrackerSection({
                       type="button"
                       onClick={() => setPreviewChapter(chapter)}
                       aria-label={`Inspect illustration for Chapter ${chapter.number}: ${chapter.title}`}
-                      className="group relative w-full sm:w-44 aspect-[16/9] rounded-lg overflow-hidden border border-[#DDD6C7] dark:border-[#332E28] bg-[#ECE6D9] dark:bg-[#24201C] shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A64B33]"
+                      className="group relative w-full sm:w-44 aspect-[16/9] rounded-2xl overflow-hidden border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A64B33] dark:focus-visible:outline-[#D4785E]"
                     >
                       <ChapterIllustration chapterId={chapter.id} />
                       <span
                         aria-hidden="true"
-                        className="absolute bottom-1.5 right-1.5 inline-flex items-center justify-center w-6 h-6 rounded-md bg-[#FAF8F3]/90 dark:bg-[#1E1B18]/90 border border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6] opacity-75 group-hover:opacity-100 transition-opacity"
+                        className="absolute bottom-1.5 right-1.5 inline-flex items-center justify-center w-6 h-6 rounded-lg bg-[#FAF8F3]/90 dark:bg-[#1E1B18]/90 border border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6] opacity-75 group-hover:opacity-100 transition-opacity"
                       >
                         <Maximize2 className="w-3 h-3" />
                       </span>
@@ -699,7 +721,7 @@ export function SubjectTrackerSection({
                         type="button"
                         onClick={() => onToggleChapter(chapter.id)}
                         aria-pressed={isDone}
-                        className="flex items-start sm:items-center gap-3.5 text-left w-full min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A64B33]"
+                        className="flex items-start sm:items-center gap-3.5 text-left w-full min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A64B33] dark:focus-visible:outline-[#D4785E]"
                       >
                         <span className="mt-0.5 sm:mt-0 shrink-0">
                           {isDone ? (
@@ -709,7 +731,7 @@ export function SubjectTrackerSection({
                             />
                           ) : (
                             <Circle
-                              className="w-5 h-5 text-[#A8A095] dark:text-[#787066]"
+                              className="w-5 h-5 text-[#9C9387] dark:text-[#575048]"
                               aria-hidden="true"
                             />
                           )}
@@ -723,7 +745,7 @@ export function SubjectTrackerSection({
                                 : 'text-[#1E1B18] dark:text-[#F5F2EB]'
                             }`}
                           >
-                            <span className="font-mono text-xs text-[#787066] dark:text-[#9C9387] mr-2.5 tabular-nums">
+                            <span className="font-mono text-xs text-[#A64B33] dark:text-[#D4785E] mr-2.5 tabular-nums">
                               Ch {chapter.number}
                             </span>
                             {chapter.title}
@@ -755,18 +777,18 @@ export function SubjectTrackerSection({
                               whileTap={{scale: 0.94}}
                               transition={APPLE_SPRING}
                               onClick={() => onToggleChapterTask(chapter.id, stage.key)}
-                              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs font-medium transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A64B33] ${
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A64B33] dark:focus-visible:outline-[#D4785E] ${
                                 stageDone
-                                  ? 'bg-[#E8F0EA] dark:bg-[#1C2E22] border-[#3D6B4F] dark:border-[#7AB88F] text-[#23422F] dark:text-[#B6DFC3]'
-                                  : 'bg-[#FAF8F3] dark:bg-[#161412] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6] hover:border-[#B8AF9F] dark:hover:border-[#4A423A]'
+                                  ? 'bg-[#EBF3EE] dark:bg-[#182920] border-[#3D6B4F] dark:border-[#6BA37F] text-[#2E543D] dark:text-[#7AB88F]'
+                                  : 'bg-[#F2EDE2] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6] hover:border-[#A64B33]/50 dark:hover:border-[#D4785E]/50'
                               }`}
                             >
                               <span
                                 aria-hidden="true"
                                 className={`w-3.5 h-3.5 rounded-[3px] border flex items-center justify-center shrink-0 transition-colors ${
                                   stageDone
-                                    ? 'bg-[#3D6B4F] dark:bg-[#7AB88F] border-[#3D6B4F] dark:border-[#7AB88F] text-[#F5F2EB] dark:text-[#161412]'
-                                    : 'border-[#B8AF9F] dark:border-[#575048] bg-[#F5F2EB] dark:bg-[#1E1B18]'
+                                    ? 'bg-[#3D6B4F] dark:bg-[#6BA37F] border-[#3D6B4F] dark:border-[#6BA37F] text-[#FAF8F3] dark:text-[#161412]'
+                                    : 'border-[#C9C0AE] dark:border-[#3D372F] bg-[#FAF8F3] dark:bg-[#1E1B18]'
                                 }`}
                               >
                                 {stageDone && <Check className="w-2.5 h-2.5 stroke-[2.75]" />}
@@ -779,8 +801,18 @@ export function SubjectTrackerSection({
                     </div>
                   </div>
 
-                  {/* Right Actions: Study Library Drawer + Explicit Study Status + Done Toggle */}
+                  {/* Right Actions: Interactive Lab + Study Library Drawer + Explicit Study Status + Done Toggle */}
                   <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2.5 shrink-0">
+                    {onOpenInteractiveLab && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenInteractiveLab(chapter.id)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-xl border border-[#3D6B4F]/45 dark:border-[#6BA37F]/45 bg-[#EBF3EE] dark:bg-[#182920] text-[#2E543D] dark:text-[#7AB88F] hover:bg-[#3D6B4F] hover:text-[#FAF8F3] dark:hover:bg-[#6BA37F] dark:hover:text-[#161412] transition-colors whitespace-nowrap"
+                      >
+                        <FlaskConical className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Interactive Lab</span>
+                      </button>
+                    )}
                     {bundle && (
                       <button
                         type="button"
@@ -788,7 +820,7 @@ export function SubjectTrackerSection({
                           setStudyDrawerChapter(chapter);
                           setDrawerTab('formulas');
                         }}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-[#A64B33]/40 dark:border-[#D4785E]/40 bg-[#F7EBE7] dark:bg-[#2F1D19] text-[#A64B33] dark:text-[#D4785E] hover:bg-[#A64B33] hover:text-white transition-colors whitespace-nowrap"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-xl border border-[#A64B33]/40 dark:border-[#D4785E]/40 bg-[#F9ECE8] dark:bg-[#D4785E]/15 text-[#A64B33] dark:text-[#D4785E] hover:bg-[#A64B33] hover:text-[#FAF8F3] dark:hover:bg-[#D4785E] dark:hover:text-[#161412] transition-colors whitespace-nowrap"
                       >
                         <BookOpen className="w-3.5 h-3.5" />
                         <span>Study Sheets &amp; Diagrams</span>
@@ -804,7 +836,7 @@ export function SubjectTrackerSection({
                           e.target.value as ChapterStudyStatus,
                         )
                       }
-                      className="px-2.5 py-1.5 text-xs rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#161412] text-[#1E1B18] dark:text-[#F5F2EB]"
+                      className="px-2.5 py-1.5 text-xs rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-[#1E1B18] dark:text-[#F5F2EB]"
                     >
                       {CHAPTER_STUDY_STATUS_OPTIONS.map((opt) => (
                         <option key={opt} value={opt}>
@@ -817,10 +849,10 @@ export function SubjectTrackerSection({
                       type="button"
                       whileTap={{scale: 0.95}}
                       onClick={() => onToggleChapter(chapter.id)}
-                      className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
+                      className={`px-3 py-1.5 text-xs font-semibold rounded-xl border transition-colors whitespace-nowrap shrink-0 ${
                         isDone
-                          ? 'bg-[#FAF8F3] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB]'
-                          : 'bg-[#1E1B18] dark:bg-[#F5F2EB] border-[#1E1B18] dark:border-[#F5F2EB] text-[#F5F2EB] dark:text-[#1E1B18] hover:bg-[#332E28] dark:hover:bg-[#E8E2D5]'
+                          ? 'bg-[#FAF8F3] dark:bg-[#2A2520] border-[#DDD6C7] dark:border-[#3D372F] text-[#575048] dark:text-[#CBC3B6] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB]'
+                          : 'bg-[#1E1B18] dark:bg-[#F5F2EB] border-[#1E1B18] dark:border-[#F5F2EB] text-[#FAF8F3] dark:text-[#161412] hover:bg-[#332E28] dark:hover:bg-[#EAE4D7]'
                       }`}
                     >
                       {isDone ? 'Undo' : 'Mark Done'}
@@ -841,7 +873,7 @@ export function SubjectTrackerSection({
             animate={{opacity: 1}}
             exit={{opacity: 0}}
             transition={{duration: 0.18}}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto"
             onClick={() => setStudyDrawerChapter(null)}
             role="dialog"
             aria-modal="true"
@@ -853,9 +885,9 @@ export function SubjectTrackerSection({
               exit={{opacity: 0, y: 10, scale: 0.98}}
               transition={{duration: 0.2, ease: [0.16, 1, 0.3, 1]}}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-4xl max-h-[90vh] flex flex-col bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-xl shadow-2xl overflow-hidden"
+              className="relative w-full max-w-4xl max-h-[90vh] flex flex-col bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-3xl shadow-2xl overflow-hidden"
             >
-              <div className="px-6 py-4 border-b border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C] flex items-start justify-between gap-4 shrink-0">
+              <div className="px-6 py-4 border-b border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] flex items-start justify-between gap-4 shrink-0">
                 <div>
                   <p className="text-xs font-mono text-[#A64B33] dark:text-[#D4785E]">
                     {activeSubject.name} · Ch {studyDrawerChapter.number} · {studyDrawerChapter.unit}
@@ -863,6 +895,7 @@ export function SubjectTrackerSection({
                   <h2
                     id="study-drawer-title"
                     className="mt-0.5 text-lg font-semibold text-[#1E1B18] dark:text-[#F5F2EB]"
+                    style={{fontFamily: 'var(--font-display)'}}
                   >
                     {studyDrawerChapter.title} — Study Reference Sheets
                   </h2>
@@ -870,24 +903,40 @@ export function SubjectTrackerSection({
                     Dedicated formula sheets, complete derivations, and diagrams (Study Notes, not a question paper · Status: {studyStatusMap[studyDrawerChapter.id] ?? (completedChapters[studyDrawerChapter.id] ? 'Completed' : 'Not Started')}).
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setStudyDrawerChapter(null)}
-                  aria-label="Close Study Library"
-                  className="p-2 rounded-lg text-[#575048] dark:text-[#CBC3B6] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB]"
-                >
-                  <X className="w-5 h-5" />
-                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                  {onOpenInteractiveLab && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const chId = studyDrawerChapter.id;
+                        setStudyDrawerChapter(null);
+                        onOpenInteractiveLab(chId);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-[#3D6B4F] hover:bg-[#2E543D] dark:bg-[#6BA37F] dark:hover:bg-[#7AB88F] text-[#FAF8F3] dark:text-[#161412] transition-colors whitespace-nowrap"
+                    >
+                      <FlaskConical className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Launch Interactive Lab</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setStudyDrawerChapter(null)}
+                    aria-label="Close Study Library"
+                    className="p-2 rounded-xl text-[#575048] dark:text-[#CBC3B6] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] hover:bg-[#EAE4D7] dark:hover:bg-[#2A2520]"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
               </div>
 
               <div className="px-6 py-3 border-b border-[#DDD6C7] dark:border-[#332E28] flex flex-wrap gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => setDrawerTab('formulas')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border whitespace-nowrap ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-xl border whitespace-nowrap ${
                     drawerTab === 'formulas'
-                      ? 'bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#F5F2EB] dark:text-[#1E1B18] border-[#1E1B18] dark:border-[#F5F2EB]'
-                      : 'bg-[#F5F2EB] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6]'
+                      ? 'bg-[#A64B33] dark:bg-[#D4785E] text-[#FAF8F3] dark:text-[#161412] border-[#A64B33] dark:border-[#D4785E]'
+                      : 'bg-[#F2EDE2] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6]'
                   }`}
                 >
                   <FlaskConical className="w-3.5 h-3.5" aria-hidden="true" />
@@ -896,10 +945,10 @@ export function SubjectTrackerSection({
                 <button
                   type="button"
                   onClick={() => setDrawerTab('derivations')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border whitespace-nowrap ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-xl border whitespace-nowrap ${
                     drawerTab === 'derivations'
-                      ? 'bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#F5F2EB] dark:text-[#1E1B18] border-[#1E1B18] dark:border-[#F5F2EB]'
-                      : 'bg-[#F5F2EB] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6]'
+                      ? 'bg-[#A64B33] dark:bg-[#D4785E] text-[#FAF8F3] dark:text-[#161412] border-[#A64B33] dark:border-[#D4785E]'
+                      : 'bg-[#F2EDE2] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6]'
                   }`}
                 >
                   <Layers className="w-3.5 h-3.5" aria-hidden="true" />
@@ -908,10 +957,10 @@ export function SubjectTrackerSection({
                 <button
                   type="button"
                   onClick={() => setDrawerTab('diagrams')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border whitespace-nowrap ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-xl border whitespace-nowrap ${
                     drawerTab === 'diagrams'
-                      ? 'bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#F5F2EB] dark:text-[#1E1B18] border-[#1E1B18] dark:border-[#F5F2EB]'
-                      : 'bg-[#F5F2EB] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6]'
+                      ? 'bg-[#A64B33] dark:bg-[#D4785E] text-[#FAF8F3] dark:text-[#161412] border-[#A64B33] dark:border-[#D4785E]'
+                      : 'bg-[#F2EDE2] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6]'
                   }`}
                 >
                   <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -920,10 +969,10 @@ export function SubjectTrackerSection({
                 <button
                   type="button"
                   onClick={() => setDrawerTab('questions')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border whitespace-nowrap ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-xl border whitespace-nowrap ${
                     drawerTab === 'questions'
-                      ? 'bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#F5F2EB] dark:text-[#1E1B18] border-[#1E1B18] dark:border-[#F5F2EB]'
-                      : 'bg-[#F5F2EB] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6]'
+                      ? 'bg-[#A64B33] dark:bg-[#D4785E] text-[#FAF8F3] dark:text-[#161412] border-[#A64B33] dark:border-[#D4785E]'
+                      : 'bg-[#F2EDE2] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6]'
                   }`}
                 >
                   <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
@@ -934,7 +983,7 @@ export function SubjectTrackerSection({
               <div className="p-6 overflow-y-auto space-y-5 text-xs sm:text-sm">
                 {drawerTab === 'formulas' && (
                   <div className="space-y-4">
-                    <div className="p-3.5 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C]">
+                    <div className="p-3.5 rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C]">
                       <p className="text-[11px] font-mono uppercase tracking-wider text-[#3D6B4F] dark:text-[#7AB88F]">
                         Formula &amp; Concept Reference Sheet · Study Revision
                       </p>
@@ -946,12 +995,12 @@ export function SubjectTrackerSection({
                     {activeStudyBundle.physicsFormulas?.map((pf) => (
                       <div
                         key={pf.id}
-                        className="p-4 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#161412] space-y-2.5"
+                        className="p-4 rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] space-y-2.5"
                       >
                         <h3 className="font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
                           {pf.title}
                         </h3>
-                        <p className="font-mono text-xs p-2.5 rounded bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] text-[#A64B33] dark:text-[#D4785E]">
+                        <p className="font-mono text-xs p-2.5 rounded-xl bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] text-[#A64B33] dark:text-[#D4785E]">
                           {pf.equation}
                         </p>
                         {pf.symbols.length > 0 && (
@@ -974,7 +1023,7 @@ export function SubjectTrackerSection({
                         <p className="text-xs text-[#1E1B18] dark:text-[#F5F2EB]">
                           <strong>Worked Example:</strong> {pf.workedExample}
                         </p>
-                        <p className="text-xs text-[#8C5A12] dark:text-[#E6B17A]">
+                        <p className="text-xs text-[#8B5D11] dark:text-[#E8BA62]">
                           <strong>Common Mistakes:</strong> {pf.commonMistakes.join(' · ')}
                         </p>
                       </div>
@@ -983,7 +1032,7 @@ export function SubjectTrackerSection({
                     {activeStudyBundle.chemistryItems?.map((ci) => (
                       <div
                         key={ci.id}
-                        className="p-4 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#161412] space-y-2.5"
+                        className="p-4 rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] space-y-2.5"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <h3 className="font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
@@ -993,7 +1042,7 @@ export function SubjectTrackerSection({
                             {ci.kind.replace(/-/g, ' ')}
                           </span>
                         </div>
-                        <p className="font-mono text-xs p-2.5 rounded bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] text-[#A64B33] dark:text-[#D4785E]">
+                        <p className="font-mono text-xs p-2.5 rounded-xl bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] text-[#A64B33] dark:text-[#D4785E]">
                           {ci.equationOrReaction}
                         </p>
                         <p className="text-xs text-[#575048] dark:text-[#CBC3B6]">
@@ -1018,7 +1067,7 @@ export function SubjectTrackerSection({
                           </p>
                         )}
                         {ci.diagramRefId && <ExamDiagram diagramId={ci.diagramRefId} />}
-                        <p className="text-xs text-[#8C5A12] dark:text-[#E6B17A]">
+                        <p className="text-xs text-[#8B5D11] dark:text-[#E8BA62]">
                           <strong>Mistakes to Avoid:</strong> {ci.commonMistakes.join(' · ')}
                         </p>
                       </div>
@@ -1027,7 +1076,7 @@ export function SubjectTrackerSection({
                     {activeStudyBundle.biologyItems?.map((bi) => (
                       <div
                         key={bi.id}
-                        className="p-4 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#161412] space-y-2.5"
+                        className="p-4 rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] space-y-2.5"
                       >
                         <h3 className="font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
                           {bi.title}
@@ -1041,7 +1090,7 @@ export function SubjectTrackerSection({
                           ))}
                         </ol>
                         {bi.quantitativeFormulaOrCross && (
-                          <p className="font-mono text-xs p-2 rounded bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] text-[#A64B33] dark:text-[#D4785E]">
+                          <p className="font-mono text-xs p-2.5 rounded-xl bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] text-[#A64B33] dark:text-[#D4785E]">
                             {bi.quantitativeFormulaOrCross}
                           </p>
                         )}
@@ -1057,7 +1106,7 @@ export function SubjectTrackerSection({
                           </p>
                         )}
                         {bi.diagramRefId && <ExamDiagram diagramId={bi.diagramRefId} />}
-                        <p className="text-xs text-[#8C5A12] dark:text-[#E6B17A]">
+                        <p className="text-xs text-[#8B5D11] dark:text-[#E8BA62]">
                           <strong>Common Mistakes:</strong> {bi.commonMistakes.join(' · ')}
                         </p>
                       </div>
@@ -1066,12 +1115,12 @@ export function SubjectTrackerSection({
                     {activeStudyBundle.mathsFormulas?.map((mf) => (
                       <div
                         key={mf.id}
-                        className="p-4 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#161412] space-y-2.5"
+                        className="p-4 rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] space-y-2.5"
                       >
                         <h3 className="font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
                           {mf.title}
                         </h3>
-                        <p className="font-mono text-xs p-2.5 rounded bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] text-[#A64B33] dark:text-[#D4785E]">
+                        <p className="font-mono text-xs p-2.5 rounded-xl bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] text-[#A64B33] dark:text-[#D4785E]">
                           {mf.expression}
                         </p>
                         <p className="text-xs text-[#575048] dark:text-[#CBC3B6]">
@@ -1079,7 +1128,7 @@ export function SubjectTrackerSection({
                           {mf.workedExample}
                         </p>
                         {mf.commonMistakes.length > 0 && (
-                          <p className="text-xs text-[#8C5A12] dark:text-[#E6B17A]">
+                          <p className="text-xs text-[#8B5D11] dark:text-[#E8BA62]">
                             <strong>Common Mistakes:</strong> {mf.commonMistakes.join(' · ')}
                           </p>
                         )}
@@ -1089,12 +1138,12 @@ export function SubjectTrackerSection({
                     {activeStudyBundle.mathsMethods?.map((mm) => (
                       <div
                         key={mm.id}
-                        className="p-4 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#161412] space-y-2.5"
+                        className="p-4 rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] space-y-2.5"
                       >
                         <h3 className="font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
                           Standard Method: {mm.questionTypeTitle}
                         </h3>
-                        <p className="font-mono text-xs p-2 rounded bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] text-[#A64B33] dark:text-[#D4785E]">
+                        <p className="font-mono text-xs p-2.5 rounded-xl bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] text-[#A64B33] dark:text-[#D4785E]">
                           Standard Form: {mm.standardForm}
                         </p>
                         <ol className="list-decimal list-inside space-y-1 text-xs text-[#1E1B18] dark:text-[#F5F2EB]">
@@ -1107,7 +1156,7 @@ export function SubjectTrackerSection({
                           <strong>Solved Illustration:</strong> {mm.solvedExample}
                         </p>
                         {mm.commonMistakes.length > 0 && (
-                          <p className="text-xs text-[#8C5A12] dark:text-[#E6B17A]">
+                          <p className="text-xs text-[#8B5D11] dark:text-[#E8BA62]">
                             <strong>Common Mistakes:</strong> {mm.commonMistakes.join(' · ')}
                           </p>
                         )}
@@ -1118,7 +1167,7 @@ export function SubjectTrackerSection({
 
                 {drawerTab === 'derivations' && (
                   <div className="space-y-4">
-                    <div className="p-3.5 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C]">
+                    <div className="p-3.5 rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C]">
                       <p className="text-[11px] font-mono uppercase tracking-wider text-[#A64B33] dark:text-[#D4785E]">
                         Step-by-Step Derivation Sheet · Not a Question Paper
                       </p>
@@ -1131,13 +1180,13 @@ export function SubjectTrackerSection({
                       activeBundleDerivations.map((deriv, dIdx) => (
                         <article
                           key={deriv.id}
-                          className="p-4 sm:p-5 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#161412] space-y-3"
+                          className="p-4 sm:p-5 rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] space-y-3"
                         >
                           <div className="flex flex-wrap items-start justify-between gap-2">
                             <h3 className="text-sm sm:text-base font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
                               {dIdx + 1}. {deriv.title}
                             </h3>
-                            <span className="px-2 py-0.5 text-[11px] font-mono rounded border border-[#A64B33]/35 bg-[#F7EBE7] dark:bg-[#2F1D19] text-[#A64B33] dark:text-[#D4785E] tabular-nums whitespace-nowrap">
+                            <span className="px-2 py-0.5 text-[11px] font-mono rounded-lg border border-[#A64B33]/35 dark:border-[#D4785E]/35 bg-[#F9ECE8] dark:bg-[#D4785E]/15 text-[#A64B33] dark:text-[#D4785E] tabular-nums whitespace-nowrap">
                               {deriv.typicalBoardMarks}
                             </span>
                           </div>
@@ -1149,7 +1198,7 @@ export function SubjectTrackerSection({
                             {deriv.conceptObjective}
                           </p>
 
-                          <div className="p-3 rounded-lg bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] space-y-1.5 text-xs">
+                          <div className="p-3 rounded-xl bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] space-y-1.5 text-xs">
                             <p className="text-[#1E1B18] dark:text-[#F5F2EB]">
                               <strong>Setup &amp; Configuration:</strong> {deriv.givenSetup}
                             </p>
@@ -1191,11 +1240,11 @@ export function SubjectTrackerSection({
                             </p>
                           )}
 
-                          <div className="p-3 rounded-lg bg-[#E8F0EA] dark:bg-[#1C2E22] border border-[#3D6B4F]/40 dark:border-[#7AB88F]/40">
-                            <p className="text-[11px] font-mono uppercase tracking-wider text-[#315940] dark:text-[#8FC4A1]">
+                          <div className="p-3 rounded-xl bg-[#EBF3EE] dark:bg-[#182920] border border-[#3D6B4F]/40 dark:border-[#6BA37F]/40">
+                            <p className="text-[11px] font-mono uppercase tracking-wider text-[#2E543D] dark:text-[#7AB88F]">
                               Final Boxed Result
                             </p>
-                            <p className="mt-1 font-mono text-xs sm:text-sm font-semibold text-[#23422F] dark:text-[#B6DFC3]">
+                            <p className="mt-1 font-mono text-xs sm:text-sm font-semibold text-[#2E543D] dark:text-[#7AB88F]">
                               {deriv.finalFormulaWithUnits}
                             </p>
                           </div>
@@ -1214,14 +1263,14 @@ export function SubjectTrackerSection({
                           )}
 
                           {deriv.commonMistakes.length > 0 && (
-                            <p className="text-xs text-[#8C5A12] dark:text-[#E6B17A]">
+                            <p className="text-xs text-[#8B5D11] dark:text-[#E8BA62]">
                               <strong>Common Pitfalls:</strong> {deriv.commonMistakes.join(' · ')}
                             </p>
                           )}
                         </article>
                       ))
                     ) : (
-                      <div className="p-5 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#161412] space-y-3">
+                      <div className="p-5 rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] space-y-3">
                         <p className="text-sm font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
                           Conceptual, Diagrammatic &amp; Reaction-Focused Chapter
                         </p>
@@ -1232,14 +1281,14 @@ export function SubjectTrackerSection({
                           <button
                             type="button"
                             onClick={() => setDrawerTab('formulas')}
-                            className="px-3 py-1.5 text-xs font-medium rounded-lg border border-[#A64B33]/40 bg-[#F7EBE7] dark:bg-[#2F1D19] text-[#A64B33] dark:text-[#D4785E]"
+                            className="px-3 py-1.5 text-xs font-medium rounded-xl border border-[#A64B33]/40 dark:border-[#D4785E]/40 bg-[#F9ECE8] dark:bg-[#D4785E]/15 text-[#A64B33] dark:text-[#D4785E]"
                           >
                             Open Formula &amp; Pathway Sheet
                           </button>
                           <button
                             type="button"
                             onClick={() => setDrawerTab('diagrams')}
-                            className="px-3 py-1.5 text-xs font-medium rounded-lg border border-[#3D6B4F]/40 bg-[#E8F0EA] dark:bg-[#1C2E22] text-[#23422F] dark:text-[#B6DFC3]"
+                            className="px-3 py-1.5 text-xs font-medium rounded-xl border border-[#3D6B4F]/40 dark:border-[#6BA37F]/40 bg-[#EBF3EE] dark:bg-[#182920] text-[#2E543D] dark:text-[#7AB88F]"
                           >
                             Open Diagrams &amp; Graphs ({activeStudyBundle.diagramIds.length})
                           </button>
@@ -1251,7 +1300,7 @@ export function SubjectTrackerSection({
 
                 {drawerTab === 'diagrams' && (
                   <div className="space-y-4">
-                    <div className="p-3 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#ECE6D9] dark:bg-[#24201C] aspect-[16/9]">
+                    <div className="p-3 rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] aspect-[16/9]">
                       <ChapterIllustration chapterId={studyDrawerChapter.id} className="p-4" />
                     </div>
                     {activeStudyBundle.diagramIds.map((dId) => {
@@ -1259,7 +1308,7 @@ export function SubjectTrackerSection({
                       return (
                         <div
                           key={dId}
-                          className="p-4 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#161412] space-y-2"
+                          className="p-4 rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] space-y-2"
                         >
                           {diagMeta && (
                             <h3 className="text-xs sm:text-sm font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
@@ -1280,7 +1329,7 @@ export function SubjectTrackerSection({
                       return (
                         <div
                           key={q.id}
-                          className="p-4 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#161412] space-y-2"
+                          className="p-4 rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] space-y-2"
                         >
                           <div className="flex items-center justify-between gap-2 text-xs font-mono text-[#787066] dark:text-[#9C9387]">
                             <span>
@@ -1310,8 +1359,8 @@ export function SubjectTrackerSection({
                             ))}
                           </div>
                           {revealed && (
-                            <div className="p-3 rounded-lg bg-[#E8F0EA]/70 dark:bg-[#1C2E22]/50 border border-[#B8D0BF] dark:border-[#2F4D39] text-xs space-y-1">
-                              <p className="font-semibold text-[#23422F] dark:text-[#B6DFC3]">
+                            <div className="p-3 rounded-xl bg-[#EBF3EE] dark:bg-[#182920] border border-[#3D6B4F]/40 dark:border-[#6BA37F]/40 text-xs space-y-1">
+                              <p className="font-semibold text-[#2E543D] dark:text-[#7AB88F]">
                                 Key: ({String.fromCharCode(65 + q.correctIndex)}) ·{' '}
                                 {q.subjectiveSolution.finalResult}
                               </p>
@@ -1340,7 +1389,7 @@ export function SubjectTrackerSection({
             animate={{opacity: 1}}
             exit={{opacity: 0}}
             transition={{duration: 0.18}}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-2 sm:p-6 overflow-y-auto"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-2 sm:p-6 overflow-y-auto"
             onClick={() => setShowSubjectSheetModal(false)}
             role="dialog"
             aria-modal="true"
@@ -1352,16 +1401,17 @@ export function SubjectTrackerSection({
               exit={{opacity: 0, y: 10, scale: 0.98}}
               transition={{duration: 0.2, ease: [0.16, 1, 0.3, 1]}}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-5xl max-h-[92vh] flex flex-col bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-xl shadow-2xl overflow-hidden"
+              className="relative w-full max-w-5xl max-h-[92vh] flex flex-col bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-3xl shadow-2xl overflow-hidden"
             >
-              <div className="px-6 py-4 border-b border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C] flex flex-wrap items-start justify-between gap-4 shrink-0">
+              <div className="px-6 py-4.5 border-b border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] flex flex-wrap items-start justify-between gap-4 shrink-0">
                 <div>
                   <p className="text-xs font-mono text-[#3D6B4F] dark:text-[#7AB88F]">
                     {activeSubject.name} (Code {activeSubject.code}) · Study Reference Sheet (Not a Question Paper)
                   </p>
                   <h2
                     id="subject-sheet-modal-title"
-                    className="mt-0.5 text-lg sm:text-xl font-semibold text-[#1E1B18] dark:text-[#F5F2EB]"
+                    className="mt-0.5 text-lg sm:text-xl font-bold text-[#1E1B18] dark:text-[#F5F2EB]"
+                    style={{fontFamily: 'var(--font-display)'}}
                   >
                     {activeSubject.name} Complete Formula, Derivation &amp; Diagram Sheet
                   </h2>
@@ -1374,7 +1424,7 @@ export function SubjectTrackerSection({
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] text-[#1E1B18] dark:text-[#F5F2EB] hover:bg-[#ECE6D9] dark:hover:bg-[#28231F] whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] text-[#1E1B18] dark:text-[#F5F2EB] hover:border-[#A64B33] dark:hover:border-[#D4785E] whitespace-nowrap transition-colors"
                   >
                     <Printer className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Print / Save PDF</span>
@@ -1383,7 +1433,7 @@ export function SubjectTrackerSection({
                     type="button"
                     onClick={() => setShowSubjectSheetModal(false)}
                     aria-label="Close Full Subject Formula and Derivation Sheet"
-                    className="p-2 rounded-lg text-[#575048] dark:text-[#CBC3B6] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB]"
+                    className="p-2 rounded-xl text-[#787066] dark:text-[#9C9387] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] hover:bg-[#EAE4D7] dark:hover:bg-[#2A2520] transition-colors"
                   >
                     <X className="w-5 h-5" />
                   </button>
@@ -1405,10 +1455,10 @@ export function SubjectTrackerSection({
                       key={item.id}
                       type="button"
                       onClick={() => setSheetFocusSection(item.id)}
-                      className={`px-3 py-1.5 text-xs font-medium rounded-lg border whitespace-nowrap ${
+                      className={`px-3 py-1.5 text-xs font-semibold rounded-xl border whitespace-nowrap transition-colors ${
                         sheetFocusSection === item.id
-                          ? 'bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#F5F2EB] dark:text-[#1E1B18] border-[#1E1B18] dark:border-[#F5F2EB]'
-                          : 'bg-[#F5F2EB] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6]'
+                          ? 'bg-[#A64B33] dark:bg-[#D4785E] text-[#FAF8F3] dark:text-[#161412] border-[#A64B33] dark:border-[#D4785E] shadow-xs'
+                          : 'bg-[#F2EDE2] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB]'
                       }`}
                     >
                       {item.label}
@@ -1420,7 +1470,7 @@ export function SubjectTrackerSection({
                   value={sheetChapterFilter}
                   aria-label="Filter sheet by chapter"
                   onChange={(e) => setSheetChapterFilter(e.target.value)}
-                  className="px-3 py-1.5 text-xs rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#161412] text-[#1E1B18] dark:text-[#F5F2EB] max-w-full sm:max-w-xs"
+                  className="px-3 py-1.5 text-xs rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-[#1E1B18] dark:text-[#F5F2EB] max-w-full sm:max-w-xs focus:outline-none focus:border-[#A64B33] dark:focus:border-[#D4785E]"
                 >
                   <option value="all">
                     All {activeSubject.chapters.length} Chapters
@@ -1450,7 +1500,7 @@ export function SubjectTrackerSection({
                       className="pb-6 border-b border-[#DDD6C7] dark:border-[#332E28] last:border-b-0 space-y-4"
                     >
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <h3 className="text-base sm:text-lg font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
+                        <h3 className="text-base sm:text-lg font-bold text-[#1E1B18] dark:text-[#F5F2EB]">
                           <span className="font-mono text-xs text-[#A64B33] dark:text-[#D4785E] mr-2 tabular-nums">
                             Ch {chapter.number}
                           </span>
@@ -1475,12 +1525,12 @@ export function SubjectTrackerSection({
                             {bundle.physicsFormulas?.map((pf) => (
                               <div
                                 key={pf.id}
-                                className="p-3.5 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#161412] space-y-1.5"
+                                className="p-3.5 rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] space-y-1.5"
                               >
                                 <p className="font-semibold text-xs text-[#1E1B18] dark:text-[#F5F2EB]">
                                   {pf.title}
                                 </p>
-                                <p className="font-mono text-xs text-[#A64B33] dark:text-[#D4785E]">
+                                <p className="font-mono text-xs text-[#A64B33] dark:text-[#D4785E] font-semibold">
                                   {pf.equation}
                                 </p>
                                 <p className="text-[11px] text-[#575048] dark:text-[#CBC3B6]">
@@ -1491,12 +1541,12 @@ export function SubjectTrackerSection({
                             {bundle.mathsFormulas?.map((mf) => (
                               <div
                                 key={mf.id}
-                                className="p-3.5 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#161412] space-y-1.5"
+                                className="p-3.5 rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] space-y-1.5"
                               >
                                 <p className="font-semibold text-xs text-[#1E1B18] dark:text-[#F5F2EB]">
                                   {mf.title}
                                 </p>
-                                <p className="font-mono text-xs text-[#A64B33] dark:text-[#D4785E]">
+                                <p className="font-mono text-xs text-[#A64B33] dark:text-[#D4785E] font-semibold">
                                   {mf.expression}
                                 </p>
                                 <p className="text-[11px] text-[#575048] dark:text-[#CBC3B6]">
@@ -1507,12 +1557,12 @@ export function SubjectTrackerSection({
                             {bundle.mathsMethods?.map((mm) => (
                               <div
                                 key={mm.id}
-                                className="p-3.5 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#161412] space-y-1.5"
+                                className="p-3.5 rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] space-y-1.5"
                               >
                                 <p className="font-semibold text-xs text-[#1E1B18] dark:text-[#F5F2EB]">
                                   Method: {mm.questionTypeTitle}
                                 </p>
-                                <p className="font-mono text-xs text-[#A64B33] dark:text-[#D4785E]">
+                                <p className="font-mono text-xs text-[#A64B33] dark:text-[#D4785E] font-semibold">
                                   {mm.standardForm}
                                 </p>
                                 <p className="text-[11px] text-[#575048] dark:text-[#CBC3B6]">
@@ -1523,12 +1573,12 @@ export function SubjectTrackerSection({
                             {bundle.chemistryItems?.map((ci) => (
                               <div
                                 key={ci.id}
-                                className="p-3.5 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#161412] space-y-1.5"
+                                className="p-3.5 rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] space-y-1.5"
                               >
                                 <p className="font-semibold text-xs text-[#1E1B18] dark:text-[#F5F2EB]">
                                   {ci.title}
                                 </p>
-                                <p className="font-mono text-xs text-[#A64B33] dark:text-[#D4785E]">
+                                <p className="font-mono text-xs text-[#A64B33] dark:text-[#D4785E] font-semibold">
                                   {ci.equationOrReaction}
                                 </p>
                                 <p className="text-[11px] text-[#575048] dark:text-[#CBC3B6]">
@@ -1539,7 +1589,7 @@ export function SubjectTrackerSection({
                             {bundle.biologyItems?.map((bi) => (
                               <div
                                 key={bi.id}
-                                className="p-3.5 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#161412] space-y-1.5"
+                                className="p-3.5 rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] space-y-1.5"
                               >
                                 <p className="font-semibold text-xs text-[#1E1B18] dark:text-[#F5F2EB]">
                                   {bi.title}
@@ -1548,7 +1598,7 @@ export function SubjectTrackerSection({
                                   {bi.coreStatementOrLaw}
                                 </p>
                                 {bi.quantitativeFormulaOrCross && (
-                                  <p className="font-mono text-xs text-[#A64B33] dark:text-[#D4785E]">
+                                  <p className="font-mono text-xs text-[#A64B33] dark:text-[#D4785E] font-semibold">
                                     {bi.quantitativeFormulaOrCross}
                                   </p>
                                 )}
@@ -1566,7 +1616,7 @@ export function SubjectTrackerSection({
                           {chDerivations.map((deriv) => (
                             <div
                               key={deriv.id}
-                              className="p-4 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#161412] space-y-2"
+                              className="p-4 rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] space-y-2"
                             >
                               <div className="flex flex-wrap items-center justify-between gap-2">
                                 <p className="font-semibold text-xs sm:text-sm text-[#1E1B18] dark:text-[#F5F2EB]">
@@ -1603,7 +1653,7 @@ export function SubjectTrackerSection({
                               return (
                                 <div
                                   key={dId}
-                                  className="p-3 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#161412] space-y-1"
+                                  className="p-3 rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#24201C] space-y-1"
                                 >
                                   {diagMeta && (
                                     <p className="text-xs font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
@@ -1634,7 +1684,7 @@ export function SubjectTrackerSection({
             animate={{opacity: 1}}
             exit={{opacity: 0}}
             transition={{duration: 0.18}}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#161412]/70 dark:bg-black/80 backdrop-blur-xs p-4 sm:p-6"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4 sm:p-6"
             onClick={() => setPreviewChapter(null)}
             role="dialog"
             aria-modal="true"
@@ -1645,7 +1695,7 @@ export function SubjectTrackerSection({
               animate={{opacity: 1, y: 0, scale: 1}}
               exit={{opacity: 0, y: 10, scale: 0.98}}
               transition={{duration: 0.2, ease: [0.16, 1, 0.3, 1]}}
-              className="relative w-full max-w-2xl bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-xl shadow-2xl overflow-hidden"
+              className="relative w-full max-w-2xl bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-3xl shadow-2xl overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-[#DDD6C7] dark:border-[#332E28]">
@@ -1655,7 +1705,8 @@ export function SubjectTrackerSection({
                   </p>
                   <h2
                     id="chapter-plate-modal-title"
-                    className="mt-0.5 text-lg font-semibold text-[#1E1B18] dark:text-[#F5F2EB]"
+                    className="mt-0.5 text-lg font-bold text-[#1E1B18] dark:text-[#F5F2EB]"
+                    style={{fontFamily: 'var(--font-display)'}}
                   >
                     {previewChapter.title}
                   </h2>
@@ -1665,23 +1716,37 @@ export function SubjectTrackerSection({
                   type="button"
                   onClick={() => setPreviewChapter(null)}
                   aria-label="Close chapter illustration"
-                  className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-[#575048] dark:text-[#CBC3B6] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] hover:bg-[#ECE6D9] dark:hover:bg-[#24201C]"
+                  className="inline-flex items-center justify-center w-9 h-9 rounded-xl text-[#787066] dark:text-[#9C9387] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] hover:bg-[#EAE4D7] dark:hover:bg-[#2A2520] transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <div className="aspect-[16/9] w-full bg-[#ECE6D9] dark:bg-[#24201C] border-b border-[#DDD6C7] dark:border-[#332E28]">
+              <div className="aspect-[16/9] w-full bg-[#181613] border-b border-[#DDD6C7] dark:border-[#332E28]">
                 <ChapterIllustration chapterId={previewChapter.id} className="p-4 sm:p-6" />
               </div>
 
-              <div className="px-6 py-4 space-y-3 bg-[#F5F2EB]/70 dark:bg-[#24201C]/70">
+              <div className="px-6 py-4 space-y-3 bg-[#F2EDE2] dark:bg-[#24201C]">
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                   <span className="text-xs font-mono tabular-nums text-[#787066] dark:text-[#9C9387]">
                     Weightage ~{previewChapter.marksWeightage} Marks ·{' '}
                     {previewChapter.estimatedHours}h study
                   </span>
                   <div className="flex flex-wrap items-center gap-2">
+                    {onOpenInteractiveLab && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const chId = previewChapter.id;
+                          setPreviewChapter(null);
+                          onOpenInteractiveLab(chId);
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-[#3D6B4F]/40 dark:border-[#6BA37F]/40 bg-[#EBF3EE] dark:bg-[#182920] text-[#2E543D] dark:text-[#7AB88F]"
+                      >
+                        <FlaskConical className="w-3.5 h-3.5" />
+                        <span>Interactive Lab</span>
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => {
@@ -1690,7 +1755,7 @@ export function SubjectTrackerSection({
                         setStudyDrawerChapter(ch);
                         setDrawerTab('formulas');
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-[#A64B33]/50 bg-[#F7EBE7] dark:bg-[#2F1D19] text-[#A64B33] dark:text-[#D4785E]"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-[#A64B33]/40 dark:border-[#D4785E]/40 bg-[#F9ECE8] dark:bg-[#D4785E]/15 text-[#A64B33] dark:text-[#D4785E]"
                     >
                       <BookOpen className="w-3.5 h-3.5" />
                       <span>Open Study Sheets</span>
@@ -1698,10 +1763,10 @@ export function SubjectTrackerSection({
                     <button
                       type="button"
                       onClick={() => onToggleChapter(previewChapter.id)}
-                      className={`px-3.5 py-2 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
+                      className={`px-3.5 py-2 text-xs font-semibold rounded-xl border transition-colors whitespace-nowrap ${
                         completedChapters[previewChapter.id]
-                          ? 'bg-[#E8F0EA] dark:bg-[#1C2E22] border-[#3D6B4F] dark:border-[#7AB88F] text-[#23422F] dark:text-[#B6DFC3]'
-                          : 'bg-[#1E1B18] dark:bg-[#F5F2EB] border-[#1E1B18] dark:border-[#F5F2EB] text-[#F5F2EB] dark:text-[#1E1B18]'
+                          ? 'bg-[#EBF3EE] dark:bg-[#182920] border-[#3D6B4F] dark:border-[#6BA37F] text-[#2E543D] dark:text-[#7AB88F]'
+                          : 'bg-[#A64B33] dark:bg-[#D4785E] border-[#A64B33] dark:border-[#D4785E] text-[#FAF8F3] dark:text-[#161412] hover:bg-[#8D3E29] dark:hover:bg-[#E38A71]'
                       }`}
                     >
                       {completedChapters[previewChapter.id]

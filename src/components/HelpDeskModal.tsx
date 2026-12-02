@@ -19,6 +19,7 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Compass,
+  FlaskConical,
   HelpCircle,
   Inbox,
   LogIn,
@@ -46,7 +47,7 @@ import {InteractiveTourTab} from './InteractiveTourTab';
 import {APP_VERSION} from '../constants/version';
 
 export type HelpDeskTab = 'guide' | 'tour' | 'about' | 'suggest' | 'inbox';
-export type NavSection = 'overview' | 'subjects' | 'exam' | 'hackers';
+export type NavSection = 'dashboard' | 'subjects' | 'lab' | 'exam' | 'hackers';
 
 interface HelpDeskModalProps {
   isOpen: boolean;
@@ -56,7 +57,7 @@ interface HelpDeskModalProps {
 }
 
 type RequestCategory = 'addition' | 'change' | 'syllabus_fix' | 'bug_report';
-type TargetSection = 'general' | 'overview' | 'subjects' | 'exam' | 'hackers';
+type TargetSection = 'general' | 'dashboard' | 'subjects' | 'lab' | 'exam' | 'hackers';
 type RequestStatus = 'new' | 'planned' | 'added';
 
 interface ChangeRequestItem {
@@ -81,8 +82,9 @@ const CATEGORY_LABELS: Record<RequestCategory, string> = {
 
 const SECTION_LABELS: Record<TargetSection, string> = {
   general: 'Full Website (General)',
-  overview: 'Overview Tab',
+  dashboard: 'Dashboard Tab',
   subjects: 'Subject Tracker Tab',
+  lab: 'Interactive Virtual Lab (50 Sims)',
   exam: 'Examination Hall Tab',
   hackers: '12th Hackers Tab',
 };
@@ -90,15 +92,15 @@ const SECTION_LABELS: Record<TargetSection, string> = {
 const STATUS_STYLES: Record<RequestStatus, {label: string; cls: string}> = {
   new: {
     label: 'Submitted',
-    cls: 'bg-[#ECE6D9] dark:bg-[#2A2520] text-[#575048] dark:text-[#CBC3B6] border-[#DDD6C7] dark:border-[#3A332C]',
+    cls: 'bg-[#F2EDE2] dark:bg-[#24201C] text-[#575048] dark:text-[#CBC3B6] border-[#DDD6C7] dark:border-[#332E28]',
   },
   planned: {
     label: 'Planned',
-    cls: 'bg-[#F5E8E2] dark:bg-[#33211B] text-[#A64B33] dark:text-[#E59882] border-[#E0B9AC] dark:border-[#5C3328]',
+    cls: 'bg-[#F9ECE8] dark:bg-[#D4785E]/15 text-[#A64B33] dark:text-[#D4785E] border-[#A64B33]/35 dark:border-[#D4785E]/35',
   },
   added: {
     label: 'Added / Updated',
-    cls: 'bg-[#E8F0EA] dark:bg-[#1C2E22] text-[#23422F] dark:text-[#B6DFC3] border-[#B8D0BF] dark:border-[#2F4D39]',
+    cls: 'bg-[#EBF3EE] dark:bg-[#182920] text-[#2E543D] dark:text-[#7AB88F] border-[#3D6B4F]/40 dark:border-[#6BA37F]/40',
   },
 };
 
@@ -111,8 +113,8 @@ const GUIDE_SECTIONS: {
   icon: typeof Compass;
 }[] = [
   {
-    id: 'overview',
-    title: 'Overview',
+    id: 'dashboard',
+    title: 'Dashboard',
     tagline: 'Your Class 12 PCMB Master Dashboard',
     description:
       'Shows your combined progress across all 50 chapters (200 total checkpoints across Lecture, Practice, NCERT, and PYQ), plus quick cards for each subject.',
@@ -149,6 +151,19 @@ const GUIDE_SECTIONS: {
       'Inspect Paper Governance & Review Rules inside Exam Hall or switch to the 2026–27 SQP Archive tab for read-only historical CBSE reference papers.',
     ],
     icon: ClipboardCheck,
+  },
+  {
+    id: 'lab',
+    title: 'Interactive Virtual Lab',
+    tagline: '50 Live NCERT Chapter Simulations (PCMB · Offline Ready)',
+    description:
+      'Every CBSE Class 12 chapter across Physics (14), Chemistry (10), Biology (13), and Mathematics (13) has an interactive simulator with real-time SVG apparatus/diagrams, live plots, dual sliders + manual decimal inputs, repeatable trial tables, and 3-question concept quizzes.',
+    howToUse: [
+      'Open Interactive Lab from the top navigation or click "Interactive Lab" next to any chapter inside Subject Tracker.',
+      'Drag sliders or type exact decimals in the manual parameter boxes; invalid, negative, or division-by-zero entries display clear guidance without crashing.',
+      'Click "Repeat & Log Trial" to compare runs in a table, then test yourself with the 3-question Knowledge Check quiz.',
+    ],
+    icon: FlaskConical,
   },
   {
     id: 'hackers',
@@ -428,7 +443,7 @@ export function HelpDeskModal({
           animate={{opacity: 1}}
           exit={{opacity: 0}}
           transition={{duration: 0.18}}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#161412]/70 dark:bg-black/80 backdrop-blur-xs p-3 sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-3 sm:p-6"
           onClick={onClose}
           role="dialog"
           aria-modal="true"
@@ -439,18 +454,19 @@ export function HelpDeskModal({
             animate={{opacity: 1, y: 0, scale: 1}}
             exit={{opacity: 0, y: 12, scale: 0.975}}
             transition={APPLE_SPRING}
-            className="relative w-full max-w-5xl max-h-[92vh] flex flex-col bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-xl shadow-2xl overflow-hidden"
+            className="relative w-full max-w-5xl max-h-[92vh] flex flex-col bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-3xl shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="px-5 sm:px-7 py-4 border-b border-[#DDD6C7] dark:border-[#332E28] flex flex-wrap items-center justify-between gap-4 shrink-0">
+            <div className="px-5 sm:px-7 py-4 border-b border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] flex flex-wrap items-center justify-between gap-4 shrink-0">
               <div>
-                <p className="text-xs font-medium tracking-[0.1em] text-[#A64B33] dark:text-[#D4785E]">
-                  Quadra 12 v{APP_VERSION} Support · Creator: AriYan Pal (Keśava Dāsa)
+                <p className="text-xs font-mono font-semibold tracking-[0.1em] uppercase text-[#A64B33] dark:text-[#D4785E]">
+                  Quadra 12 · v{APP_VERSION} Support · Creator: AriYan Pal (Keśava Dāsa)
                 </p>
                 <h2
                   id="helpdesk-modal-title"
-                  className="mt-0.5 text-lg sm:text-xl font-semibold text-[#1E1B18] dark:text-[#F5F2EB]"
+                  className="mt-0.5 text-lg sm:text-xl font-bold text-[#1E1B18] dark:text-[#F5F2EB]"
+                  style={{fontFamily: 'var(--font-display)'}}
                 >
                   Website Help Desk &amp; Change Requests
                 </h2>
@@ -458,15 +474,15 @@ export function HelpDeskModal({
 
               <div className="flex items-center gap-2.5">
                 {user ? (
-                  <div className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#F5F2EB] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28] text-xs text-[#575048] dark:text-[#CBC3B6]">
-                    <span className="max-w-[96px] sm:max-w-[140px] truncate font-medium text-[#1E1B18] dark:text-[#F5F2EB]">
+                  <div className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] text-xs text-[#575048] dark:text-[#CBC3B6]">
+                    <span className="max-w-[96px] sm:max-w-[140px] truncate font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
                       {user.displayName || 'Signed In'}
                     </span>
                     <button
                       type="button"
                       onClick={() => void signOutUser()}
                       title="Sign out"
-                      className="text-[#A64B33] dark:text-[#D4785E] hover:underline inline-flex items-center gap-1 whitespace-nowrap"
+                      className="text-[#A64B33] dark:text-[#D4785E] hover:underline inline-flex items-center gap-1 whitespace-nowrap font-medium"
                     >
                       <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Sign out</span>
@@ -478,7 +494,7 @@ export function HelpDeskModal({
                   type="button"
                   onClick={onClose}
                   aria-label="Close Help Desk"
-                  className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-[#575048] dark:text-[#CBC3B6] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] hover:bg-[#ECE6D9] dark:hover:bg-[#24201C]"
+                  className="inline-flex items-center justify-center w-9 h-9 rounded-xl text-[#787066] dark:text-[#9C9387] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] hover:bg-[#1E1B18]/5 dark:hover:bg-[#F5F2EB]/10 transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -486,21 +502,21 @@ export function HelpDeskModal({
             </div>
 
             {/* Sub-Navigation Tabs with Gliding Spring Pill */}
-            <div className="px-5 sm:px-7 py-2.5 border-b border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#161412]/70 flex flex-wrap items-center gap-2 shrink-0">
+            <div className="px-5 sm:px-7 py-2.5 border-b border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] flex flex-wrap items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setActiveTab('guide')}
-                className={`relative inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg border transition-colors ${
+                className={`relative inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl border transition-colors ${
                   activeTab === 'guide'
-                    ? 'text-[#F5F2EB] dark:text-[#1E1B18] border-transparent'
-                    : 'bg-[#FAF8F3] dark:bg-[#1E1B18] text-[#575048] dark:text-[#CBC3B6] border-[#DDD6C7] dark:border-[#332E28] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB]'
+                    ? 'text-[#FAF8F3] dark:text-[#161412] border-transparent'
+                    : 'bg-[#F2EDE2] dark:bg-[#24201C] text-[#575048] dark:text-[#CBC3B6] border-[#DDD6C7] dark:border-[#332E28] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB]'
                 }`}
               >
                 {activeTab === 'guide' && (
                   <motion.span
                     layoutId="helpdesk-active-tab"
                     transition={APPLE_SPRING}
-                    className="absolute inset-0 rounded-lg bg-[#1E1B18] dark:bg-[#F5F2EB]"
+                    className="absolute inset-0 rounded-xl bg-[#A64B33] dark:bg-[#D4785E]"
                   />
                 )}
                 <HelpCircle className="relative z-10 w-3.5 h-3.5" aria-hidden="true" />
@@ -510,17 +526,17 @@ export function HelpDeskModal({
               <button
                 type="button"
                 onClick={() => setActiveTab('tour')}
-                className={`relative inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
+                className={`relative inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl border transition-colors whitespace-nowrap shrink-0 ${
                   activeTab === 'tour'
-                    ? 'text-[#F5F2EB] dark:text-[#1E1B18] border-transparent'
-                    : 'bg-[#FAF8F3] dark:bg-[#1E1B18] text-[#575048] dark:text-[#CBC3B6] border-[#DDD6C7] dark:border-[#332E28] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB]'
+                    ? 'text-[#FAF8F3] dark:text-[#161412] border-transparent'
+                    : 'bg-[#F2EDE2] dark:bg-[#24201C] text-[#575048] dark:text-[#CBC3B6] border-[#DDD6C7] dark:border-[#332E28] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB]'
                 }`}
               >
                 {activeTab === 'tour' && (
                   <motion.span
                     layoutId="helpdesk-active-tab"
                     transition={APPLE_SPRING}
-                    className="absolute inset-0 rounded-lg bg-[#1E1B18] dark:bg-[#F5F2EB]"
+                    className="absolute inset-0 rounded-xl bg-[#A64B33] dark:bg-[#D4785E]"
                   />
                 )}
                 <Compass className="relative z-10 w-3.5 h-3.5" aria-hidden="true" />
@@ -530,39 +546,37 @@ export function HelpDeskModal({
               <button
                 type="button"
                 onClick={() => setActiveTab('about')}
-                className={`relative inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg border transition-colors ${
+                className={`relative inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl border transition-colors ${
                   activeTab === 'about'
-                    ? 'text-[#F5F2EB] dark:text-[#1E1B18] border-transparent'
-                    : 'bg-[#FAF8F3] dark:bg-[#1E1B18] text-[#575048] dark:text-[#CBC3B6] border-[#DDD6C7] dark:border-[#332E28] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB]'
+                    ? 'text-[#FAF8F3] dark:text-[#161412] border-transparent'
+                    : 'bg-[#F2EDE2] dark:bg-[#24201C] text-[#575048] dark:text-[#CBC3B6] border-[#DDD6C7] dark:border-[#332E28] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB]'
                 }`}
               >
                 {activeTab === 'about' && (
                   <motion.span
                     layoutId="helpdesk-active-tab"
                     transition={APPLE_SPRING}
-                    className="absolute inset-0 rounded-lg bg-[#1E1B18] dark:bg-[#F5F2EB]"
+                    className="absolute inset-0 rounded-xl bg-[#A64B33] dark:bg-[#D4785E]"
                   />
                 )}
                 <ShieldCheck className="relative z-10 w-3.5 h-3.5" aria-hidden="true" />
                 <span className="relative z-10">Creator &amp; Disclaimers</span>
               </button>
 
-
-
               <button
                 type="button"
                 onClick={() => setActiveTab('suggest')}
-                className={`relative inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg border transition-colors ${
+                className={`relative inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl border transition-colors ${
                   activeTab === 'suggest'
-                    ? 'text-[#F5F2EB] dark:text-[#1E1B18] border-transparent'
-                    : 'bg-[#FAF8F3] dark:bg-[#1E1B18] text-[#575048] dark:text-[#CBC3B6] border-[#DDD6C7] dark:border-[#332E28] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB]'
+                    ? 'text-[#FAF8F3] dark:text-[#161412] border-transparent'
+                    : 'bg-[#F2EDE2] dark:bg-[#24201C] text-[#575048] dark:text-[#CBC3B6] border-[#DDD6C7] dark:border-[#332E28] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB]'
                 }`}
               >
                 {activeTab === 'suggest' && (
                   <motion.span
                     layoutId="helpdesk-active-tab"
                     transition={APPLE_SPRING}
-                    className="absolute inset-0 rounded-lg bg-[#1E1B18] dark:bg-[#F5F2EB]"
+                    className="absolute inset-0 rounded-xl bg-[#A64B33] dark:bg-[#D4785E]"
                   />
                 )}
                 <MessageSquarePlus className="relative z-10 w-3.5 h-3.5" aria-hidden="true" />
@@ -573,17 +587,17 @@ export function HelpDeskModal({
                 <button
                   type="button"
                   onClick={() => setActiveTab('inbox')}
-                  className={`relative inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg border transition-colors ${
+                  className={`relative inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-xl border transition-colors ${
                     activeTab === 'inbox'
-                      ? 'text-[#F5F2EB] border-transparent'
-                      : 'bg-[#FAF8F3] dark:bg-[#1E1B18] text-[#A64B33] dark:text-[#D4785E] border-[#DDD6C7] dark:border-[#332E28]'
+                      ? 'text-[#FAF8F3] dark:text-[#161412] border-transparent'
+                      : 'bg-[#F9ECE8] dark:bg-[#D4785E]/15 text-[#A64B33] dark:text-[#D4785E] border-[#A64B33]/35 dark:border-[#D4785E]/35'
                   }`}
                 >
                   {activeTab === 'inbox' && (
                     <motion.span
                       layoutId="helpdesk-active-tab"
                       transition={APPLE_SPRING}
-                      className="absolute inset-0 rounded-lg bg-[#A64B33]"
+                      className="absolute inset-0 rounded-xl bg-[#A64B33] dark:bg-[#D4785E]"
                     />
                   )}
                   <Inbox className="relative z-10 w-3.5 h-3.5" aria-hidden="true" />
@@ -598,9 +612,9 @@ export function HelpDeskModal({
             <div className="p-5 sm:p-7 overflow-y-auto flex-1 space-y-6">
               {activeTab === 'guide' && (
                 <div className="space-y-6">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-[#F5F2EB] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28]">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:p-5 rounded-2xl bg-[#F2EDE2] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28]">
                     <div>
-                      <h3 className="text-sm font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
+                      <h3 className="text-sm font-bold text-[#1E1B18] dark:text-[#F5F2EB]">
                         How Quadra 12 Works
                       </h3>
                       <p className="mt-1 text-xs text-[#575048] dark:text-[#CBC3B6] leading-relaxed">
@@ -611,7 +625,7 @@ export function HelpDeskModal({
                       <button
                         type="button"
                         onClick={() => setActiveTab('tour')}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] text-[#1E1B18] dark:text-[#F5F2EB] hover:border-[#A64B33] whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] text-[#1E1B18] dark:text-[#F5F2EB] hover:border-[#A64B33] dark:hover:border-[#D4785E] whitespace-nowrap shrink-0 transition-colors"
                       >
                         <Compass className="w-3.5 h-3.5 text-[#A64B33] dark:text-[#D4785E]" aria-hidden="true" />
                         <span>Interactive Tour</span>
@@ -619,7 +633,7 @@ export function HelpDeskModal({
                       <button
                         type="button"
                         onClick={() => setActiveTab('suggest')}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg bg-[#A64B33] hover:bg-[#8E3E29] text-[#F5F2EB] whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-[#A64B33] hover:bg-[#8D3E29] dark:bg-[#D4785E] dark:hover:bg-[#E38A71] text-[#FAF8F3] dark:text-[#161412] whitespace-nowrap shrink-0 transition-colors"
                       >
                         <MessageSquarePlus className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Suggest a Change</span>
@@ -633,16 +647,16 @@ export function HelpDeskModal({
                       return (
                         <div
                           key={sec.id}
-                          className="p-5 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#24201C]/70 flex flex-col justify-between gap-4"
+                          className="p-5 rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2]/80 dark:bg-[#24201C] flex flex-col justify-between gap-4"
                         >
                           <div className="space-y-3">
                             <div className="flex items-start justify-between gap-3">
                               <div className="flex items-center gap-2.5">
-                                <div className="w-9 h-9 rounded-lg bg-[#ECE6D9] dark:bg-[#2C2722] flex items-center justify-center text-[#A64B33] dark:text-[#D4785E] shrink-0">
+                                <div className="w-9 h-9 rounded-xl bg-[#F9ECE8] dark:bg-[#D4785E]/15 border border-[#A64B33]/25 dark:border-[#D4785E]/25 flex items-center justify-center text-[#A64B33] dark:text-[#D4785E] shrink-0">
                                   <Icon className="w-4 h-4" aria-hidden="true" />
                                 </div>
                                 <div>
-                                  <h4 className="text-base font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
+                                  <h4 className="text-base font-bold text-[#1E1B18] dark:text-[#F5F2EB]">
                                     {sec.title}
                                   </h4>
                                   <p className="text-xs text-[#787066] dark:text-[#9C9387]">
@@ -660,7 +674,7 @@ export function HelpDeskModal({
                               {sec.howToUse.map((tip) => (
                                 <li key={tip} className="flex items-start gap-2">
                                   <span
-                                    className="text-[#A64B33] dark:text-[#D4785E] font-semibold"
+                                    className="text-[#A64B33] dark:text-[#D4785E] font-bold"
                                     aria-hidden="true"
                                   >
                                     –
@@ -677,7 +691,7 @@ export function HelpDeskModal({
                               onNavigateSection(sec.id);
                               onClose();
                             }}
-                            className="self-start px-3 py-1.5 text-xs font-medium rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#1E1B18] text-[#1E1B18] dark:text-[#F5F2EB] hover:border-[#A64B33] transition-colors"
+                            className="self-start px-3.5 py-2 text-xs font-semibold rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] text-[#1E1B18] dark:text-[#F5F2EB] hover:border-[#A64B33] dark:hover:border-[#D4785E] transition-colors"
                           >
                             Open {sec.title} Tab
                           </button>
@@ -702,10 +716,10 @@ export function HelpDeskModal({
                   {/* Left: Request Form */}
                   <form
                     onSubmit={handleSubmitRequest}
-                    className="lg:col-span-7 space-y-4 p-5 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C]"
+                    className="lg:col-span-7 space-y-4 p-5 rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C]"
                   >
                     <div>
-                      <h3 className="text-base font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
+                      <h3 className="text-base font-bold text-[#1E1B18] dark:text-[#F5F2EB]">
                         Propose an Addition or Change
                       </h3>
                       <p className="mt-1 text-xs text-[#575048] dark:text-[#CBC3B6]">
@@ -714,7 +728,7 @@ export function HelpDeskModal({
                     </div>
 
                     {!user ? (
-                      <div className="p-3.5 rounded-lg bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] flex flex-wrap items-center justify-between gap-3">
+                      <div className="p-3.5 rounded-xl bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] flex flex-wrap items-center justify-between gap-3">
                         <div className="text-xs text-[#575048] dark:text-[#CBC3B6]">
                           Sign in with Google to save &amp; track your request in the cloud inbox (or write below and use Email Creator).
                         </div>
@@ -722,7 +736,7 @@ export function HelpDeskModal({
                           type="button"
                           disabled={authBusy}
                           onClick={() => void handleGoogleSignIn()}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#F5F2EB] dark:text-[#1E1B18] hover:opacity-90 disabled:opacity-50 whitespace-nowrap"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#FAF8F3] dark:text-[#1E1B18] hover:opacity-90 disabled:opacity-50 whitespace-nowrap"
                         >
                           <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>{authBusy ? 'Signing in...' : 'Sign in with Google'}</span>
@@ -731,7 +745,7 @@ export function HelpDeskModal({
                     ) : null}
 
                     {authError && (
-                      <p className="text-xs text-[#B43C2E] dark:text-[#F29B8E]">
+                      <p className="text-xs text-[#B93829] dark:text-[#E57D71]">
                         {authError}
                       </p>
                     )}
@@ -740,7 +754,7 @@ export function HelpDeskModal({
                       <div>
                         <label
                           htmlFor="req-category"
-                          className="block text-xs font-medium text-[#1E1B18] dark:text-[#F5F2EB] mb-1.5"
+                          className="block text-xs font-semibold text-[#1E1B18] dark:text-[#F5F2EB] mb-1.5"
                         >
                           Request Type
                         </label>
@@ -750,7 +764,7 @@ export function HelpDeskModal({
                           onChange={(e) =>
                             setCategory(e.target.value as RequestCategory)
                           }
-                          className="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] text-[#1E1B18] dark:text-[#F5F2EB]"
+                          className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] text-[#1E1B18] dark:text-[#F5F2EB] focus:outline-none focus:border-[#A64B33] dark:focus:border-[#D4785E]"
                         >
                           {Object.entries(CATEGORY_LABELS).map(([k, label]) => (
                             <option key={k} value={k}>
@@ -763,7 +777,7 @@ export function HelpDeskModal({
                       <div>
                         <label
                           htmlFor="req-section"
-                          className="block text-xs font-medium text-[#1E1B18] dark:text-[#F5F2EB] mb-1.5"
+                          className="block text-xs font-semibold text-[#1E1B18] dark:text-[#F5F2EB] mb-1.5"
                         >
                           Which Tab / Area?
                         </label>
@@ -773,7 +787,7 @@ export function HelpDeskModal({
                           onChange={(e) =>
                             setTargetSection(e.target.value as TargetSection)
                           }
-                          className="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] text-[#1E1B18] dark:text-[#F5F2EB]"
+                          className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] text-[#1E1B18] dark:text-[#F5F2EB] focus:outline-none focus:border-[#A64B33] dark:focus:border-[#D4785E]"
                         >
                           {Object.entries(SECTION_LABELS).map(([k, label]) => (
                             <option key={k} value={k}>
@@ -787,7 +801,7 @@ export function HelpDeskModal({
                     <div>
                       <label
                         htmlFor="req-title"
-                        className="block text-xs font-medium text-[#1E1B18] dark:text-[#F5F2EB] mb-1.5"
+                        className="block text-xs font-semibold text-[#1E1B18] dark:text-[#F5F2EB] mb-1.5"
                       >
                         Short Title (3–120 characters)
                       </label>
@@ -798,14 +812,14 @@ export function HelpDeskModal({
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
                         placeholder="e.g. Add Physics Formula Sheet PDF or Chapter 6 PYQ Notes"
-                        className="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] text-[#1E1B18] dark:text-[#F5F2EB] placeholder:text-[#968E83]"
+                        className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] text-[#1E1B18] dark:text-[#F5F2EB] placeholder:text-[#787066] dark:placeholder:text-[#9C9387] focus:outline-none focus:border-[#A64B33] dark:focus:border-[#D4785E]"
                       />
                     </div>
 
                     <div>
                       <label
                         htmlFor="req-details"
-                        className="block text-xs font-medium text-[#1E1B18] dark:text-[#F5F2EB] mb-1.5"
+                        className="block text-xs font-semibold text-[#1E1B18] dark:text-[#F5F2EB] mb-1.5"
                       >
                         What should be added or changed?
                       </label>
@@ -816,7 +830,7 @@ export function HelpDeskModal({
                         value={details}
                         onChange={(e) => setDetails(e.target.value)}
                         placeholder="Describe your suggestion clearly so it can be added or updated on Quadra 12..."
-                        className="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] text-[#1E1B18] dark:text-[#F5F2EB] placeholder:text-[#968E83]"
+                        className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] text-[#1E1B18] dark:text-[#F5F2EB] placeholder:text-[#787066] dark:placeholder:text-[#9C9387] focus:outline-none focus:border-[#A64B33] dark:focus:border-[#D4785E]"
                       />
                       <p className="mt-1 text-[11px] font-mono tabular-nums text-[#787066] dark:text-[#9C9387] text-right">
                         {details.length} / 1500
@@ -825,10 +839,10 @@ export function HelpDeskModal({
 
                     {submitMessage && (
                       <div
-                        className={`px-3.5 py-2.5 rounded-lg border text-xs flex items-center gap-2 ${
+                        className={`px-3.5 py-2.5 rounded-xl border text-xs flex items-center gap-2 ${
                           submitMessage.type === 'success'
-                            ? 'bg-[#E8F0EA] dark:bg-[#1C2E22] border-[#B8D0BF] dark:border-[#2F4D39] text-[#23422F] dark:text-[#B6DFC3]'
-                            : 'bg-[#F5E8E2] dark:bg-[#33211B] border-[#E0B9AC] dark:border-[#5C3328] text-[#9E3724] dark:text-[#F2B5A7]'
+                            ? 'bg-[#EBF3EE] dark:bg-[#182920] border-[#3D6B4F]/45 dark:border-[#6BA37F]/45 text-[#2E543D] dark:text-[#7AB88F]'
+                            : 'bg-[#F9EAEA] dark:bg-[#321818] border-[#B93829]/45 dark:border-[#D6685C]/45 text-[#8E261B] dark:text-[#F2A69E]'
                         }`}
                       >
                         {submitMessage.type === 'success' && (
@@ -842,7 +856,7 @@ export function HelpDeskModal({
                       <button
                         type="submit"
                         disabled={submitting || !user}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-lg bg-[#A64B33] hover:bg-[#8E3E29] text-[#F5F2EB] disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-[#A64B33] hover:bg-[#8D3E29] dark:bg-[#D4785E] dark:hover:bg-[#E38A71] text-[#FAF8F3] dark:text-[#161412] disabled:opacity-50 transition-colors"
                       >
                         <Send className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>
@@ -852,7 +866,7 @@ export function HelpDeskModal({
 
                       <a
                         href={`mailto:${CREATOR_ADMIN_EMAIL}?subject=${mailtoSubject}&body=${mailtoBody}`}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] text-[#575048] dark:text-[#CBC3B6] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB]"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] text-[#575048] dark:text-[#CBC3B6] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] transition-colors"
                       >
                         <Mail className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Email Creator Directly</span>
@@ -863,7 +877,7 @@ export function HelpDeskModal({
                   {/* Right: User's Submitted Requests */}
                   <div className="lg:col-span-5 space-y-3">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-sm font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
+                      <h3 className="text-sm font-bold text-[#1E1B18] dark:text-[#F5F2EB]">
                         Your Submitted Requests
                       </h3>
                       <span className="text-xs font-mono tabular-nums text-[#787066] dark:text-[#9C9387]">
@@ -872,11 +886,11 @@ export function HelpDeskModal({
                     </div>
 
                     {!user ? (
-                      <div className="p-5 rounded-xl border border-dashed border-[#DDD6C7] dark:border-[#332E28] text-xs text-[#787066] dark:text-[#9C9387] leading-relaxed">
-                        Sign in with Google on the left to submit cloud-synced requests and see status updates (<span className="font-medium">Submitted</span>, <span className="font-medium">Planned</span>, <span className="font-medium">Added</span>) from AriYan Pal (Keśava Dāsa).
+                      <div className="p-5 rounded-2xl border border-dashed border-[#DDD6C7] dark:border-[#332E28] text-xs text-[#787066] dark:text-[#9C9387] leading-relaxed">
+                        Sign in with Google on the left to submit cloud-synced requests and see status updates (<span className="font-semibold">Submitted</span>, <span className="font-semibold">Planned</span>, <span className="font-semibold">Added</span>) from AriYan Pal (Keśava Dāsa).
                       </div>
                     ) : myRequests.length === 0 ? (
-                      <div className="p-5 rounded-xl border border-dashed border-[#DDD6C7] dark:border-[#332E28] text-xs text-[#787066] dark:text-[#9C9387]">
+                      <div className="p-5 rounded-2xl border border-dashed border-[#DDD6C7] dark:border-[#332E28] text-xs text-[#787066] dark:text-[#9C9387]">
                         You haven&rsquo;t submitted any additions or change requests yet.
                       </div>
                     ) : (
@@ -886,14 +900,14 @@ export function HelpDeskModal({
                           return (
                             <div
                               key={item.id}
-                              className="p-3.5 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#24201C]/70 space-y-2"
+                              className="p-3.5 rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2]/80 dark:bg-[#24201C] space-y-2"
                             >
                               <div className="flex items-start justify-between gap-2">
-                                <span className="text-xs font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
+                                <span className="text-xs font-bold text-[#1E1B18] dark:text-[#F5F2EB]">
                                   {item.title}
                                 </span>
                                 <span
-                                  className={`px-2 py-0.5 text-[10px] font-medium rounded border shrink-0 ${st.cls}`}
+                                  className={`px-2 py-0.5 text-[10px] font-semibold rounded-md border shrink-0 ${st.cls}`}
                                 >
                                   {st.label}
                                 </span>
@@ -906,7 +920,7 @@ export function HelpDeskModal({
                                 {item.details}
                               </p>
                               {item.creatorNote && (
-                                <div className="px-2.5 py-1.5 rounded bg-[#ECE6D9] dark:bg-[#1E1B18] text-[11px] text-[#1E1B18] dark:text-[#F5F2EB]">
+                                <div className="px-2.5 py-1.5 rounded-xl bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] text-[11px] text-[#1E1B18] dark:text-[#F5F2EB]">
                                   <span className="font-semibold text-[#A64B33] dark:text-[#D4785E]">
                                     Creator note:
                                   </span>{' '}
@@ -917,7 +931,7 @@ export function HelpDeskModal({
                                 <button
                                   type="button"
                                   onClick={() => void handleDeleteOwnRequest(item.id)}
-                                  className="inline-flex items-center gap-1 text-[11px] text-[#787066] hover:text-[#B43C2E]"
+                                  className="inline-flex items-center gap-1 text-[11px] text-[#787066] dark:text-[#9C9387] hover:text-[#B93829] dark:hover:text-[#E57D71]"
                                 >
                                   <Trash2 className="w-3 h-3" aria-hidden="true" />
                                   <span>Withdraw</span>
@@ -936,7 +950,7 @@ export function HelpDeskModal({
                 <div className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <h3 className="text-base font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
+                      <h3 className="text-base font-bold text-[#1E1B18] dark:text-[#F5F2EB]">
                         Creator Inbox — Community Suggestions &amp; Changes
                       </h3>
                       <p className="text-xs text-[#575048] dark:text-[#CBC3B6]">
@@ -946,7 +960,7 @@ export function HelpDeskModal({
                   </div>
 
                   {allRequests.length === 0 ? (
-                    <div className="p-8 rounded-xl border border-dashed border-[#DDD6C7] dark:border-[#332E28] text-center text-xs text-[#787066] dark:text-[#9C9387]">
+                    <div className="p-8 rounded-2xl border border-dashed border-[#DDD6C7] dark:border-[#332E28] text-center text-xs text-[#787066] dark:text-[#9C9387]">
                       No visitor requests have been submitted yet.
                     </div>
                   ) : (
@@ -957,16 +971,16 @@ export function HelpDeskModal({
                         return (
                           <div
                             key={item.id}
-                            className="p-4 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C] space-y-3"
+                            className="p-4 rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] space-y-3"
                           >
                             <div className="flex flex-wrap items-start justify-between gap-2">
                               <div>
                                 <div className="flex flex-wrap items-center gap-2">
-                                  <h4 className="text-sm font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
+                                  <h4 className="text-sm font-bold text-[#1E1B18] dark:text-[#F5F2EB]">
                                     {item.title}
                                   </h4>
                                   <span
-                                    className={`px-2 py-0.5 text-[10px] font-medium rounded border ${st.cls}`}
+                                    className={`px-2 py-0.5 text-[10px] font-semibold rounded-md border ${st.cls}`}
                                   >
                                     {st.label}
                                   </span>
@@ -980,7 +994,7 @@ export function HelpDeskModal({
                               <button
                                 type="button"
                                 onClick={() => void handleDeleteOwnRequest(item.id)}
-                                className="inline-flex items-center gap-1 text-[11px] text-[#787066] hover:text-[#B43C2E]"
+                                className="inline-flex items-center gap-1 text-[11px] text-[#787066] dark:text-[#9C9387] hover:text-[#B93829] dark:hover:text-[#E57D71]"
                               >
                                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                                 <span>Remove</span>
@@ -1003,7 +1017,7 @@ export function HelpDeskModal({
                                   }))
                                 }
                                 placeholder="Optional reply note for the student..."
-                                className="flex-1 px-3 py-1.5 text-xs rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] text-[#1E1B18] dark:text-[#F5F2EB]"
+                                className="flex-1 px-3 py-1.5 text-xs rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] text-[#1E1B18] dark:text-[#F5F2EB] focus:outline-none focus:border-[#A64B33] dark:focus:border-[#D4785E]"
                               />
 
                               <div className="flex items-center gap-1.5 shrink-0">
@@ -1016,10 +1030,10 @@ export function HelpDeskModal({
                                       onClick={() =>
                                         void handleCreatorUpdate(item, statusOpt)
                                       }
-                                      className={`px-2.5 py-1.5 text-[11px] font-medium rounded-lg border transition-colors ${
+                                      className={`px-2.5 py-1.5 text-[11px] font-semibold rounded-xl border transition-colors ${
                                         item.status === statusOpt
-                                          ? 'bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#F5F2EB] dark:text-[#1E1B18] border-[#1E1B18] dark:border-[#F5F2EB]'
-                                          : 'bg-[#FAF8F3] dark:bg-[#1E1B18] text-[#575048] dark:text-[#CBC3B6] border-[#DDD6C7] dark:border-[#332E28] hover:border-[#A64B33]'
+                                          ? 'bg-[#A64B33] dark:bg-[#D4785E] text-[#FAF8F3] dark:text-[#161412] border-[#A64B33] dark:border-[#D4785E]'
+                                          : 'bg-[#FAF8F3] dark:bg-[#1E1B18] text-[#575048] dark:text-[#CBC3B6] border-[#DDD6C7] dark:border-[#332E28] hover:border-[#A64B33] dark:hover:border-[#D4785E]'
                                       }`}
                                     >
                                       {statusOpt === 'new'
@@ -1043,14 +1057,14 @@ export function HelpDeskModal({
               {activeTab === 'about' && (
                 <div className="space-y-6">
                   {/* About the Creator */}
-                  <div className="p-6 sm:p-7 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C] space-y-5">
+                  <div className="p-6 sm:p-7 rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] space-y-5">
                     <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#DDD6C7] dark:border-[#332E28]">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-[#ECE6D9] dark:bg-[#2C2722] flex items-center justify-center text-[#A64B33] dark:text-[#D4785E] shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-[#F9ECE8] dark:bg-[#D4785E]/15 border border-[#A64B33]/25 dark:border-[#D4785E]/25 flex items-center justify-center text-[#A64B33] dark:text-[#D4785E] shrink-0">
                           <UserCheck className="w-4 h-4" aria-hidden="true" />
                         </div>
                         <div>
-                          <h3 className="text-base sm:text-lg font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
+                          <h3 className="text-base sm:text-lg font-bold text-[#1E1B18] dark:text-[#F5F2EB]">
                             About the Creator
                           </h3>
                           <p className="text-xs text-[#787066] dark:text-[#9C9387]">
@@ -1064,7 +1078,7 @@ export function HelpDeskModal({
                     </div>
 
                     <div className="space-y-4 text-sm text-[#1E1B18] dark:text-[#F5F2EB] leading-relaxed">
-                      <p className="font-medium">
+                      <p className="font-semibold">
                         I am a Class 12 student currently preparing for board exams.
                       </p>
 
@@ -1097,7 +1111,7 @@ export function HelpDeskModal({
 
                       {/* Upcoming 2027 App Updates */}
                       <div className="pt-4 border-t border-[#DDD6C7] dark:border-[#332E28] space-y-2">
-                        <h4 className="text-sm font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
+                        <h4 className="text-sm font-bold text-[#1E1B18] dark:text-[#F5F2EB]">
                           Upcoming 2027 App Updates
                         </h4>
                         <p className="text-xs sm:text-sm text-[#575048] dark:text-[#CBC3B6] leading-relaxed">
@@ -1108,48 +1122,46 @@ export function HelpDeskModal({
                   </div>
 
                   {/* Disclaimers */}
-                  <div className="p-5 sm:p-6 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#24201C]/70 space-y-4">
+                  <div className="p-5 sm:p-6 rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2]/80 dark:bg-[#24201C] space-y-4">
                     <div className="flex items-center gap-2.5">
                       <ShieldCheck
                         className="w-4 h-4 text-[#A64B33] dark:text-[#D4785E] shrink-0"
                         aria-hidden="true"
                       />
-                      <h3 className="text-base font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
+                      <h3 className="text-base font-bold text-[#1E1B18] dark:text-[#F5F2EB]">
                         Disclaimers &amp; Credits
                       </h3>
                     </div>
 
                     <ul className="space-y-3 text-xs sm:text-sm text-[#575048] dark:text-[#CBC3B6] leading-relaxed">
                       <li className="flex items-start gap-2.5">
-                        <span className="text-[#A64B33] dark:text-[#D4785E] font-semibold" aria-hidden="true">–</span>
+                        <span className="text-[#A64B33] dark:text-[#D4785E] font-bold" aria-hidden="true">–</span>
                         <span>
-                          <strong className="text-[#1E1B18] dark:text-[#F5F2EB]">Independent Student Initiative:</strong> Quadra 12 v{APP_VERSION} is an educational study tracker and self-practice tool. Always verify official CBSE circulars, exam schedules, and syllabus updates on <span className="font-mono">cbse.gov.in</span>.
+                          <strong className="text-[#1E1B18] dark:text-[#F5F2EB]">Independent Student Initiative:</strong> Quadra 12 · v{APP_VERSION} is an educational study tracker and self-practice tool. Always verify official CBSE circulars, exam schedules, and syllabus updates on <span className="font-mono">cbse.gov.in</span>.
                         </span>
                       </li>
                       <li className="flex items-start gap-2.5">
-                        <span className="text-[#A64B33] dark:text-[#D4785E] font-semibold" aria-hidden="true">–</span>
+                        <span className="text-[#A64B33] dark:text-[#D4785E] font-bold" aria-hidden="true">–</span>
                         <span>
                           <strong className="text-[#1E1B18] dark:text-[#F5F2EB]">Independently Authored Practice Material:</strong> All Class 12 PCMB mock papers, questions, and step-by-step marking schemes on Quadra 12 are independently authored, copyright-safe original materials (including bespoke visual SVG diagrams/graphs and unique numerical values) strictly for personal educational self-assessment. 12th Hackers YouTube lecture playlists belong to their respective educators and creators.
                         </span>
                       </li>
                       <li className="flex items-start gap-2.5">
-                        <span className="text-[#A64B33] dark:text-[#D4785E] font-semibold" aria-hidden="true">–</span>
+                        <span className="text-[#A64B33] dark:text-[#D4785E] font-bold" aria-hidden="true">–</span>
                         <span>
                           <strong className="text-[#1E1B18] dark:text-[#F5F2EB]">Privacy, Offline Storage &amp; Local A4 PDFs:</strong> All OMR attempts, immutable Practice Sheet snapshots, student profiles, and study statuses stay locally on your device (<code className="font-mono">localStorage</code>) unless you explicitly enable optional 6-digit Cloud Sync. Every Practice Sheet PDF and Marking Scheme PDF is generated offline on your device via <code className="font-mono">jsPDF</code> with zero third-party AI calls.
                         </span>
                       </li>
                       <li className="flex items-start gap-2.5">
-                        <span className="text-[#A64B33] dark:text-[#D4785E] font-semibold" aria-hidden="true">–</span>
+                        <span className="text-[#A64B33] dark:text-[#D4785E] font-bold" aria-hidden="true">–</span>
                         <span>
-                          <strong className="text-[#1E1B18] dark:text-[#F5F2EB]">Deterministic OMR &amp; Governance Disclaimer:</strong> Quadra 12 uses deterministic client-side marking schemes authored and human-reviewed before publication. Submitted results never restrict access to Practice Sheets, Marking Schemes, Study Libraries, or PDFs regardless of score.
+                          <strong className="text-[#1E1B18] dark:text-[#F5F2EB]">Deterministic OMR, Simulations &amp; Governance Disclaimer:</strong> Quadra 12 runs deterministic client-side simulations (idealized NCERT conceptual models) and pre-verified OMR marking schemes locally with zero third-party AI calls. Submitted results never restrict access to Practice Sheets, Marking Schemes, Study Libraries, or PDFs regardless of score.
                         </span>
                       </li>
                     </ul>
                   </div>
                 </div>
               )}
-
-
             </div>
           </motion.div>
         </motion.div>

@@ -1,0 +1,1296 @@
+QUADRA12 v3.2 — COMPLETE MASTER IMPLEMENTATION PROMPT
+
+Interactive Science & Mathematics Lab
+
+100% Free • Chapter-Wise • Embedded • Google Search Discoverable • Offline-Ready • Premium Experience
+
+You are working directly on my existing GitHub repository.
+
+Repository: "Ariyanpal1008/Quadra12"
+Application: Quadra12
+Target Version: "3.2"
+Hosting: Existing GitHub Pages deployment
+Technology: Existing React + Vite + TypeScript architecture, where applicable.
+
+Your task is to build and integrate a complete, original, interactive, chapter-wise educational simulation library inside Quadra12 as a major feature of Quadra12 v3.2.
+
+This is a major educational feature, not just a UI redesign.
+
+The application must provide interactive experiments for:
+
+1. Physics
+2. Chemistry
+3. Biology
+4. Mathematics
+
+The entire project must operate with a strict budget of ₹0.
+
+The experience should take inspiration from PhET, GeoGebra, ChemCollective, LabXchange and HHMI BioInteractive, while having its own original Quadra12 identity.
+
+Most important objectives
+
+- Every applicable chapter should have relevant interactive experiments.
+- Simulations should run inside Quadra12.
+- Students must be able to change variables and observe results immediately.
+- Students must be able to enter exact numerical values manually, not just move sliders.
+- Simulations must be scientifically and mathematically accurate.
+- The experience must be smooth on ordinary Android phones.
+- Original simulations should work offline.
+- Individual public simulation pages should be discoverable through Google Search.
+- No paid API, subscription, hosting or backend dependency.
+- Preserve all existing Quadra12 functionality.
+
+Do not merely describe a plan. Inspect the repository and implement the feature.
+
+---
+
+1. OFFICIAL VERSION — QUADRA12 v3.2
+
+This implementation belongs to Quadra12 v3.2.
+
+Requirements:
+
+- Set the application version to "3.2" wherever the project maintains its version number.
+- Update the version consistently in relevant application metadata, About section, README, release notes and PWA-visible version information.
+- Use "Quadra12 v3.2" as the release identity.
+- Preserve the existing Android application ID, package identity, signing keystore, signing credentials and update compatibility.
+- Do not create a new Android application identity.
+- Do not replace, regenerate or invalidate the existing signing configuration.
+- Preserve the existing v3.0.0 release and its downloadable APK.
+- Do not claim v3.2 is released until implementation, production build and required verification have succeeded.
+- Create a v3.2 GitHub release and APK only if the existing workflow supports it and build/signing checks pass.
+- Do not change unrelated versioning or release workflows unnecessarily.
+- If any feature remains incomplete, report it honestly.
+
+---
+
+2. ABSOLUTE ₹0 BUDGET
+
+I do not have money to spend on Quadra12.
+
+This requirement is non-negotiable.
+
+Do not introduce:
+
+- Paid APIs.
+- Gemini API dependency.
+- OpenAI API dependency.
+- Paid simulation platforms.
+- Paid hosting.
+- Paid databases.
+- Paid backend services.
+- Paid authentication.
+- Paid subscriptions.
+- Usage-based services.
+- Premium libraries.
+- Paid fonts.
+- Paid assets.
+- Credit-card-required services.
+- Expiring free trials.
+- Paid analytics.
+- Unnecessary external services.
+
+Use existing project dependencies wherever possible.
+
+Preferred implementation technologies:
+
+- HTML
+- CSS
+- JavaScript
+- TypeScript
+- React
+- SVG
+- Canvas
+- Native browser APIs
+- WebGL only when necessary.
+
+All original simulations must execute locally inside the application.
+
+Do not create a new server requirement.
+
+Do not introduce a service that can unexpectedly generate a bill.
+
+If an external resource has licensing or commercial-use restrictions, check whether its use is appropriate for Quadra12 before integrating it.
+
+When in doubt, create an original simulation.
+
+The foundation of the entire library must be original, locally executable simulations.
+
+---
+
+3. DESIGN INSPIRATION AND QUADRA12 IDENTITY
+
+Study the educational interaction quality of:
+
+- PhET Interactive Simulations
+- GeoGebra
+- ChemCollective
+- LabXchange
+- HHMI BioInteractive
+
+Take inspiration from their:
+
+- Experiment controls.
+- Scientific visualisations.
+- Interactive diagrams.
+- Graphs.
+- Experiment instructions.
+- Educational explanations.
+- Variable adjustment.
+- Learning experience.
+
+Do not copy their branding, logos, copyrighted graphics, proprietary source code or protected content.
+
+Quadra12 must have its own visual identity.
+
+Preserve the existing terracotta-and-cream design language.
+
+Use:
+
+- Warm cream backgrounds.
+- Terracotta accents.
+- Elegant typography.
+- Premium minimal cards.
+- Carefully designed scientific diagrams.
+- Soft glass effects where appropriate.
+- Smooth transitions.
+- Clear visual hierarchy.
+- Consistent spacing.
+- Excellent readability.
+
+Do not replace the existing identity with generic blue or purple gradients.
+
+Maintain a secular, religiously neutral educational environment.
+
+Do not add religious imagery, quotations, symbols or religious messaging.
+
+---
+
+4. INTEGRATION INTO THE EXISTING QUADRA12 APPLICATION
+
+Do not build a separate website or application.
+
+Integrate the Interactive Lab into the existing Quadra12 architecture.
+
+Preferred navigation:
+
+Subject Tracker → Subject → Chapter → Interactive Lab → Experiment
+
+Also provide an attractive Interactive Lab entry point in the existing dashboard where appropriate.
+
+Do not create unnecessary duplicate navigation tabs.
+
+Reuse existing subject and chapter structures.
+
+Every experiment must open inside Quadra12.
+
+Students must not need to leave Quadra12 to perform the normal experiment.
+
+Third-party embedded simulations may be used only when their licences permit the intended use and their embedding works reliably.
+
+External links must remain optional fallbacks, not the primary implementation.
+
+---
+
+5. COMPLETE CHAPTER-WISE SYLLABUS MAPPING
+
+Before development, inspect the existing Quadra12 subject and chapter structure.
+
+Verify the applicable CBSE Class XII 2026–27 syllabus.
+
+Use the official curriculum as the syllabus reference:
+
+https://cbseacademic.nic.in/curriculum_2027.html
+
+Do not invent chapters.
+
+Do not add excluded or outdated chapters.
+
+Do not make the library inconsistent with the existing Subject Tracker.
+
+The following is the intended coverage map. Reconcile it with the actual applicable syllabus before implementation.
+
+---
+
+6. PHYSICS INTERACTIVE LAB
+
+Implement meaningful experiments for every applicable chapter.
+
+Electric Charges and Fields
+
+- Positive and negative charges.
+- Coulomb's law.
+- Electric field lines.
+- Superposition.
+- Electric dipole.
+- Field vectors.
+
+Electrostatic Potential and Capacitance
+
+- Electric potential.
+- Equipotential surfaces.
+- Parallel-plate capacitors.
+- Plate area and separation.
+- Dielectric effects.
+- Series and parallel capacitors.
+
+Current Electricity
+
+- Interactive circuit construction.
+- Batteries.
+- Resistors.
+- Switches.
+- Ammeter and voltmeter.
+- Ohm's law.
+- Series and parallel circuits.
+- Resistivity.
+- Kirchhoff's laws.
+
+Moving Charges and Magnetism
+
+- Magnetic field around conductors.
+- Magnetic force.
+- Moving charges.
+- Current-carrying conductors.
+- Circular motion in magnetic fields.
+
+Magnetism and Matter
+
+- Bar magnets.
+- Magnetic field patterns.
+- Magnetic dipoles.
+- Magnetic materials.
+
+Electromagnetic Induction
+
+- Moving magnet and coil.
+- Induced EMF.
+- Faraday's law.
+- Lenz's law.
+- Magnetic flux.
+
+Alternating Current
+
+- AC waveforms.
+- Frequency.
+- Phase.
+- Resistance.
+- Inductance.
+- Capacitance.
+- Impedance.
+- Resonance.
+
+Electromagnetic Waves
+
+- Electromagnetic spectrum.
+- Frequency and wavelength.
+- Electric and magnetic field relationships.
+
+Ray Optics and Optical Instruments
+
+- Convex and concave lenses.
+- Mirrors.
+- Image formation.
+- Focal length.
+- Object and image distances.
+- Microscope.
+- Telescope.
+
+Wave Optics
+
+- Young's double-slit experiment.
+- Interference.
+- Diffraction.
+- Fringe width.
+- Path difference.
+
+Dual Nature of Radiation and Matter
+
+- Photoelectric effect.
+- Frequency.
+- Intensity.
+- Stopping potential.
+- De Broglie wavelength.
+
+Atoms
+
+- Bohr atomic model.
+- Energy levels.
+- Electron transitions.
+- Atomic spectra.
+
+Nuclei
+
+- Radioactive decay.
+- Half-life.
+- Binding energy.
+- Mass defect.
+- Nuclear reactions.
+
+Semiconductor Electronics
+
+- PN junction.
+- Forward and reverse bias.
+- Diode characteristics.
+- Rectifiers.
+- Transistor fundamentals.
+- Logic gates.
+
+---
+
+7. CHEMISTRY INTERACTIVE LAB
+
+Solutions
+
+- Concentration.
+- Molarity.
+- Dilution.
+- Raoult's law.
+- Colligative properties.
+- Osmotic pressure.
+
+Electrochemistry
+
+- Galvanic cells.
+- Electrodes.
+- Salt bridge.
+- Cell potential.
+- Nernst equation.
+- Electrolysis.
+
+Chemical Kinetics
+
+- Reaction rate.
+- Concentration versus time.
+- Temperature effects.
+- Activation energy.
+- Arrhenius equation.
+- Reaction order.
+
+d- and f-Block Elements
+
+- Electronic configurations.
+- Oxidation states.
+- Periodic trends.
+- Colour and magnetic behaviour where appropriate.
+
+Coordination Compounds
+
+- Ligands.
+- Coordination number.
+- Geometry.
+- Isomerism.
+- Crystal-field concepts.
+
+Haloalkanes and Haloarenes
+
+- SN1 and SN2 mechanisms.
+- Substitution reactions.
+- Elimination reactions.
+- Molecular structures.
+
+Alcohols, Phenols and Ethers
+
+- Functional groups.
+- Molecular structures.
+- Important reactions.
+- Reaction pathways.
+
+Aldehydes, Ketones and Carboxylic Acids
+
+- Functional groups.
+- Nucleophilic addition.
+- Oxidation.
+- Reduction.
+- Reaction pathways.
+
+Amines
+
+- Structure.
+- Basicity.
+- Reactions.
+- Diazonium salt chemistry.
+
+Biomolecules
+
+- Carbohydrates.
+- Glucose.
+- Amino acids.
+- Peptide bonds.
+- Protein structures.
+- DNA and RNA.
+
+Use interactive molecular models, reaction visualisations and numerical experiments.
+
+Never present an illustrative chemical model as an actual laboratory measurement.
+
+Use safe virtual experiments for hazardous chemical processes.
+
+---
+
+8. BIOLOGY INTERACTIVE LAB
+
+Sexual Reproduction in Flowering Plants
+
+- Flower anatomy.
+- Pollination.
+- Pollen germination.
+- Double fertilisation.
+- Embryo development.
+
+Human Reproduction
+
+- Reproductive system.
+- Gametogenesis.
+- Menstrual cycle.
+- Fertilisation.
+- Embryonic development.
+
+Reproductive Health
+
+- Reproductive health concepts.
+- Contraception mechanisms.
+- Reproductive awareness.
+
+Principles of Inheritance and Variation
+
+- Monohybrid crosses.
+- Dihybrid crosses.
+- Punnett squares.
+- Genotype and phenotype.
+- Pedigree analysis.
+- Genetic probability.
+
+Molecular Basis of Inheritance
+
+- DNA structure.
+- DNA replication.
+- Transcription.
+- Translation.
+- Genetic code.
+- Protein synthesis.
+
+Evolution
+
+- Natural selection.
+- Variation.
+- Population changes.
+- Hardy-Weinberg principle.
+
+Human Health and Disease
+
+- Immune response.
+- Antibody interactions.
+- Pathogens.
+- Vaccination concepts.
+
+Microbes in Human Welfare
+
+- Fermentation.
+- Microbial products.
+- Sewage treatment.
+- Biogas production.
+
+Biotechnology: Principles and Processes
+
+- Restriction enzymes.
+- Recombinant DNA.
+- Plasmids.
+- Gene cloning.
+- PCR.
+- Gel electrophoresis.
+
+Biotechnology and its Applications
+
+- Genetic modification.
+- Transgenic organisms.
+- Biotechnology applications.
+
+Organisms and Populations
+
+- Population growth.
+- Exponential and logistic models.
+- Ecological relationships.
+- Adaptations.
+
+Ecosystem
+
+- Food chains.
+- Food webs.
+- Energy transfer.
+- Ecological pyramids.
+- Nutrient cycling.
+
+Biodiversity and Conservation
+
+- Species diversity.
+- Species distribution.
+- Conservation.
+- Biodiversity comparisons.
+
+Biological diagrams must be accurate, educational and interactive.
+
+---
+
+9. MATHEMATICS INTERACTIVE LAB
+
+Mathematics must receive the same development priority as the other subjects.
+
+Relations and Functions
+
+- Mapping diagrams.
+- One-one and onto functions.
+- Domain and range.
+- Function transformations.
+
+Inverse Trigonometric Functions
+
+- Trigonometric graphs.
+- Principal value branches.
+- Domain and range.
+
+Matrices
+
+- Addition.
+- Multiplication.
+- Transpose.
+- Inverse.
+- Matrix transformations.
+
+Determinants
+
+- Determinant visualisation.
+- Area of triangles.
+- Determinant properties.
+- Linear equation systems.
+
+Continuity and Differentiability
+
+- Limits.
+- Continuity.
+- Discontinuity.
+- Derivative from first principles.
+- Differentiability.
+
+Applications of Derivatives
+
+- Tangent and normal.
+- Slope.
+- Increasing and decreasing functions.
+- Maxima and minima.
+- Rate of change.
+
+Integrals
+
+- Definite integration.
+- Indefinite integration.
+- Riemann sums.
+- Area accumulation.
+- Fundamental theorem of calculus.
+
+Applications of Integrals
+
+- Area under curves.
+- Area between curves.
+- Changing boundaries.
+
+Differential Equations
+
+- Order and degree.
+- Formation and solution.
+- Slope fields.
+- Parameter changes.
+
+Vector Algebra
+
+- 2D and 3D vectors.
+- Addition and subtraction.
+- Dot product.
+- Cross product.
+- Angles between vectors.
+
+Three-Dimensional Geometry
+
+- Points.
+- Lines.
+- Planes.
+- Direction ratios.
+- Angles.
+- Distances.
+- Intersections.
+
+Linear Programming
+
+- Constraints.
+- Feasible regions.
+- Objective functions.
+- Corner-point method.
+- Maximum and minimum values.
+
+Probability
+
+- Conditional probability.
+- Independent events.
+- Bayes' theorem.
+- Random experiments.
+
+Mathematics must include interactive graphs, coordinate systems, geometric constructions, formula visualisations and live calculations.
+
+Do not require paid graphing software.
+
+---
+
+10. REAL INTERACTIVITY — NOT DECORATIVE ANIMATIONS
+
+Every simulation must provide a real learning experience.
+
+Each experiment must contain:
+
+1. Experiment title.
+2. Subject and chapter.
+3. Learning objective.
+4. Interactive simulation area.
+5. Adjustable variables.
+6. Live numerical outputs.
+7. Scientific formula or mathematical relationship.
+8. Diagram or graph.
+9. Explanation of observed results.
+10. Reset button.
+11. Repeat experiment control.
+12. Optional guided experiment.
+13. Short knowledge-check quiz.
+14. Related study-note link.
+
+Essential: Students must be able to change actual values
+
+Do not limit students to sliders.
+
+Provide both:
+
+- Interactive sliders for convenient adjustment.
+- Numeric input fields for precise manual entry.
+
+For example, in an Ohm's law simulation:
+
+- Voltage: slider and manual numeric input.
+- Resistance: slider and manual numeric input.
+- Current: automatically recalculated.
+- Circuit diagram: updates according to the selected values.
+- Graph: updates when values change.
+- Formula: displays the applicable relationship.
+
+If a student manually enters:
+
+- Voltage = 12 V
+- Resistance = 4 Ω
+
+The simulation must calculate:
+
+- Current = 3 A
+
+The numerical result, graph and visualisation must update consistently.
+
+Apply appropriate validation:
+
+- Prevent invalid values.
+- Display valid ranges.
+- Handle zero denominators.
+- Handle negative values only when scientifically or mathematically appropriate.
+- Show units.
+- Explain invalid input clearly.
+- Avoid silently changing the student's entered value.
+
+Controls must genuinely affect the simulation.
+
+Do not create fake sliders that only change decorative numbers.
+
+Examples:
+
+Physics: Students adjust voltage and resistance and observe current changing according to Ohm's law.
+
+Chemistry: Students change concentration or temperature and observe how a reaction model responds.
+
+Biology: Students change parental genotypes and observe Punnett squares and inheritance probabilities.
+
+Mathematics: Students move a point along a graph and observe the tangent and derivative.
+
+---
+
+11. ORIGINAL SIMULATION ENGINE
+
+Build reusable simulation components.
+
+Create shared utilities for:
+
+- Interactive sliders.
+- Numeric inputs.
+- Graph plotting.
+- SVG diagrams.
+- Canvas drawing.
+- Molecular visualisation.
+- Coordinate systems.
+- Vector operations.
+- Experiment reset.
+- Variable updates.
+- Formula calculations.
+- Unit conversion.
+- Simulation state.
+
+Keep the architecture modular.
+
+Do not write every simulation as an unrelated giant component.
+
+Use reusable components and clear subject-specific modules.
+
+Original simulations should not depend on a network connection to calculate or render their core experiment.
+
+---
+
+12. SMOOTH AND PREMIUM PERFORMANCE
+
+The application must feel smooth on ordinary Android phones.
+
+Implement:
+
+- Responsive touch controls.
+- Stable dragging.
+- Smooth graph updates.
+- Lightweight diagrams.
+- Efficient rendering.
+- Lazy loading.
+- Minimal unnecessary re-rendering.
+- No unnecessary background animations.
+- No excessive particle effects.
+- No layout shifts.
+- No horizontal overflow.
+- Reduced-motion support.
+- Appropriate touch targets.
+- Proper cleanup of animation loops and event listeners.
+
+Use requestAnimationFrame where suitable.
+
+Use Canvas or SVG where appropriate.
+
+Pause unnecessary animations when a simulation is hidden.
+
+Do not compromise scientific accuracy for visual effects.
+
+---
+
+13. OFFLINE AND PWA SUPPORT
+
+Quadra12 already has PWA/Android functionality.
+
+Preserve the existing service worker and PWA architecture.
+
+Original simulations must work offline after their application assets are available.
+
+Requirements:
+
+- Cache essential local simulation assets.
+- Cache necessary experiment definitions.
+- Avoid unnecessary internet dependencies.
+- Provide a useful offline state.
+- Keep third-party resources optional.
+- Do not cache third-party material contrary to its licence.
+- Avoid excessive storage consumption.
+- Preserve existing PWA installation behaviour.
+
+A student should be able to use original simulations without internet access.
+
+Do not claim an experiment works offline until it has actually been tested.
+
+---
+
+14. SUBJECT TRACKER AND PROGRESS
+
+Integrate with the existing Subject Tracker.
+
+Where supported by existing architecture, track:
+
+- Experiments opened.
+- Experiments completed.
+- Chapters explored.
+- Knowledge-check scores.
+- Last accessed experiment.
+
+Use existing local progress mechanisms.
+
+Do not introduce a paid database.
+
+Do not overwrite existing progress.
+
+If cloud sync is unavailable, local progress must still work.
+
+---
+
+15. SCIENTIFIC AND MATHEMATICAL ACCURACY
+
+Accuracy is more important than appearance.
+
+Every simulation must use:
+
+- Correct formulas.
+- Correct units.
+- Valid scientific relationships.
+- Appropriate mathematical methods.
+- Reasonable input ranges.
+- Accurate diagrams.
+- Correct numerical outputs.
+- Clear assumptions.
+- Honest explanations.
+
+Test outputs against known examples and expected results.
+
+Label simplified models clearly.
+
+Do not fabricate scientific measurements.
+
+Do not claim that conceptual simulations replace real laboratory experiments.
+
+If a simulation cannot be validated, flag it rather than pretending it is accurate.
+
+---
+
+16. COPYRIGHT AND LICENSING
+
+Use external resources only after checking their current licence and permitted use.
+
+Potential references:
+
+- https://phet.colorado.edu/
+- https://chemcollective.org/
+- https://www.labxchange.org/
+- https://www.biointeractive.org/
+- https://www.geogebra.org/
+- https://www.desmos.com/
+
+These are references, not automatic permission to copy or redistribute their content.
+
+Check:
+
+- Embedding permission.
+- Attribution requirements.
+- Non-commercial restrictions.
+- Redistribution conditions.
+- Commercial-use conditions.
+
+Do not remove credits or copyright notices.
+
+Do not download and rehost third-party simulations without explicit permission.
+
+When uncertain, create an original Quadra12 implementation.
+
+---
+
+17. GOOGLE SEARCH INDEXING — ESSENTIAL
+
+I want Quadra12 to become discoverable when students search Google for educational simulations.
+
+For example:
+
+- Physics electric field simulation.
+- Class 12 current electricity simulation.
+- Ohm's law interactive experiment.
+- Photoelectric effect simulation.
+- Electrochemistry virtual lab.
+- Chemical kinetics simulation.
+- DNA replication interactive model.
+- Punnett square simulator.
+- Calculus derivative graph simulation.
+- 3D vector interactive geometry.
+
+Do not make the entire simulation library accessible only through one JavaScript-rendered dashboard.
+
+Create meaningful, publicly accessible, indexable pages for individual chapters and important experiments.
+
+A. PUBLIC URL STRUCTURE
+
+Use clean, descriptive, stable URLs.
+
+Examples:
+
+"/physics/electric-charges-and-fields/electric-field-simulation"
+
+"/physics/current-electricity/ohms-law-simulation"
+
+"/physics/dual-nature/photoelectric-effect-simulation"
+
+"/chemistry/electrochemistry/galvanic-cell-simulation"
+
+"/chemistry/chemical-kinetics/reaction-rate-simulation"
+
+"/biology/molecular-basis-of-inheritance/dna-replication-simulation"
+
+"/biology/principles-of-inheritance/punnett-square-simulation"
+
+"/mathematics/applications-of-derivatives/tangent-and-normal-simulation"
+
+"/mathematics/three-dimensional-geometry/3d-vector-simulation"
+
+Use actual implemented experiments, not invented URLs.
+
+Every page must work when opened directly, refreshed or shared.
+
+Preserve the existing GitHub Pages base path and deployment architecture.
+
+B. SEO-FRIENDLY PAGE CONTENT
+
+Every public simulation page must contain useful original HTML content.
+
+Include:
+
+- Unique page title.
+- Unique meta description.
+- Subject.
+- Class and chapter.
+- Experiment name.
+- Learning objectives.
+- Original educational explanation.
+- Relevant formulas.
+- Experiment instructions.
+- Variables and units.
+- What students should observe.
+- Scientific explanation.
+- Related simulations.
+- Breadcrumb navigation.
+- Descriptive internal links.
+
+Use natural phrases that students actually search for.
+
+Do not keyword-stuff.
+
+Do not create thin duplicate pages.
+
+Every indexed experiment page must provide real educational value.
+
+C. SERVERLESS / STATIC SEO COMPATIBILITY
+
+The existing application uses GitHub Pages, not a paid server.
+
+Inspect the React/Vite routing and hosting setup.
+
+Implement an appropriate static SEO solution.
+
+Use build-time prerendering or static HTML generation for important public simulation pages wherever feasible.
+
+Essential page titles, descriptions and educational content should be present in the generated HTML before client-side JavaScript runs.
+
+Do not depend exclusively on JavaScript to reveal essential page content.
+
+Ensure:
+
+- Direct URLs load correctly.
+- Refresh works.
+- Internal links are crawlable.
+- Canonical paths are correct.
+- GitHub Pages base path is respected.
+- No unnecessary server-side rendering service is introduced.
+- No paid hosting is required.
+
+If a route cannot be made reliably accessible on GitHub Pages, explain the technical limitation and implement the best compatible static solution.
+
+D. META TAGS AND STRUCTURED DATA
+
+Implement:
+
+- Unique title tags.
+- Unique meta descriptions.
+- Canonical URLs.
+- Open Graph metadata.
+- Appropriate social previews.
+- BreadcrumbList JSON-LD.
+- WebPage JSON-LD.
+- LearningResource structured data where genuinely appropriate.
+- SoftwareApplication structured data only for the actual application when justified.
+
+Never invent ratings, reviews, awards, endorsements or official CBSE affiliations.
+
+Validate structured data.
+
+E. SITEMAP AND ROBOTS
+
+Create or update:
+
+- "sitemap.xml"
+- "robots.txt"
+
+Include all intended public educational simulation URLs.
+
+Use the actual GitHub Pages domain and correct base path:
+
+"https://ariyanpal1008.github.io/Quadra12/"
+
+Do not accidentally block Googlebot.
+
+Do not apply noindex to public educational experiment pages.
+
+Do not expose private student progress, exam results, personal data, private answer keys or restricted application content.
+
+Only public educational resources should be indexed.
+
+F. INTERNAL LINKING
+
+Create crawlable HTML links between:
+
+- Subject overview pages.
+- Chapter pages.
+- Individual simulations.
+- Related experiments.
+- Existing Quadra12 notes and learning resources.
+
+Use descriptive anchor text.
+
+Do not make important pages accessible only through click handlers.
+
+G. GOOGLE SEARCH CONSOLE READINESS
+
+Prepare the site for Google Search Console.
+
+Ensure the sitemap can be submitted.
+
+Make the public simulation URLs discoverable through internal links and the sitemap.
+
+Do not claim Google has indexed the site merely because a sitemap exists.
+
+Google independently decides whether and when to crawl, index and rank pages.
+
+Do not promise first-page ranking or immediate indexing.
+
+---
+
+18. ACCESSIBILITY
+
+Support:
+
+- Android phones.
+- Android tablets.
+- Desktop browsers.
+- Keyboard navigation.
+- Touch interaction.
+- Accessible labels.
+- Readable text.
+- Good contrast.
+- Reduced-motion preferences.
+
+Do not make any experiment dependent on hover.
+
+Provide alternative controls where precise dragging is difficult.
+
+---
+
+19. PRESERVE EXISTING QUADRA12 FUNCTIONALITY
+
+Before changing anything, audit the repository.
+
+Preserve:
+
+- Existing examination system.
+- Existing MCQ question banks.
+- Existing answer keys.
+- Existing marking schemes.
+- Existing Practice Sheets.
+- Existing Subject Tracker.
+- Existing student progress.
+- Existing PDFs.
+- Existing navigation.
+- Existing PWA functionality.
+- Existing Android configuration.
+- Existing package identity.
+- Existing signing configuration.
+- Existing GitHub Actions workflows.
+- Existing deployment configuration.
+- Existing security protections.
+
+Do not expose secrets.
+
+Do not modify unrelated API functionality.
+
+Do not delete existing features.
+
+Do not rewrite the entire application unnecessarily.
+
+Keep the implementation modular, focused and maintainable.
+
+---
+
+20. IMPLEMENTATION PHASES
+
+Work in the following order.
+
+PHASE 1 — REPOSITORY AUDIT
+
+Inspect the current code, subject structure, chapter data, routing, PWA, service worker, UI, GitHub Pages configuration and dependencies.
+
+Identify compatibility risks.
+
+PHASE 2 — ARCHITECTURE
+
+Create the reusable simulation engine, experiment components, graph utilities, diagram utilities, subject modules and chapter mapping.
+
+PHASE 3 — PHYSICS
+
+Implement and test the Physics simulations.
+
+PHASE 4 — CHEMISTRY
+
+Implement and test the Chemistry simulations.
+
+PHASE 5 — BIOLOGY
+
+Implement and test the Biology simulations.
+
+PHASE 6 — MATHEMATICS
+
+Implement and test the Mathematics simulations.
+
+PHASE 7 — INTEGRATION
+
+Connect every completed experiment to Subject Tracker and chapter navigation.
+
+PHASE 8 — SEO
+
+Implement static indexable pages, page metadata, canonical URLs, structured data, sitemap, robots.txt and crawlable internal links.
+
+PHASE 9 — OFFLINE AND PERFORMANCE
+
+Test original simulations offline and optimise performance on Android.
+
+PHASE 10 — VERSION AND RELEASE PREPARATION
+
+Update the application version to "3.2" consistently.
+
+Preserve the existing Android package identity, signing keystore and GitHub Actions release configuration.
+
+Prepare the v3.2 release only after successful verification.
+
+PHASE 11 — FINAL VERIFICATION
+
+Run the existing build, type checks, lint checks and available tests.
+
+Verify deep links and SEO output.
+
+Do not stop after creating a dashboard or a few sample experiments.
+
+Do not declare all chapters complete when only a small sample has been implemented.
+
+If the available execution or model usage limit is reached, save all completed work safely. Maintain a clear checklist of completed, pending and unverified work. Report exactly where implementation stopped so work can be resumed without damaging existing progress.
+
+---
+
+21. FINAL ACCEPTANCE TESTS
+
+Before declaring completion, verify:
+
+Functionality
+
+- Every completed simulation opens.
+- Sliders change actual simulation values.
+- Manual numeric inputs work.
+- Controls change the underlying calculations.
+- Formulas update correctly.
+- Graphs and diagrams work.
+- Reset functions work.
+- Quizzes function.
+- Related chapter navigation works.
+
+Scientific accuracy
+
+- Equations are correct.
+- Units are correct.
+- Results match expected examples.
+- Simplifications are explained.
+
+Mobile
+
+- Android layout works.
+- Touch controls work.
+- No horizontal overflow.
+- No major performance problems.
+- No accidental page scrolling during interaction.
+
+Offline
+
+- Original simulations work offline.
+- Essential local resources are cached.
+- External-resource failures do not break the lab.
+
+SEO
+
+- Every intended public page has meaningful HTML.
+- Titles and descriptions are unique.
+- Canonical URLs are correct.
+- Sitemap contains implemented public pages.
+- Robots.txt is correct.
+- Internal links are crawlable.
+- Direct URL refresh works.
+- No private data is exposed.
+
+Build
+
+- Existing production build succeeds.
+- Existing PWA works.
+- Existing Android configuration remains intact.
+- No unrelated features are broken.
+- Existing signing configuration remains valid.
+
+---
+
+22. FINAL REPORT
+
+Provide an honest report containing:
+
+1. Number of chapters mapped in Physics.
+2. Number of working Physics simulations.
+3. Number of chapters mapped in Chemistry.
+4. Number of working Chemistry simulations.
+5. Number of chapters mapped in Biology.
+6. Number of working Biology simulations.
+7. Number of chapters mapped in Mathematics.
+8. Number of working Mathematics simulations.
+9. Number of incomplete simulations.
+10. Original simulations versus permitted third-party embeds.
+11. Offline compatibility.
+12. Android testing results.
+13. Google SEO implementation results.
+14. Public simulation URL list.
+15. Sitemap and robots.txt status.
+16. Files created or modified.
+17. Build and test results.
+18. Remaining limitations.
+19. Confirmation that the application version is "3.2".
+20. Confirmation that the existing Android package identity and signing configuration were preserved.
+
+Never report a planned feature as a completed feature.
+
+---
+
+FINAL OBJECTIVE
+
+Build a genuinely useful, premium-quality, fully free Interactive Science and Mathematics Lab inside Quadra12 v3.2.
+
+It must help students learn through experimentation rather than passive reading.
+
+Students should be able to:
+
+- Open a chapter.
+- Start an experiment.
+- Change variables using sliders.
+- Enter exact values manually.
+- Observe scientific or mathematical behaviour immediately.
+- Read the explanation.
+- Understand the formula.
+- Repeat the experiment.
+- Test their understanding.
+- Continue learning without leaving Quadra12.
+- Use original simulations even without an internet connection.
+
+At the same time, individual public experiments must be technically prepared for discovery through Google Search.
+
+VERSION: Quadra12 v3.2
+
+BUDGET: ₹0. No paid APIs. No paid hosting. No paid subscriptions. No hidden costs.
+
+Prioritise scientific accuracy, genuinely functional simulations, excellent mobile performance, offline independence, Google discoverability, licensing compliance and preservation of the existing Quadra12 application.
+
+Build it carefully. Test it properly. Report honestly. Do not merely create a visual demo. Implement the actual working feature in the repository.

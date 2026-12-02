@@ -10,6 +10,7 @@ import {loadSubjectMarkingScheme} from '../../data/markingSchemes/loadMarkingSch
 import type {SubjectMarkingSchemeMap} from '../../data/markingSchemes/types';
 import {ExamDiagram} from '../ExamDiagrams';
 import {ExamPdfModal} from '../ExamPdfModal';
+import {APP_VERSION} from '../../constants/version';
 
 interface ArchiveExamViewProps {
   initialSubjectId?: SubjectId;
@@ -63,20 +64,20 @@ export function ArchiveExamView({initialSubjectId = 'physics'}: ArchiveExamViewP
 
   return (
     <div className="space-y-6">
-      <div className="bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-xl p-6 space-y-4">
+      <div className="bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-3xl p-6 space-y-4 shadow-[0_8px_30px_rgba(30,27,24,0.04)] dark:shadow-none">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-1.5 text-xs font-mono text-[#787066] dark:text-[#9C9387]">
-              <Archive className="w-3.5 h-3.5 text-[#A64B33] dark:text-[#D4785E]" />
+              <Archive className="w-3.5 h-3.5 text-[#A64B33] dark:text-[#D4785E]" strokeWidth={1.5} />
               <span>2026–27 Legacy SQP Archive · Strictly View-Only (Non-Interactive)</span>
             </div>
-            <h2 className="mt-1 text-xl font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
+            <h2 className="mt-1 text-xl font-bold text-[#1E1B18] dark:text-[#F5F2EB]">
               CBSE 2026–27 SQP Archive — {subject.name} (Code {subject.code})
             </h2>
             <p className="mt-1 text-xs text-[#575048] dark:text-[#CBC3B6]">
               Historical reference from Quadra 12 v2.6.2. Read the complete Section A–E questions,
               diagrams, and verified step-marking scheme below or export the printable PDFs. Live
-              interactive testing runs exclusively on v3.1 OMR &amp; Practice modes.
+              interactive testing runs exclusively on v{APP_VERSION} OMR &amp; Practice modes.
             </p>
           </div>
 
@@ -86,10 +87,10 @@ export function ArchiveExamView({initialSubjectId = 'physics'}: ArchiveExamViewP
                 key={s.id}
                 type="button"
                 onClick={() => setSubjectId(s.id)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
+                className={`px-3 py-1.5 text-xs font-medium rounded-xl border transition-colors ${
                   s.id === subjectId
-                    ? 'bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#F5F2EB] dark:text-[#1E1B18] border-[#1E1B18] dark:border-[#F5F2EB]'
-                    : 'bg-[#F5F2EB] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6]'
+                    ? 'bg-[#A64B33] dark:bg-[#D4785E] text-[#FAF8F3] dark:text-[#161412] border-[#A64B33] dark:border-[#D4785E]'
+                    : 'bg-[#F2EDE2] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6]'
                 }`}
               >
                 {s.name}
@@ -103,17 +104,17 @@ export function ArchiveExamView({initialSubjectId = 'physics'}: ArchiveExamViewP
             <button
               type="button"
               onClick={() => setPdfModal({open: true, mode: 'question_paper'})}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C] text-[#1E1B18] dark:text-[#F5F2EB]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-[#1E1B18] dark:text-[#F5F2EB]"
             >
-              <Download className="w-3.5 h-3.5" />
+              <Download className="w-3.5 h-3.5" strokeWidth={1.5} />
               <span>Legacy SQP Question PDF</span>
             </button>
             <button
               type="button"
               onClick={() => setPdfModal({open: true, mode: 'marking_scheme'})}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C] text-[#1E1B18] dark:text-[#F5F2EB]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-[#1E1B18] dark:text-[#F5F2EB]"
             >
-              <FileText className="w-3.5 h-3.5" />
+              <FileText className="w-3.5 h-3.5" strokeWidth={1.5} />
               <span>Legacy Marking Scheme PDF</span>
             </button>
           </div>
@@ -121,9 +122,9 @@ export function ArchiveExamView({initialSubjectId = 'physics'}: ArchiveExamViewP
           <button
             type="button"
             onClick={() => setShowSchemeAnswers((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-[#E8F0EA] dark:bg-[#1C2E22] border border-[#3D6B4F] dark:border-[#7AB88F] text-[#23422F] dark:text-[#B6DFC3]"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-xl bg-[#EBF3EE] dark:bg-[#182920] border border-[#3D6B4F]/40 dark:border-[#6BA37F]/40 text-[#2E543D] dark:text-[#7AB88F]"
           >
-            <Eye className="w-3.5 h-3.5" />
+            <Eye className="w-3.5 h-3.5" strokeWidth={1.5} />
             <span>
               {showSchemeAnswers ? 'Hide Scheme Solutions' : 'Show Scheme Solutions'}
             </span>
@@ -132,13 +133,13 @@ export function ArchiveExamView({initialSubjectId = 'physics'}: ArchiveExamViewP
       </div>
 
       {/* View-Only Section A */}
-      <div className="bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-xl p-6 space-y-4">
+      <div className="bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-3xl p-6 space-y-4">
         <div className="flex items-center justify-between border-b border-[#DDD6C7] dark:border-[#332E28] pb-3">
           <h3 className="text-base font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
             Section A ({sectionA.length} Questions · View-Only Reference)
           </h3>
           <span className="inline-flex items-center gap-1 text-xs font-mono text-[#787066] dark:text-[#9C9387]">
-            <Lock className="w-3.5 h-3.5" />
+            <Lock className="w-3.5 h-3.5" strokeWidth={1.5} />
             <span>Read-Only</span>
           </span>
         </div>
@@ -154,7 +155,7 @@ export function ArchiveExamView({initialSubjectId = 'physics'}: ArchiveExamViewP
                 </p>
 
                 {(q.diagramId || q.questionDiagramSvg) && (
-                  <div className="p-2.5 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-white max-w-lg">
+                  <div className="p-2.5 rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] max-w-lg">
                     <ExamDiagram diagramId={q.diagramId} svg={q.questionDiagramSvg} />
                   </div>
                 )}
@@ -163,7 +164,7 @@ export function ArchiveExamView({initialSubjectId = 'physics'}: ArchiveExamViewP
                   {q.options.map((opt, idx) => (
                     <div
                       key={idx}
-                      className="px-3 py-1.5 rounded border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#161412]"
+                      className="px-3 py-1.5 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C]"
                     >
                       <strong className="mr-1.5">({String.fromCharCode(65 + idx)})</strong>
                       <span>{opt}</span>
@@ -172,8 +173,8 @@ export function ArchiveExamView({initialSubjectId = 'physics'}: ArchiveExamViewP
                 </div>
 
                 {showSchemeAnswers && (
-                  <div className="p-3 rounded-lg bg-[#E8F0EA]/70 dark:bg-[#1C2E22]/50 border border-[#B8D0BF] dark:border-[#2F4D39] text-xs space-y-1">
-                    <p className="font-semibold text-[#23422F] dark:text-[#B6DFC3]">
+                  <div className="p-3 rounded-xl bg-[#EBF3EE] dark:bg-[#182920]/90 border border-[#3D6B4F]/40 dark:border-[#6BA37F]/40 text-xs space-y-1">
+                    <p className="font-semibold text-[#2E543D] dark:text-[#7AB88F]">
                       Verified Answer: ({String.fromCharCode(65 + q.correctIndex)}){' '}
                       {q.options[q.correctIndex]}
                     </p>
@@ -191,12 +192,12 @@ export function ArchiveExamView({initialSubjectId = 'physics'}: ArchiveExamViewP
       </div>
 
       {/* View-Only Sections B to E */}
-      <div className="bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-xl p-6 space-y-4">
+      <div className="bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-3xl p-6 space-y-4">
         <div className="flex items-center justify-between border-b border-[#DDD6C7] dark:border-[#332E28] pb-3">
           <h3 className="text-base font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
             Sections B–E Subjective Questions ({sectionBE.length} Questions · View-Only Reference)
           </h3>
-          {loadingScheme && <Loader2 className="w-4 h-4 animate-spin text-[#A64B33]" />}
+          {loadingScheme && <Loader2 className="w-4 h-4 animate-spin text-[#A64B33] dark:text-[#D4785E]" />}
         </div>
 
         <div className="divide-y divide-[#DDD6C7] dark:divide-[#332E28]">
@@ -211,7 +212,7 @@ export function ArchiveExamView({initialSubjectId = 'physics'}: ArchiveExamViewP
                   <span className="font-semibold">[{q.marks} Marks]</span>
                 </div>
                 {q.caseContext && (
-                  <p className="p-3 rounded-lg bg-[#F5F2EB] dark:bg-[#161412] border border-[#DDD6C7] dark:border-[#332E28] text-xs text-[#575048] dark:text-[#CBC3B6]">
+                  <p className="p-3 rounded-xl bg-[#F2EDE2] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28] text-xs text-[#575048] dark:text-[#CBC3B6]">
                     {q.caseContext}
                   </p>
                 )}
@@ -225,8 +226,8 @@ export function ArchiveExamView({initialSubjectId = 'physics'}: ArchiveExamViewP
                 )}
 
                 {showSchemeAnswers && scheme && (
-                  <div className="p-3 rounded-lg bg-[#E8F0EA]/70 dark:bg-[#1C2E22]/50 border border-[#B8D0BF] dark:border-[#2F4D39] text-xs space-y-1.5">
-                    <p className="font-semibold text-[#23422F] dark:text-[#B6DFC3]">
+                  <div className="p-3 rounded-xl bg-[#EBF3EE] dark:bg-[#182920]/90 border border-[#3D6B4F]/40 dark:border-[#6BA37F]/40 text-xs space-y-1.5">
+                    <p className="font-semibold text-[#2E543D] dark:text-[#7AB88F]">
                       Step-Wise Marking Scheme:
                     </p>
                     <ul className="list-disc list-inside text-[#1E1B18] dark:text-[#F5F2EB]">

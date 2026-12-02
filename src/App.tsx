@@ -15,6 +15,7 @@ import {
   CheckCircle2,
   Download,
   FileCheck2,
+  FlaskConical,
   HelpCircle,
   Menu,
   MessageSquarePlus,
@@ -99,41 +100,107 @@ import {
   AnimatedNumber,
   ScrollRevealBand,
 } from './components/FluidPrimitives';
+import {LabHubSection} from './components/lab/LabHubSection';
+import {LabWorkbench} from './components/lab/LabWorkbench';
+import {
+  ALL_SIMULATIONS,
+  LAB_HUB_PATH,
+  SUBJECT_LAB_HUBS,
+  SimulationSpec,
+  buildPublicHref,
+  getSimulationByChapterId,
+  getSimulationByPath,
+  getSubjectHubByPath,
+  normalizeRoutePath,
+} from './data/simulations';
 
-type ActiveView = 'overview' | 'tracker' | 'exam-hall' | 'hackers';
+type ActiveView = 'overview' | 'tracker' | 'lab' | 'simulation' | 'exam-hall' | 'hackers';
 
-interface ResolvedHashRoute {
+interface ResolvedAppRoute {
   view: ActiveView;
   trackerSubject: SubjectId;
+  labFilter: SubjectId | 'all';
+  simId: string | null;
 }
 
-function resolveHashRoute(rawHash: string): ResolvedHashRoute {
-  const normalized = rawHash
-    .replace(/^#\/?/, '')
-    .trim()
-    .toLowerCase();
+function resolveAppRoute(rawHash: string, rawPathname: string): ResolvedAppRoute {
+  const cleanHash = rawHash.replace(/^#\/?/, '').trim().toLowerCase();
+  const normPath = normalizeRoutePath(rawPathname);
 
-  switch (normalized) {
+  if (normPath && normPath !== '/' && normPath !== '/index.html') {
+    const simByPath = getSimulationByPath(normPath);
+    if (simByPath) {
+      return {
+        view: 'simulation',
+        trackerSubject: simByPath.subjectId,
+        labFilter: simByPath.subjectId,
+        simId: simByPath.id,
+      };
+    }
+    const hubByPath = getSubjectHubByPath(normPath);
+    if (hubByPath) {
+      return {
+        view: 'lab',
+        trackerSubject: hubByPath.subjectId,
+        labFilter: hubByPath.subjectId,
+        simId: null,
+      };
+    }
+    if (normPath === '/lab') {
+      return {view: 'lab', trackerSubject: 'physics', labFilter: 'all', simId: null};
+    }
+    if (normPath === '/exam-hall' || normPath === '/sample-papers') {
+      return {view: 'exam-hall', trackerSubject: 'physics', labFilter: 'all', simId: null};
+    }
+    if (normPath === '/12th-hackers' || normPath === '/hackers') {
+      return {view: 'hackers', trackerSubject: 'physics', labFilter: 'all', simId: null};
+    }
+  }
+
+  if (cleanHash) {
+    const simByHash = getSimulationByPath(cleanHash);
+    if (simByHash) {
+      return {
+        view: 'simulation',
+        trackerSubject: simByHash.subjectId,
+        labFilter: simByHash.subjectId,
+        simId: simByHash.id,
+      };
+    }
+    if (cleanHash === 'lab') {
+      return {view: 'lab', trackerSubject: 'physics', labFilter: 'all', simId: null};
+    }
+    if (cleanHash.startsWith('lab/')) {
+      const sub = cleanHash.slice(4);
+      const hub = SUBJECT_LAB_HUBS.find((h) => h.slug === sub || h.subjectId === sub);
+      if (hub) {
+        return {view: 'lab', trackerSubject: hub.subjectId, labFilter: hub.subjectId, simId: null};
+      }
+    }
+  }
+
+  switch (cleanHash) {
     case 'physics':
-      return {view: 'tracker', trackerSubject: 'physics'};
+      return {view: 'tracker', trackerSubject: 'physics', labFilter: 'physics', simId: null};
     case 'chemistry':
-      return {view: 'tracker', trackerSubject: 'chemistry'};
+      return {view: 'tracker', trackerSubject: 'chemistry', labFilter: 'chemistry', simId: null};
     case 'biology':
-      return {view: 'tracker', trackerSubject: 'biology'};
+      return {view: 'tracker', trackerSubject: 'biology', labFilter: 'biology', simId: null};
     case 'mathematics':
     case 'maths':
+      return {view: 'tracker', trackerSubject: 'maths', labFilter: 'maths', simId: null};
     case 'tracker':
     case 'subjects':
-      return {view: 'tracker', trackerSubject: 'maths' === normalized || 'mathematics' === normalized ? 'maths' : 'physics'};
+      return {view: 'tracker', trackerSubject: 'physics', labFilter: 'all', simId: null};
     case 'exam-hall':
     case 'sample-papers':
-      return {view: 'exam-hall', trackerSubject: 'physics'};
+      return {view: 'exam-hall', trackerSubject: 'physics', labFilter: 'all', simId: null};
     case '12th-hackers':
     case 'hackers':
-      return {view: 'hackers', trackerSubject: 'physics'};
+      return {view: 'hackers', trackerSubject: 'physics', labFilter: 'all', simId: null};
     case 'overview':
     default:
-      return {view: 'overview', trackerSubject: 'physics'};
+      return {view: 'overview', trackerSubject: 'physics', labFilter: 'all', simId: null};
   }
 }
 
@@ -141,6 +208,7 @@ function toCanonicalHash(view: ActiveView, subjectId: SubjectId): string {
   if (view === 'tracker') {
     return subjectId === 'maths' ? '#/mathematics' : `#/${subjectId}`;
   }
+  if (view === 'lab') return '#/lab';
   if (view === 'exam-hall') return '#/exam-hall';
   if (view === 'hackers') return '#/12th-hackers';
   return '#/overview';
@@ -249,16 +317,15 @@ function HeroPreviewQuadrant({
 }
 
 export default function App() {
-  const [activeView, setActiveView] = useState<ActiveView>(() =>
+  const [initialRoute] = useState<ResolvedAppRoute>(() =>
     typeof window !== 'undefined'
-      ? resolveHashRoute(window.location.hash).view
-      : 'overview',
+      ? resolveAppRoute(window.location.hash, window.location.pathname)
+      : {view: 'overview', trackerSubject: 'physics', labFilter: 'all', simId: null},
   );
-  const [trackerSubject, setTrackerSubject] = useState<SubjectId>(() =>
-    typeof window !== 'undefined'
-      ? resolveHashRoute(window.location.hash).trackerSubject
-      : 'physics',
-  );
+  const [activeView, setActiveView] = useState<ActiveView>(initialRoute.view);
+  const [trackerSubject, setTrackerSubject] = useState<SubjectId>(initialRoute.trackerSubject);
+  const [labFilter, setLabFilter] = useState<SubjectId | 'all'>(initialRoute.labFilter);
+  const [activeSimId, setActiveSimId] = useState<string | null>(initialRoute.simId);
   const [trackerDeepLinkChapterId, setTrackerDeepLinkChapterId] = useState<string | null>(null);
   const [examTargetSubject, setExamTargetSubject] = useState<SubjectId>('physics');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -277,17 +344,22 @@ export default function App() {
   const [swWaitingReg, setSwWaitingReg] = useState<ServiceWorkerRegistration | null>(null);
   const [isMuted, setIsMuted] = useState(isSoundMuted);
 
+  const activeSimulation: SimulationSpec | undefined = useMemo(
+    () => (activeSimId ? ALL_SIMULATIONS.find((s) => s.id === activeSimId) : undefined),
+    [activeSimId],
+  );
+
   useEffect(() => {
     ensureV2ToV3SafeMigration();
     const raf = window.requestAnimationFrame(() => {
       document.documentElement.classList.remove('is-deep-link');
     });
-    const onHashChange = () => {
-      const next = resolveHashRoute(window.location.hash);
+    const syncFromLocation = () => {
+      const next = resolveAppRoute(window.location.hash, window.location.pathname);
       setActiveView(next.view);
-      if (next.view === 'tracker') {
-        setTrackerSubject(next.trackerSubject);
-      }
+      setTrackerSubject(next.trackerSubject);
+      setLabFilter(next.labFilter);
+      setActiveSimId(next.simId);
     };
     const onSwUpdate = (e: Event) => {
       const custom = e as CustomEvent<ServiceWorkerRegistration>;
@@ -295,14 +367,48 @@ export default function App() {
         setSwWaitingReg(custom.detail);
       }
     };
-    window.addEventListener('hashchange', onHashChange);
+    window.addEventListener('hashchange', syncFromLocation);
+    window.addEventListener('popstate', syncFromLocation);
     window.addEventListener('quadra12-sw-update', onSwUpdate as EventListener);
     return () => {
       window.cancelAnimationFrame(raf);
-      window.removeEventListener('hashchange', onHashChange);
+      window.removeEventListener('hashchange', syncFromLocation);
+      window.removeEventListener('popstate', syncFromLocation);
       window.removeEventListener('quadra12-sw-update', onSwUpdate as EventListener);
     };
   }, []);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    let nextTitle =
+      'Quadra 12 — Class 12 CBSE PCMB Tracker, 50-Lab Simulations, 720-Q Exam Bank & 12th Hackers';
+    let nextDesc =
+      'Free Class 12 CBSE PCMB workspace with 50 interactive science & maths simulations, NCERT syllabus tracker, 4 Study Libraries, OMR Examination Hall, and local A4 PDFs.';
+
+    if (activeView === 'simulation' && activeSimulation) {
+      nextTitle = activeSimulation.seoTitle;
+      nextDesc = activeSimulation.metaDescription;
+    } else if (activeView === 'lab') {
+      const hub =
+        labFilter !== 'all'
+          ? SUBJECT_LAB_HUBS.find((h) => h.subjectId === labFilter)
+          : null;
+      if (hub) {
+        nextTitle = hub.seoTitle;
+        nextDesc = hub.metaDescription;
+      } else {
+        nextTitle =
+          'Quadra 12 Interactive Virtual Lab — All 50 Class 12 CBSE PCMB Simulations';
+        nextDesc =
+          'Run free offline-ready interactive Physics, Chemistry, Biology, and Mathematics simulations covering all 50 CBSE Class 12 NCERT chapters.';
+      }
+    }
+    document.title = nextTitle;
+    const descEl = document.querySelector('meta[name="description"]');
+    if (descEl) {
+      descEl.setAttribute('content', nextDesc);
+    }
+  }, [activeView, activeSimulation, labFilter]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -346,8 +452,9 @@ export default function App() {
 
   const handleHelpDeskNavigate = (section: NavSection) => {
     const viewMap: Record<NavSection, ActiveView> = {
-      overview: 'overview',
+      dashboard: 'overview',
       subjects: 'tracker',
+      lab: 'lab',
       exam: 'exam-hall',
       hackers: 'hackers',
     };
@@ -637,13 +744,52 @@ export default function App() {
 
   const syncHashUrl = (view: ActiveView, subjectId: SubjectId) => {
     try {
+      const baseRoot = /^\/Quadra12(?=\/|$)/i.test(window.location.pathname)
+        ? '/Quadra12/'
+        : '/';
       const nextHash = toCanonicalHash(view, subjectId);
-      if (window.location.hash !== nextHash) {
-        const nextUrl = `${window.location.pathname}${window.location.search}${nextHash}`;
-        window.history.replaceState(null, '', nextUrl);
-      }
+      const isFileOrCap =
+        window.location.protocol === 'file:' ||
+        window.location.protocol === 'capacitor:';
+      const nextUrl = isFileOrCap
+        ? `${window.location.pathname}${window.location.search}${nextHash}`
+        : `${baseRoot}${window.location.search}${nextHash}`;
+      window.history.replaceState(null, '', nextUrl);
     } catch {
       // Ignore history API restrictions
+    }
+  };
+
+  const navigateByLabPath = (
+    targetPath: string,
+    options?: {preserveScroll?: boolean},
+  ) => {
+    const sim = getSimulationByPath(targetPath);
+    const hub = getSubjectHubByPath(targetPath);
+    if (sim) {
+      setActiveSimId(sim.id);
+      setTrackerSubject(sim.subjectId);
+      setLabFilter(sim.subjectId);
+      setActiveView('simulation');
+    } else if (hub) {
+      setActiveSimId(null);
+      setLabFilter(hub.subjectId);
+      setTrackerSubject(hub.subjectId);
+      setActiveView('lab');
+    } else {
+      setActiveSimId(null);
+      setLabFilter('all');
+      setActiveView('lab');
+    }
+    setMobileMenuOpen(false);
+    try {
+      const nextHref = buildPublicHref(targetPath);
+      window.history.pushState(null, '', nextHref);
+    } catch {
+      // Ignore
+    }
+    if (!options?.preserveScroll) {
+      window.scrollTo({top: 0, behavior: 'smooth'});
     }
   };
 
@@ -652,6 +798,11 @@ export default function App() {
     if (subjectId) {
       setTrackerSubject(subjectId);
     }
+    if (view === 'lab') {
+      navigateByLabPath(LAB_HUB_PATH);
+      return;
+    }
+    setActiveSimId(null);
     setTrackerDeepLinkChapterId(null);
     setActiveView(view);
     setMobileMenuOpen(false);
@@ -660,12 +811,27 @@ export default function App() {
   };
 
   const handleOpenChapterInTracker = (subjectId: SubjectId, chapterId: string) => {
+    setActiveSimId(null);
     setTrackerSubject(subjectId);
     setTrackerDeepLinkChapterId(chapterId);
     setActiveView('tracker');
     setMobileMenuOpen(false);
     syncHashUrl('tracker', subjectId);
     window.scrollTo({top: 0, behavior: 'smooth'});
+  };
+
+  const handleOpenChapterSimulation = (chapterId: string) => {
+    const sim = getSimulationByChapterId(chapterId);
+    if (sim) {
+      navigateByLabPath(sim.path);
+    } else {
+      navigateByLabPath(LAB_HUB_PATH);
+    }
+  };
+
+  const handleOpenSubjectLab = (subjectId: SubjectId) => {
+    const hub = SUBJECT_LAB_HUBS.find((h) => h.subjectId === subjectId);
+    navigateByLabPath(hub ? hub.path : LAB_HUB_PATH);
   };
 
   const recordDailyChapterChanges = (
@@ -1123,6 +1289,7 @@ export default function App() {
   const navItems: {id: ActiveView; label: string}[] = [
     {id: 'overview', label: 'Overview'},
     {id: 'tracker', label: 'Subject Tracker'},
+    {id: 'lab', label: 'Interactive Lab'},
     {id: 'exam-hall', label: 'Examination Hall'},
     {id: 'hackers', label: '12th Hackers'},
   ];
@@ -1132,8 +1299,8 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-dvh flex flex-col bg-[#F5F2EB] dark:bg-[#161412] text-[#1E1B18] dark:text-[#F5F2EB] transition-colors duration-200 apple-hydrate-root">
-        <header className="sticky top-0 z-40 bg-[#FAF8F5] dark:bg-[#121212] supports-[backdrop-filter]:bg-[#FAF8F5]/96 dark:supports-[backdrop-filter]:bg-[#121212]/96 apple-glass-bar border-b border-[rgba(0,0,0,0.06)] dark:border-[#2C2C2E] transition-colors duration-300">
-          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 sm:gap-8">
+        <header className="sticky top-0 z-40 bg-[#FAF8F3] dark:bg-[#161412] supports-[backdrop-filter]:bg-[#FAF8F3]/96 dark:supports-[backdrop-filter]:bg-[#161412]/96 apple-glass-bar border-b border-[#DDD6C7] dark:border-[#332E28] transition-colors duration-300">
+          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 sm:gap-6">
             {/* Zone 1: Brand icon + wordmark */}
             <motion.button
               type="button"
@@ -1160,13 +1327,15 @@ export default function App() {
               </span>
             </motion.button>
 
-            {/* Zone 2: 4 concise single-line nav links with gliding spring indicator */}
+            {/* Zone 2: Concise single-line nav links with gliding spring indicator */}
             <nav
               aria-label="Primary Navigation"
-              className="hidden md:flex items-center gap-7 text-sm font-medium"
+              className="hidden md:flex items-center gap-5 lg:gap-6 text-sm font-medium"
             >
               {navItems.map((item) => {
-                const isCurrent = activeView === item.id;
+                const isCurrent =
+                  activeView === item.id ||
+                  (item.id === 'lab' && activeView === 'simulation');
                 return (
                   <button
                     key={item.id}
@@ -1318,17 +1487,17 @@ export default function App() {
                     className={`w-full text-left px-3.5 py-2.5 text-sm font-medium rounded-xl transition-colors ${
                       activeView === item.id
                         ? 'bg-[#A64B33]/12 dark:bg-[#D4785E]/18 text-[#A64B33] dark:text-[#D4785E]'
-                        : 'text-[#1E1B18] dark:text-[#F5F2EB] hover:bg-[#1E1B18]/6 dark:hover:bg-white/8'
+                        : 'text-[#1E1B18] dark:text-[#F5F2EB] hover:bg-[#1E1B18]/6 dark:hover:bg-[#F5F2EB]/8'
                     }`}
                   >
                     {item.label}
                   </button>
                 ))}
-                <div className="pt-2 mt-1.5 border-t border-[#1E1B18]/10 dark:border-white/10 space-y-1">
+                <div className="pt-2 mt-1.5 border-t border-[#DDD6C7] dark:border-[#332E28] space-y-1">
                   <button
                     type="button"
                     onClick={() => openSettings('sync')}
-                    className="w-full text-left px-3.5 py-2.5 text-sm font-medium rounded-xl text-[#1E1B18] dark:text-[#F5F2EB] hover:bg-[#1E1B18]/6 dark:hover:bg-white/8 transition-colors flex items-center gap-2.5"
+                    className="w-full text-left px-3.5 py-2.5 text-sm font-medium rounded-xl text-[#1E1B18] dark:text-[#F5F2EB] hover:bg-[#1E1B18]/6 dark:hover:bg-[#F5F2EB]/8 transition-colors flex items-center gap-2.5"
                   >
                     <Settings className="w-4 h-4 text-[#A64B33] dark:text-[#D4785E]" aria-hidden="true" />
                     <span>Settings</span>
@@ -1339,7 +1508,7 @@ export default function App() {
                       setMobileMenuOpen(false);
                       openHelpDesk('about');
                     }}
-                    className="w-full text-left px-3.5 py-2.5 text-sm font-medium rounded-xl text-[#1E1B18] dark:text-[#F5F2EB] hover:bg-[#1E1B18]/6 dark:hover:bg-white/8 transition-colors flex items-center gap-2.5"
+                    className="w-full text-left px-3.5 py-2.5 text-sm font-medium rounded-xl text-[#1E1B18] dark:text-[#F5F2EB] hover:bg-[#1E1B18]/6 dark:hover:bg-[#F5F2EB]/8 transition-colors flex items-center gap-2.5"
                   >
                     <ShieldCheck className="w-4 h-4 text-[#A64B33] dark:text-[#D4785E]" aria-hidden="true" />
                     <span>About the Creator</span>
@@ -1350,7 +1519,7 @@ export default function App() {
                       setMobileMenuOpen(false);
                       openHelpDesk('guide');
                     }}
-                    className="w-full text-left px-3.5 py-2.5 text-sm font-medium rounded-xl text-[#575048] dark:text-[#CBC3B6] hover:bg-[#1E1B18]/6 dark:hover:bg-white/8 transition-colors flex items-center gap-2.5"
+                    className="w-full text-left px-3.5 py-2.5 text-sm font-medium rounded-xl text-[#575048] dark:text-[#CBC3B6] hover:bg-[#1E1B18]/6 dark:hover:bg-[#F5F2EB]/8 transition-colors flex items-center gap-2.5"
                   >
                     <HelpCircle className="w-4 h-4 text-[#A64B33] dark:text-[#D4785E]" aria-hidden="true" />
                     <span>Help Desk</span>
@@ -1737,6 +1906,65 @@ export default function App() {
                   onOpenModal={() => setAchievementsModalOpen(true)}
                 />
 
+                {/* Interactive Virtual Science & Maths Lab Entry Point (All 50 CBSE NCERT Chapters) */}
+                <ScrollRevealBand>
+                  <section className="bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-xl p-6 sm:p-8 lg:p-10 apple-surface space-y-5">
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                      <div>
+                        <div className="flex items-center gap-3 text-xs font-medium tracking-[0.14em] text-[#3D6B4F] dark:text-[#7AB88F]">
+                          <span className="w-5 h-px bg-[#3D6B4F] dark:bg-[#7AB88F] shrink-0" aria-hidden="true" />
+                          <span>50 NCERT Chapters · Live Visual Simulations &amp; Equations</span>
+                        </div>
+                        <h2 className="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-[#1E1B18] dark:text-[#F5F2EB]">
+                          Interactive PCMB{' '}
+                          <em className="italic font-medium text-[#A64B33] dark:text-[#D4785E]">
+                            Virtual Lab.
+                          </em>
+                        </h2>
+                        <p className="mt-2 text-sm text-[#575048] dark:text-[#CBC3B6] max-w-[65ch]">
+                          Experiment directly with Faraday&apos;s Law, Young&apos;s Interference, Daniell Cells, Crystal Field Splitting, PCR Gel Electrophoresis, Punnett Squares, and 3D Calculus &amp; Vectors — 100% offline.
+                        </p>
+                      </div>
+
+                      <a
+                        href={buildPublicHref(LAB_HUB_PATH)}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          navigateByLabPath(LAB_HUB_PATH);
+                        }}
+                        className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium rounded-lg bg-[#3D6B4F] hover:bg-[#315940] text-[#FAF8F3] transition-colors whitespace-nowrap shrink-0 self-start lg:self-center"
+                      >
+                        <FlaskConical className="w-4 h-4" aria-hidden="true" />
+                        <span>Open Interactive Lab (50)</span>
+                      </a>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-[#DDD6C7] dark:border-[#332E28]">
+                      {SUBJECT_LAB_HUBS.map((hub) => (
+                        <a
+                          key={hub.subjectId}
+                          href={buildPublicHref(hub.path)}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            navigateByLabPath(hub.path);
+                          }}
+                          className="p-3.5 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#161412] hover:border-[#A64B33] dark:hover:border-[#D4785E] transition-colors flex items-center justify-between gap-2"
+                        >
+                          <div>
+                            <p className="text-sm font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
+                              {hub.label.replace(' Interactive Lab', '')}
+                            </p>
+                            <p className="text-[11px] font-mono text-[#787066] dark:text-[#9C9387]">
+                              {hub.chapterCount} Simulations
+                            </p>
+                          </div>
+                          <ArrowRight className="w-4 h-4 text-[#A64B33] dark:text-[#D4785E] shrink-0" aria-hidden="true" />
+                        </a>
+                      ))}
+                    </div>
+                  </section>
+                </ScrollRevealBand>
+
                 {/* Signature Dark Espresso Editorial Feature Band (Examination Hall) with Scroll Scale Reveal */}
                 <ScrollRevealBand>
                   <section className="relative overflow-hidden bg-[#1E1B18] dark:bg-[#24201C] text-[#F5F2EB] border border-[#332E28] rounded-xl p-8 sm:p-10 lg:p-12 apple-surface">
@@ -1871,6 +2099,41 @@ export default function App() {
                   onResetSubject={handleResetSubject}
                   onEnterExamHallForSubject={handleEnterExamForSubject}
                   onOpenThreeLab={(subId) => openThreeLab(subId)}
+                  onOpenInteractiveLab={handleOpenChapterSimulation}
+                  onOpenSubjectLab={handleOpenSubjectLab}
+                />
+              </motion.div>
+            )}
+
+            {activeView === 'lab' && (
+              <motion.div
+                key="lab"
+                initial={{opacity: 0, y: 14, scale: 0.992}}
+                animate={{opacity: 1, y: 0, scale: 1}}
+                exit={{opacity: 0, y: -10, scale: 0.992}}
+                transition={{duration: 0.28, ease: APPLE_EASE}}
+              >
+                <LabHubSection
+                  initialSubjectFilter={labFilter}
+                  onNavigatePath={navigateByLabPath}
+                  onOpenStudyNotes={handleOpenChapterInTracker}
+                  onOpenThreeLab={(sceneId) => openThreeLab(sceneId)}
+                />
+              </motion.div>
+            )}
+
+            {activeView === 'simulation' && activeSimulation && (
+              <motion.div
+                key={`simulation-${activeSimulation.id}`}
+                initial={{opacity: 0, y: 14, scale: 0.992}}
+                animate={{opacity: 1, y: 0, scale: 1}}
+                exit={{opacity: 0, y: -10, scale: 0.992}}
+                transition={{duration: 0.28, ease: APPLE_EASE}}
+              >
+                <LabWorkbench
+                  spec={activeSimulation}
+                  onNavigatePath={navigateByLabPath}
+                  onOpenStudyNotes={handleOpenChapterInTracker}
                 />
               </motion.div>
             )}
@@ -1931,7 +2194,7 @@ export default function App() {
                     </p>
                   </div>
                   <p className="mt-1.5 text-xs text-[#787066] dark:text-[#9C9387]">
-                    Class 12 CBSE Syllabus Tracker · Examination Hall · 12th Hackers Playlist
+                    Class 12 CBSE Syllabus Tracker · Interactive Lab · Examination Hall · 12th Hackers Playlist
                   </p>
                 </div>
                 {/* Help Desk, Disclaimers & Change Request Dock */}
@@ -1984,11 +2247,11 @@ export default function App() {
             </div>
 
             {/* Coming in 2027 Announcement Card */}
-            <div className="my-4 rounded-[12px] p-[14px_16px] bg-[#F2EFE9] dark:bg-[#1C1C1E] border border-[#E2DDD5] dark:border-[#2C2C2E] flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3.5 transition-colors">
-              <span className="inline-flex items-center justify-center bg-[#1E1E1E] text-[#FFFFFF] text-[11px] font-medium px-2.5 py-0.5 rounded-full shrink-0 self-start sm:self-center">
+            <div className="my-4 rounded-[12px] p-[14px_16px] bg-[#F2EDE2] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28] flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3.5 transition-colors">
+              <span className="inline-flex items-center justify-center bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#FAF8F3] dark:text-[#1E1B18] text-[11px] font-medium px-2.5 py-0.5 rounded-full shrink-0 self-start sm:self-center">
                 New Subjects in 2027
               </span>
-              <p className="text-xs sm:text-[13px] text-[#5C5C5C] dark:text-[#A1A1A6] leading-relaxed">
+              <p className="text-xs sm:text-[13px] text-[#575048] dark:text-[#CBC3B6] leading-relaxed">
                 Currently focused on 2026–27 Board Exams. English Core, Physical Education, Computer Science, Fine Arts &amp; more will be added right after exams!
               </p>
             </div>
@@ -2001,7 +2264,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setTermsModalOpen(true)}
-                  className="font-mono text-[11px] text-[#486581] dark:text-[#829AB1] hover:text-[#2E475D] dark:hover:text-[#BCCCDC] underline underline-offset-2 transition-colors cursor-pointer text-left"
+                  className="font-mono text-[11px] text-[#787066] dark:text-[#9C9387] hover:text-[#A64B33] dark:hover:text-[#D4785E] underline underline-offset-2 transition-colors cursor-pointer text-left"
                 >
                   Terms &amp; Conditions · 2026
                 </button>

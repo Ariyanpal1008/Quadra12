@@ -23,6 +23,7 @@ import {loadSubjectMarkingScheme} from '../data/markingSchemes/loadMarkingScheme
 import type {SubjectMarkingSchemeMap} from '../data/markingSchemes/types';
 import {exportElementToA4Pdf} from '../utils/pdfExporter';
 import {ExamDiagram} from './ExamDiagrams';
+import {APP_VERSION} from '../constants/version';
 
 interface ExamPdfModalProps {
   subjectId: SubjectId;
@@ -165,9 +166,9 @@ export function ExamPdfModal({
       aria-labelledby="exam-pdf-modal-title"
     >
       {/* Top Floating Control Bar (Hidden on print) */}
-      <div className="w-full max-w-4xl bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-xl px-4 sm:px-6 py-3.5 mb-4 shadow-xl flex flex-wrap items-center justify-between gap-3 sticky top-2 z-10 print:hidden">
+      <div className="w-full max-w-4xl bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-2xl px-4 sm:px-6 py-3.5 mb-4 shadow-xl flex flex-wrap items-center justify-between gap-3 sticky top-2 z-10 print:hidden">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-[#A64B33]/10 dark:bg-[#D4785E]/15 flex items-center justify-center text-[#A64B33] dark:text-[#D4785E]">
+          <div className="w-9 h-9 rounded-xl bg-[#F9ECE8] dark:bg-[#D4785E]/15 flex items-center justify-center text-[#A64B33] dark:text-[#D4785E] border border-[#A64B33]/30 dark:border-[#D4785E]/30">
             {effectiveMode === 'question_paper' ? (
               <FileText className="w-4 h-4" />
             ) : (
@@ -177,7 +178,8 @@ export function ExamPdfModal({
           <div>
             <h2
               id="exam-pdf-modal-title"
-              className="text-sm sm:text-base font-semibold text-[#1E1B18] dark:text-[#F5F2EB]"
+              className="text-sm sm:text-base font-bold text-[#1E1B18] dark:text-[#F5F2EB]"
+              style={{fontFamily: 'var(--font-display)'}}
             >
               {modalTitleText}
             </h2>
@@ -193,13 +195,13 @@ export function ExamPdfModal({
 
         <div className="flex items-center gap-2">
           {canViewMarkingScheme && onSwitchMode && (
-            <div className="inline-flex rounded-lg p-0.5 bg-[#F5F2EB] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28] text-xs">
+            <div className="inline-flex rounded-xl p-0.5 bg-[#F2EDE2] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28] text-xs">
               <button
                 type="button"
                 onClick={() => onSwitchMode('question_paper')}
-                className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
+                className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${
                   effectiveMode === 'question_paper'
-                    ? 'bg-[#1E1B18] text-[#F5F2EB] dark:bg-[#F5F2EB] dark:text-[#1E1B18] shadow-xs'
+                    ? 'bg-[#A64B33] dark:bg-[#D4785E] text-[#FAF8F3] dark:text-[#161412] shadow-xs'
                     : 'text-[#575048] dark:text-[#CBC3B6] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB]'
                 }`}
               >
@@ -208,9 +210,9 @@ export function ExamPdfModal({
               <button
                 type="button"
                 onClick={() => onSwitchMode('marking_scheme')}
-                className={`px-2.5 py-1 rounded-md font-medium transition-colors ${
+                className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${
                   effectiveMode === 'marking_scheme'
-                    ? 'bg-[#1E1B18] text-[#F5F2EB] dark:bg-[#F5F2EB] dark:text-[#1E1B18] shadow-xs'
+                    ? 'bg-[#A64B33] dark:bg-[#D4785E] text-[#FAF8F3] dark:text-[#161412] shadow-xs'
                     : 'text-[#575048] dark:text-[#CBC3B6] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB]'
                 }`}
               >
@@ -251,7 +253,7 @@ export function ExamPdfModal({
                 setIsExportingPdf(false);
               }
             }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[#3D6B4F] hover:bg-[#315940] disabled:opacity-60 text-white shadow-xs transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-[#3D6B4F] hover:bg-[#315840] disabled:opacity-60 text-[#FAF8F3] shadow-xs transition-colors"
           >
             {isExportingPdf ? (
               <>
@@ -271,7 +273,7 @@ export function ExamPdfModal({
             onClick={() => window.print()}
             title="Open browser print dialog"
             aria-label="Open browser print dialog"
-            className="hidden sm:inline-flex items-center justify-center p-1.5 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C] text-[#575048] dark:text-[#CBC3B6] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] transition-colors"
+            className="hidden sm:inline-flex items-center justify-center p-1.5 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-[#575048] dark:text-[#CBC3B6] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] transition-colors"
           >
             <Printer className="w-4 h-4" />
           </button>
@@ -279,7 +281,7 @@ export function ExamPdfModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-[#575048] dark:text-[#CBC3B6] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] rounded-lg hover:bg-[#E5DFD2] dark:hover:bg-[#332E28] transition-colors"
+            className="p-1.5 text-[#787066] dark:text-[#9C9387] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] rounded-xl hover:bg-[#EAE4D7] dark:hover:bg-[#2A2520] transition-colors"
             aria-label="Close PDF Preview"
           >
             <X className="w-5 h-5" />
@@ -287,7 +289,7 @@ export function ExamPdfModal({
         </div>
 
         {pdfFeedback && (
-          <div className="w-full pt-2 mt-1 border-t border-[#DDD6C7]/70 dark:border-[#332E28] text-[11px] font-medium text-[#3D6B4F] dark:text-[#7AB88F] flex items-center gap-1.5">
+          <div className="w-full pt-2 mt-1 border-t border-[#DDD6C7] dark:border-[#332E28] text-[11px] font-semibold text-[#3D6B4F] dark:text-[#7AB88F] flex items-center gap-1.5">
             <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
             <span>{pdfFeedback}</span>
           </div>
@@ -298,7 +300,7 @@ export function ExamPdfModal({
       <div
         id="printable-exam-document"
         ref={printableDocRef}
-        className="w-full max-w-4xl bg-white text-[#111827] shadow-2xl rounded-xl p-6 sm:p-12 font-serif text-[13px] leading-relaxed border border-[#DDD6C7] print:shadow-none print:border-none print:p-0 print:m-0 print:max-w-none print:w-full print:rounded-none"
+        className="w-full max-w-4xl bg-white text-[#111827] shadow-2xl rounded-2xl p-6 sm:p-12 font-serif text-[13px] leading-relaxed border border-[#E5E5EA] print:shadow-none print:border-none print:p-0 print:m-0 print:max-w-none print:w-full print:rounded-none"
       >
         {isV3Mode ? (
           effectiveMode === 'question_paper' ? (
@@ -308,7 +310,7 @@ export function ExamPdfModal({
             <div className="space-y-6">
               <div data-pdf-block className="text-center space-y-1 py-2 border-b-2 border-black pb-3">
                 <p className="text-[11px] font-sans uppercase tracking-widest text-gray-600">
-                  Quadra 12 v3.1 · Verified OMR Practice Sheet
+                  Quadra 12 · v{APP_VERSION} · Verified OMR Practice Sheet
                 </p>
                 <h1 className="text-lg sm:text-xl font-bold tracking-wide uppercase font-serif">
                   {v3Attempt ? v3Attempt.paperTitle : activeV3Paper?.title}
@@ -396,7 +398,7 @@ export function ExamPdfModal({
             <div className="space-y-6">
               <div data-pdf-block className="text-center space-y-1 py-2 border-b-2 border-black pb-3">
                 <p className="text-[11px] font-sans uppercase tracking-widest text-gray-600">
-                  Quadra 12 v3.1 · Human-Verified Official Marking Scheme
+                  Quadra 12 · v{APP_VERSION} · Human-Verified Official Marking Scheme
                 </p>
                 <h1 className="text-lg sm:text-xl font-bold tracking-wide uppercase font-serif">
                   {activeV3Scheme?.title ?? `${activeV3Paper?.title ?? subject.name} — Marking Scheme`}

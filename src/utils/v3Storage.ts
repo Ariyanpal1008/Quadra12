@@ -18,6 +18,7 @@ export const V3_STORAGE_KEYS = {
   activeOmrDraft: 'quadra12_v3_active_omr_draft_v1',
   authorDraftPapers: 'quadra12_v3_author_draft_papers_v1',
   authorDraftSchemes: 'quadra12_v3_author_draft_schemes_v1',
+  labProgress: 'quadra12_v3_lab_progress_v1',
 } as const;
 
 export const LEGACY_V2_KEYS = [
@@ -335,3 +336,137 @@ export function saveAuthorDraftScheme(
   writeJson(V3_STORAGE_KEYS.authorDraftSchemes, next, storage);
   return next;
 }
+
+export interface StudentLabProgress {
+  experimentsOpened: string[];
+  experimentsCompleted: string[];
+  chaptersExplored: string[];
+  quizScores: Record<string, {score: number; total: number; updatedAt: string}>;
+  repeatCounts: Record<string, number>;
+  lastAccessedExperimentId: string | null;
+  lastAccessedAt: string | null;
+}
+
+const EMPTY_LAB_PROGRESS: StudentLabProgress = {
+  experimentsOpened: [],
+  experimentsCompleted: [],
+  chaptersExplored: [],
+  quizScores: {},
+  repeatCounts: {},
+  lastAccessedExperimentId: null,
+  lastAccessedAt: null,
+};
+
+export function loadStudentLabProgress(
+  studentProfileId: string,
+  storage?: StorageLike,
+): StudentLabProgress {
+  const map = readJson<Record<string, StudentLabProgress>>(
+    V3_STORAGE_KEYS.labProgress,
+    {},
+    storage,
+  );
+  const entry = map[studentProfileId];
+  if (!entry) return {...EMPTY_LAB_PROGRESS, quizScores: {}, repeatCounts: {}};
+  return {
+    experimentsOpened: Array.isArray(entry.experimentsOpened) ? entry.experimentsOpened : [],
+    experimentsCompleted: Array.isArray(entry.experimentsCompleted) ? entry.experimentsCompleted : [],
+    chaptersExplored: Array.isArray(entry.chaptersExplored) ? entry.chaptersExplored : [],
+    quizScores: entry.quizScores && typeof entry.quizScores === 'object' ? entry.quizScores : {},
+    repeatCounts: entry.repeatCounts && typeof entry.repeatCounts === 'object' ? entry.repeatCounts : {},
+    lastAccessedExperimentId: entry.lastAccessedExperimentId ?? null,
+    lastAccessedAt: entry.lastAccessedAt ?? null,
+  };
+}
+
+function writeStudentLabProgress(
+  studentProfileId: string,
+  next: StudentLabProgress,
+  storage?: StorageLike,
+): StudentLabProgress {
+  const map = readJson<Record<string, StudentLabProgress>>(
+    V3_STORAGE_KEYS.labProgress,
+    {},
+    storage,
+  );
+  map[studentProfileId] = next;
+  writeJson(V3_STORAGE_KEYS.labProgress, map, storage);
+  return next;
+}
+
+export function recordLabExperimentOpened(
+  studentProfileId: string,
+  experimentId: string,
+  chapterId: string,
+  storage?: StorageLike,
+): StudentLabProgress {
+  const curr = loadStudentLabProgress(studentProfileId, storage);
+  const opened = curr.experimentsOpened.includes(experimentId)
+    ? curr.experimentsOpened
+    : [...curr.experimentsOpened, experimentId];
+  const explored = curr.chaptersExplored.includes(chapterId)
+    ? curr.chaptersExplored
+    : [...curr.chaptersExplored, chapterId];
+  return writeStudentLabProgress(
+    studentProfileId,
+    {
+      ...curr,
+      experimentsOpened: opened,
+      chaptersExplored: explored,
+      lastAccessedExperimentId: experimentId,
+      lastAccessedAt: new Date().toISOString(),
+    },
+    storage,
+  );
+}
+
+export function recordLabExperimentRepeat(
+  studentProfileId: string,
+  experimentId: string,
+  storage?: StorageLike,
+): StudentLabProgress {
+  const curr = loadStudentLabProgress(studentProfileId, storage);
+  const prevCount = curr.repeatCounts[experimentId] ?? 0;
+  return writeStudentLabProgress(
+    studentProfileId,
+    {
+      ...curr,
+      repeatCounts: {
+        ...curr.repeatCounts,
+        [experimentId]: prevCount + 1,
+      },
+    },
+    storage,
+  );
+}
+
+export function recordLabQuizAttempt(
+  studentProfileId: string,
+  experimentId: string,
+  score: number,
+  total: number,
+  storage?: StorageLike,
+): StudentLabProgress {
+  const curr = loadStudentLabProgress(studentProfileId, storage);
+  const completed =
+    score >= Math.ceil(total * 0.66) && !curr.experimentsCompleted.includes(experimentId)
+      ? [...curr.experimentsCompleted, experimentId]
+      : curr.experimentsCompleted;
+  return writeStudentLabProgress(
+    studentProfileId,
+    {
+      ...curr,
+      experimentsCompleted: completed,
+      quizScores: {
+        ...curr.quizScores,
+        [experimentId]: {
+          score,
+          total,
+          updatedAt: new Date().toISOString(),
+        },
+      },
+    },
+    storage,
+  );
+}
+

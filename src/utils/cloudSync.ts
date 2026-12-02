@@ -299,7 +299,7 @@ export async function generateSyncQrDataUrl(
     errorCorrectionLevel: 'M',
     color: {
       dark: darkMode ? '#161412' : '#1E1B18',
-      light: '#FFFFFF',
+      light: '#FAF8F3',
     },
   });
 }

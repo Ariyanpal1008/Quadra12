@@ -14,7 +14,7 @@ export function ChapterIllustration({
     svgBody: React.ReactNode,
   ) => (
     <div
-      className={`w-full h-full bg-[#ECE6D9] dark:bg-[#24201C] text-[#1E1B18] dark:text-[#F5F2EB] flex items-center justify-center p-2.5 select-none ${className}`}
+      className={`w-full h-full bg-[#F2EDE2] dark:bg-[#24201C] text-[#1E1B18] dark:text-[#F5F2EB] flex items-center justify-center p-2.5 select-none ${className}`}
     >
       <svg
         viewBox="0 0 360 200"

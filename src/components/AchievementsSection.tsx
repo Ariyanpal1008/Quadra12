@@ -23,7 +23,12 @@ import {
   EvaluatedAchievement,
   formatUnlockDate,
 } from '../data/achievements';
-import {APPLE_EASE, APPLE_SPRING, AnimatedNumber} from './FluidPrimitives';
+import {
+  APPLE_EASE,
+  APPLE_SPRING,
+  AnimatedNumber,
+  LiquidGlassTabs,
+} from './FluidPrimitives';
 
 type BadgeFilter = 'all' | 'unlocked' | 'locked';
 
@@ -56,7 +61,7 @@ function getSealClasses(
 ): {ring: string; bar: string; label: string} {
   if (!unlocked) {
     return {
-      ring: 'bg-[#ECE6D9] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#968E83] dark:text-[#787066]',
+      ring: 'bg-[#F2EDE2] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#787066] dark:text-[#9C9387]',
       bar: 'bg-[#A64B33] dark:bg-[#D4785E]',
       label: 'text-[#787066] dark:text-[#9C9387]',
     };
@@ -65,26 +70,26 @@ function getSealClasses(
   switch (tone) {
     case 'sage':
       return {
-        ring: 'bg-[#E8F0EA] dark:bg-[#1C2E22] border-[#3D6B4F] dark:border-[#7AB88F] text-[#23422F] dark:text-[#7AB88F]',
-        bar: 'bg-[#3D6B4F] dark:bg-[#7AB88F]',
-        label: 'text-[#3D6B4F] dark:text-[#7AB88F]',
+        ring: 'bg-[#EBF3EE] dark:bg-[#182920] border-[#3D6B4F] dark:border-[#6BA37F] text-[#2E543D] dark:text-[#7AB88F]',
+        bar: 'bg-[#3D6B4F] dark:bg-[#6BA37F]',
+        label: 'text-[#2E543D] dark:text-[#7AB88F]',
       };
     case 'amber':
       return {
-        ring: 'bg-[#FBF3E4] dark:bg-[#2D2416] border-[#B7791F] dark:border-[#E6B17A] text-[#8C5A12] dark:text-[#E6B17A]',
-        bar: 'bg-[#B7791F] dark:bg-[#E6B17A]',
-        label: 'text-[#8C5A12] dark:text-[#E6B17A]',
+        ring: 'bg-[#FAF0D7] dark:bg-[#2D2312] border-[#C78D20] text-[#8B5D11] dark:text-[#E8BA62]',
+        bar: 'bg-[#C78D20]',
+        label: 'text-[#8B5D11] dark:text-[#E8BA62]',
       };
     case 'slate':
       return {
-        ring: 'bg-[#E9ECEF] dark:bg-[#23272B] border-[#4A5568] dark:border-[#94A3B8] text-[#2D3748] dark:text-[#CBD5E1]',
-        bar: 'bg-[#4A5568] dark:bg-[#94A3B8]',
-        label: 'text-[#4A5568] dark:text-[#CBD5E1]',
+        ring: 'bg-[#EAE4D7] dark:bg-[#2A2520] border-[#1E1B18] dark:border-[#F5F2EB]/40 text-[#1E1B18] dark:text-[#F5F2EB]',
+        bar: 'bg-[#1E1B18] dark:bg-[#F5F2EB]',
+        label: 'text-[#1E1B18] dark:text-[#F5F2EB]',
       };
     case 'terracotta':
     default:
       return {
-        ring: 'bg-[#F7EBE7] dark:bg-[#2F1D19] border-[#A64B33] dark:border-[#D4785E] text-[#A64B33] dark:text-[#D4785E]',
+        ring: 'bg-[#F9ECE8] dark:bg-[#D4785E]/15 border-[#A64B33] dark:border-[#D4785E] text-[#A64B33] dark:text-[#D4785E]',
         bar: 'bg-[#A64B33] dark:bg-[#D4785E]',
         label: 'text-[#A64B33] dark:text-[#D4785E]',
       };
@@ -111,14 +116,14 @@ export function AchievementsTriggerCard({
         type="button"
         onClick={onOpenModal}
         whileHover={{y: -2}}
-        whileTap={{scale: 0.99}}
+        whileTap={{scale: 0.985}}
         transition={APPLE_SPRING}
-        className="w-full text-left group bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] hover:border-[#A64B33] dark:hover:border-[#D4785E] rounded-xl p-5 sm:p-6 transition-colors apple-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A64B33]"
+        className="w-full text-left group bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] hover:border-[#A64B33] dark:hover:border-[#D4785E] rounded-3xl p-5 sm:p-6 shadow-[0_8px_30px_rgba(30,27,24,0.04)] transition-colors apple-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A64B33]"
       >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
           {/* Left: Kicker, Title & Live Summary */}
           <div className="space-y-1.5 min-w-0">
-            <p className="text-xs font-medium tracking-[0.14em] text-[#A64B33] dark:text-[#D4785E]">
+            <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#A64B33] dark:text-[#D4785E]">
               Milestones &amp; Badges
             </p>
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -157,9 +162,9 @@ export function AchievementsTriggerCard({
               })}
             </div>
 
-            <span className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-lg bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#F5F2EB] dark:text-[#1E1B18] group-hover:bg-[#A64B33] dark:group-hover:bg-[#D4785E] dark:group-hover:text-[#161412] transition-colors whitespace-nowrap shrink-0">
+            <span className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#FAF8F3] dark:text-[#1E1B18] group-hover:bg-[#A64B33] dark:group-hover:bg-[#D4785E] group-hover:text-[#FAF8F3] dark:group-hover:text-[#161412] transition-colors whitespace-nowrap shrink-0">
               <span>View Achievements</span>
-              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+              <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
             </span>
           </div>
         </div>
@@ -226,16 +231,15 @@ export function AchievementsModal({
           aria-modal="true"
           aria-labelledby="achievements-modal-title"
         >
-          {/* Backdrop */}
-          <motion.div
-            initial={{opacity: 0}}
-            animate={{opacity: 1}}
-            exit={{opacity: 0}}
-            transition={{duration: 0.2}}
-            onClick={onClose}
-            className="fixed inset-0 bg-[#161412]/70 backdrop-blur-xs"
-            aria-hidden="true"
-          />
+            <motion.div
+              initial={{opacity: 0}}
+              animate={{opacity: 1}}
+              exit={{opacity: 0}}
+              transition={{duration: 0.2}}
+              onClick={onClose}
+              className="fixed inset-0 bg-black/75 backdrop-blur-xs"
+              aria-hidden="true"
+            />
 
           {/* Modal Sheet */}
           <motion.div
@@ -243,16 +247,16 @@ export function AchievementsModal({
             animate={{opacity: 1, y: 0, scale: 1}}
             exit={{opacity: 0, y: 12, scale: 0.98}}
             transition={APPLE_SPRING}
-            className="relative z-10 w-full max-w-[1040px] max-h-[90vh] flex flex-col overflow-hidden rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#161412] text-[#1E1B18] dark:text-[#F5F2EB] shadow-2xl"
+            className="relative z-10 w-full max-w-[1040px] max-h-[90vh] flex flex-col overflow-hidden rounded-3xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#161412] text-[#1E1B18] dark:text-[#F5F2EB] shadow-2xl"
           >
             {/* Header */}
             <div className="px-5 sm:px-7 py-4 border-b border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] flex items-center justify-between gap-4 shrink-0">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-full border border-[#B7791F] dark:border-[#E6B17A] bg-[#FBF3E4] dark:bg-[#2D2416] text-[#8C5A12] dark:text-[#E6B17A] flex items-center justify-center shrink-0">
-                  <Trophy className="w-4 h-4" aria-hidden="true" />
+                <div className="w-9 h-9 rounded-full border border-[#A64B33] dark:border-[#D4785E] bg-[#F9ECE8] dark:bg-[#D4785E]/15 text-[#A64B33] dark:text-[#D4785E] flex items-center justify-center shrink-0">
+                  <Trophy className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-medium tracking-[0.14em] text-[#A64B33] dark:text-[#D4785E]">
+                  <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#A64B33] dark:text-[#D4785E]">
                     Milestones &amp; Badges
                   </p>
                   <h2
@@ -272,9 +276,9 @@ export function AchievementsModal({
                       onClose();
                       onOpenThreeLab();
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-[#B7791F]/50 dark:border-[#E6B17A]/40 bg-[#FBF3E4] dark:bg-[#2D2416] text-[#8C5A12] dark:text-[#E6B17A] hover:opacity-90 transition-opacity"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-[#A64B33]/40 dark:border-[#D4785E]/40 bg-[#F9ECE8] dark:bg-[#D4785E]/15 text-[#A64B33] dark:text-[#D4785E] hover:bg-[#A64B33] dark:hover:bg-[#D4785E] hover:text-[#FAF8F3] dark:hover:text-[#161412] transition-colors"
                   >
-                    <Box className="w-3.5 h-3.5" aria-hidden="true" />
+                    <Box className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
                     <span className="hidden sm:inline">Inspect 3D Trophy</span>
                     <span className="sm:hidden">3D</span>
                   </button>
@@ -283,9 +287,9 @@ export function AchievementsModal({
                   type="button"
                   onClick={onClose}
                   aria-label="Close achievements interface"
-                  className="w-9 h-9 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C] text-[#575048] dark:text-[#CBC3B6] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] flex items-center justify-center shrink-0 transition-colors"
+                  className="w-9 h-9 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-[#575048] dark:text-[#CBC3B6] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] flex items-center justify-center shrink-0 transition-colors"
                 >
-                  <X className="w-4 h-4" aria-hidden="true" />
+                  <X className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -293,7 +297,7 @@ export function AchievementsModal({
             {/* Scrollable Body */}
             <div className="flex-1 overflow-y-auto p-5 sm:p-7 space-y-6">
               {/* Summary Strip + Segmented Filter Tabs */}
-              <div className="bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-xl p-5 space-y-5">
+              <div className="bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-3xl p-5 space-y-5">
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 items-center">
                   <div>
                     <p className="text-xs text-[#787066] dark:text-[#9C9387]">
@@ -353,7 +357,7 @@ export function AchievementsModal({
                           onClick={() =>
                             handleGoToTarget(nextToUnlock.definition.actionTarget)
                           }
-                          className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-[#A64B33] dark:text-[#D4785E] hover:underline whitespace-nowrap"
+                          className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#A64B33] dark:text-[#D4785E] hover:underline whitespace-nowrap"
                         >
                           <span>{nextToUnlock.definition.actionLabel}</span>
                           <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -374,7 +378,7 @@ export function AchievementsModal({
 
                 <div className="pt-4 border-t border-[#DDD6C7] dark:border-[#332E28] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex-1 min-w-0">
-                    <div className="h-1.5 w-full bg-[#E5DFD2] dark:bg-[#2E2924] rounded-full overflow-hidden">
+                    <div className="h-1.5 w-full bg-[#EAE4D7] dark:bg-[#2A2520] rounded-full overflow-hidden">
                       <motion.div
                         initial={false}
                         animate={{scaleX: masteryPct / 100}}
@@ -384,43 +388,24 @@ export function AchievementsModal({
                     </div>
                   </div>
 
-                  <div
-                    role="tablist"
-                    aria-label="Filter achievement badges"
-                    className="inline-flex items-center gap-1 p-1 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#ECE6D9]/70 dark:bg-[#24201C] self-start sm:self-auto shrink-0"
-                  >
-                    {(
-                      [
-                        {id: 'all', label: `All (${totalBadges})`},
-                        {id: 'unlocked', label: `Unlocked (${unlockedCount})`},
-                        {id: 'locked', label: `Locked (${lockedCount})`},
-                      ] as {id: BadgeFilter; label: string}[]
-                    ).map((tab) => {
-                      const active = filter === tab.id;
-                      return (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          role="tab"
-                          aria-selected={active}
-                          onClick={() => setFilter(tab.id)}
-                          className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                            active
-                              ? 'bg-[#FAF8F3] dark:bg-[#1E1B18] text-[#1E1B18] dark:text-[#F5F2EB] shadow-xs'
-                              : 'text-[#575048] dark:text-[#CBC3B6] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB]'
-                          }`}
-                        >
-                          {tab.label}
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <LiquidGlassTabs<BadgeFilter>
+                    items={[
+                      {id: 'all', label: `All (${totalBadges})`},
+                      {id: 'unlocked', label: `Unlocked (${unlockedCount})`},
+                      {id: 'locked', label: `Locked (${lockedCount})`},
+                    ]}
+                    activeId={filter}
+                    onSelect={setFilter}
+                    layoutId="achievements-filter-pill"
+                    ariaLabel="Filter achievement badges"
+                    size="sm"
+                  />
                 </div>
               </div>
 
               {/* Badges Grid */}
               {visibleBadges.length === 0 ? (
-                <div className="bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-xl p-8 text-center">
+                <div className="bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-3xl p-8 text-center">
                   <p className="text-sm font-medium text-[#1E1B18] dark:text-[#F5F2EB]">
                     {filter === 'unlocked'
                       ? 'No badges unlocked yet — complete a chapter or submit a sample paper to earn your first seal.'
@@ -429,7 +414,7 @@ export function AchievementsModal({
                   <button
                     type="button"
                     onClick={() => setFilter('all')}
-                    className="mt-3 px-4 py-2 text-xs font-medium rounded-lg border border-[#DDD6C7] dark:border-[#332E28] text-[#1E1B18] dark:text-[#F5F2EB] hover:border-[#A64B33] transition-colors whitespace-nowrap"
+                    className="mt-3 px-4 py-2 text-xs font-semibold rounded-xl border border-[#DDD6C7] dark:border-[#332E28] text-[#1E1B18] dark:text-[#F5F2EB] hover:border-[#A64B33] dark:hover:border-[#D4785E] transition-colors whitespace-nowrap"
                   >
                     Show all {totalBadges} badges
                   </button>
@@ -451,10 +436,10 @@ export function AchievementsModal({
                           delay: Math.min(idx * 0.025, 0.18),
                           ease: APPLE_EASE,
                         }}
-                        className={`rounded-xl border p-4 sm:p-5 flex flex-col justify-between gap-4 transition-colors ${
+                        className={`rounded-3xl border p-4 sm:p-5 flex flex-col justify-between gap-4 transition-colors ${
                           unlocked
-                            ? 'bg-[#FAF8F3] dark:bg-[#1E1B18] border-[#C9C1B2] dark:border-[#4A423A]'
-                            : 'bg-[#FAF8F3]/75 dark:bg-[#1A1714] border-[#DDD6C7] dark:border-[#2C2722]'
+                            ? 'bg-[#FAF8F3] dark:bg-[#1E1B18] border-[#A64B33]/45 dark:border-[#D4785E]/45 shadow-[0_8px_30px_rgba(30,27,24,0.04)]'
+                            : 'bg-[#FAF8F3]/75 dark:bg-[#1E1B18]/75 border-[#DDD6C7] dark:border-[#332E28]'
                         }`}
                       >
                         <div className="space-y-2.5">
@@ -482,7 +467,7 @@ export function AchievementsModal({
                           </p>
                         </div>
 
-                        <div className="space-y-2.5 pt-3 border-t border-[#DDD6C7]/80 dark:border-[#2E2924]">
+                        <div className="space-y-2.5 pt-3 border-t border-[#DDD6C7] dark:border-[#332E28]">
                           <div className="flex items-center justify-between gap-2 text-[11px] font-mono tabular-nums">
                             <span className="text-[#575048] dark:text-[#CBC3B6] truncate">
                               {progressText}
@@ -492,7 +477,7 @@ export function AchievementsModal({
                             </span>
                           </div>
 
-                          <div className="h-1.5 w-full bg-[#E5DFD2] dark:bg-[#2E2924] rounded-full overflow-hidden">
+                          <div className="h-1.5 w-full bg-[#EAE4D7] dark:bg-[#2A2520] rounded-full overflow-hidden">
                             <motion.div
                               initial={false}
                               animate={{scaleX: percent / 100}}
@@ -508,6 +493,7 @@ export function AchievementsModal({
                               >
                                 <CheckCircle2
                                   className="w-3.5 h-3.5 shrink-0"
+                                  strokeWidth={1.5}
                                   aria-hidden="true"
                                 />
                                 <span>Unlocked {formatUnlockDate(unlockedAt)}</span>
@@ -516,6 +502,7 @@ export function AchievementsModal({
                               <span className="inline-flex items-center gap-1.5 text-[#787066] dark:text-[#9C9387]">
                                 <Lock
                                   className="w-3.5 h-3.5 shrink-0"
+                                  strokeWidth={1.5}
                                   aria-hidden="true"
                                 />
                                 <span>{definition.ruleLabel}</span>
@@ -528,11 +515,12 @@ export function AchievementsModal({
                                 onClick={() =>
                                   handleGoToTarget(definition.actionTarget)
                                 }
-                                className="inline-flex items-center gap-1 font-medium text-[#A64B33] dark:text-[#D4785E] hover:underline whitespace-nowrap shrink-0"
+                                className="inline-flex items-center gap-1 font-semibold text-[#A64B33] dark:text-[#D4785E] hover:underline whitespace-nowrap shrink-0"
                               >
                                 <span>Go</span>
                                 <ArrowUpRight
                                   className="w-3.5 h-3.5"
+                                  strokeWidth={1.5}
                                   aria-hidden="true"
                                 />
                               </button>

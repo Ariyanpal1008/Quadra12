@@ -30,7 +30,7 @@ export function TermsModal({isOpen, onClose}: TermsModalProps) {
             exit={{opacity: 0}}
             transition={{duration: 0.2}}
             onClick={onClose}
-            className="fixed inset-0 bg-[#1E1B18]/60 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/65 backdrop-blur-sm"
             aria-hidden="true"
           />
 
@@ -42,13 +42,13 @@ export function TermsModal({isOpen, onClose}: TermsModalProps) {
             animate={{opacity: 1, scale: 1, y: 0}}
             exit={{opacity: 0, scale: 0.95, y: 12}}
             transition={APPLE_SPRING}
-            className="relative w-full max-w-3xl max-h-[90vh] overflow-hidden rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] shadow-2xl flex flex-col z-10"
+            className="relative w-full max-w-3xl max-h-[90vh] overflow-hidden rounded-3xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] shadow-2xl flex flex-col z-10"
           >
             {/* Header */}
-            <div className="px-6 py-4.5 border-b border-[#DDD6C7] dark:border-[#332E28] flex items-center justify-between shrink-0 bg-[#F5F2EB] dark:bg-[#24201C]">
+            <div className="px-6 py-4.5 border-b border-[#DDD6C7] dark:border-[#332E28] flex items-center justify-between shrink-0 bg-[#F2EDE2] dark:bg-[#24201C]">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl border border-[#A64B33]/30 dark:border-[#D4785E]/30 bg-[#F7EBE7] dark:bg-[#2F1D19] text-[#A64B33] dark:text-[#D4785E] flex items-center justify-center shrink-0">
-                  <ShieldCheck className="w-5 h-5" aria-hidden="true" />
+                <div className="w-9 h-9 rounded-xl border border-[#A64B33]/35 dark:border-[#D4785E]/35 bg-[#F9ECE8] dark:bg-[#D4785E]/15 text-[#A64B33] dark:text-[#D4785E] flex items-center justify-center shrink-0">
+                  <ShieldCheck className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
                 </div>
                 <div>
                   <h2
@@ -59,7 +59,7 @@ export function TermsModal({isOpen, onClose}: TermsModalProps) {
                     Terms &amp; Conditions (Copyright, Privacy &amp; Self-Assessment)
                   </h2>
                   <p className="text-xs text-[#787066] dark:text-[#9C9387]">
-                    Quadra 12 v{APP_VERSION} · Class 12 CBSE PCMB Study Workspace
+                    Quadra 12 · v{APP_VERSION} · Class 12 CBSE PCMB Study Workspace
                   </p>
                 </div>
               </div>
@@ -67,29 +67,29 @@ export function TermsModal({isOpen, onClose}: TermsModalProps) {
                 type="button"
                 onClick={onClose}
                 aria-label="Close Terms & Conditions"
-                className="p-2 rounded-lg text-[#787066] dark:text-[#9C9387] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] hover:bg-[#DDD6C7]/30 dark:hover:bg-[#332E28]/50 transition-colors"
+                className="p-2 rounded-xl text-[#787066] dark:text-[#9C9387] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] hover:bg-[#1E1B18]/5 dark:hover:bg-[#F5F2EB]/10 transition-colors"
               >
-                <X className="w-5 h-5" aria-hidden="true" />
+                <X className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
               </button>
             </div>
 
             {/* Scrollable Body */}
             <div className="p-6 sm:p-8 overflow-y-auto space-y-6 text-xs sm:text-sm text-[#575048] dark:text-[#CBC3B6] leading-relaxed">
-              <div className="p-4 sm:p-5 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB]/60 dark:bg-[#24201C]/60 space-y-2">
+              <div className="p-4 sm:p-5 rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] space-y-2">
                 <p className="font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
                   Official Terms of Use, Local Privacy Policy &amp; Copyright Notice
                 </p>
                 <p>
-                  Please review our terms of use, fair use guidelines, offline-first browser storage architecture, and deterministic examination disclaimers governing Quadra 12 v{APP_VERSION}.
+                  Please review our terms of use, fair use guidelines, offline-first browser storage architecture, and deterministic examination disclaimers governing Quadra 12 · v{APP_VERSION}.
                 </p>
               </div>
 
               <ol className="space-y-4 list-decimal pl-5">
                 <li>
-                  <strong className="text-[#1E1B18] dark:text-[#F5F2EB]">Personal Educational Self-Assessment &amp; Non-Commercial Use:</strong> Quadra 12 is a 100% free ($0), non-commercial educational study workspace designed for Class 12 CBSE PCMB students. All 720 verified OMR questions, four NCERT Subject Study Libraries, visual SVG diagrams and graphs, human-approved marking schemes, downloadable A4 Practice Sheet &amp; Marking Scheme PDFs, and local OMR grading are provided strictly for personal educational self-assessment and not for commercial resale, scraping, or redistribution.
+                  <strong className="text-[#1E1B18] dark:text-[#F5F2EB]">Personal Educational Self-Assessment &amp; Non-Commercial Use:</strong> Quadra 12 is a 100% free ($0), non-commercial educational study workspace designed for Class 12 CBSE PCMB students. All 50 Interactive Virtual Lab simulations, 720 verified OMR questions, four NCERT Subject Study Libraries, visual SVG diagrams and graphs, human-approved marking schemes, downloadable A4 Practice Sheet &amp; Marking Scheme PDFs, and local OMR grading are provided strictly for personal educational self-assessment and not for commercial resale, scraping, or redistribution.
                 </li>
                 <li>
-                  <strong className="text-[#1E1B18] dark:text-[#F5F2EB]">Human-Approved Papers &amp; Intellectual Property:</strong> All active Examination Hall Main Sheets, marking schemes, chapter study sheets, and embedded vector SVG diagrams are independently authored, copyright-safe educational material created for Quadra 12. Embedded 12th Hackers YouTube lecture playlists belong to their respective educators and creators; Quadra 12 organizes them strictly for student revision convenience.
+                  <strong className="text-[#1E1B18] dark:text-[#F5F2EB]">Human-Approved Papers, Idealized Models &amp; Intellectual Property:</strong> All active Examination Hall Main Sheets, marking schemes, chapter study sheets, interactive simulation models (idealized pedagogical NCERT approximations for offline classroom learning), and embedded vector SVG diagrams are independently authored, copyright-safe educational material created for Quadra 12. Embedded 12th Hackers YouTube lecture playlists belong to their respective educators and creators; Quadra 12 organizes them strictly for student revision convenience.
                 </li>
                 <li>
                   <strong className="text-[#1E1B18] dark:text-[#F5F2EB]">Offline-First Local Storage &amp; Student Profile Isolation:</strong> To protect privacy and work 100% offline:
@@ -121,11 +121,11 @@ export function TermsModal({isOpen, onClose}: TermsModalProps) {
             </div>
 
             {/* Footer action */}
-            <div className="px-6 py-3.5 border-t border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C] flex items-center justify-end shrink-0">
+            <div className="px-6 py-3.5 border-t border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] flex items-center justify-end shrink-0">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 text-xs font-medium rounded-lg bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#F5F2EB] dark:text-[#1E1B18] hover:opacity-90 transition-opacity"
+                className="px-4 py-2 text-xs font-semibold rounded-xl bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#FAF8F3] dark:text-[#1E1B18] hover:opacity-90 transition-opacity"
               >
                 Got it, Close Terms
               </button>

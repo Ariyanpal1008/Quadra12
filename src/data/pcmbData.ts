@@ -274,7 +274,7 @@ export const SUBJECTS: SubjectConfig[] = [
       {order: 12, videoId: '98ngGuFd9Vg', chapterId: 'math-12', title: 'Linear Programming'},
       {order: 13, videoId: '_YJr2t_1NTU', chapterId: 'math-13', title: 'Probability'},
     ],
-    imageUrl: `${import.meta.env?.BASE_URL ?? './'}src/assets/images/pcmb_maths_calculus_1795262273993.jpg`,
+    imageUrl: `${import.meta.env?.BASE_URL ?? './'}src/assets/images/pcmb_maths_seamless_1796192573701.jpg`,
     imageAlt:
       'Three-dimensional calculus surface curves and vector coordinate axes',
     accentHex: '#4338CA',

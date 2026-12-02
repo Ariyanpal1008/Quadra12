@@ -67,28 +67,29 @@ function createMemoryStorage(initial: Record<string, string> = {}): StorageLike 
   };
 }
 
-describe('Quadra 12 v3.1 — Release Hygiene & Zero Gemini Dependencies', () => {
-  it('sets version 3.1 consistently across package.json, version.ts, sw.js, and Android config', () => {
+describe('Quadra 12 v3.2 — Release Hygiene & Zero Gemini Dependencies', () => {
+  it('sets version 3.2 consistently across package.json, version.ts, sw.js, and Android config', () => {
     const root = process.cwd();
     const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-    assert.equal(pkg.version, '3.1');
-    assert.equal(APP_VERSION, '3.1');
+    assert.equal(pkg.version, '3.2');
+    assert.equal(APP_VERSION, '3.2');
     assert.equal(pkg.dependencies['@google/genai'], undefined);
 
     const swSource = fs.readFileSync(path.join(root, 'src/sw.js'), 'utf8');
-    assert.match(swSource, /quadra12-v3\.1/);
+    assert.match(swSource, /quadra12-v3\.2/);
 
     const androidCfg = fs.readFileSync(path.join(root, 'scripts/configure-android.mjs'), 'utf8');
-    assert.match(androidCfg, /'3\.1'/);
-    assert.match(androidCfg, /3100 \+ runNumber/);
+    assert.match(androidCfg, /'3\.2'/);
+    assert.match(androidCfg, /3200 \+ runNumber/);
   });
 
-  it('contains zero Gemini/proxy env leaks in server, env template, and workflows, and preserves historical v2.6.2 notes', () => {
+  it('contains zero Gemini/proxy env leaks in server, env template, and workflows, and preserves historical release notes', () => {
     const root = process.cwd();
     assert.equal(fs.existsSync(path.join(root, 'server/geminiFailover.ts')), false);
     assert.equal(fs.existsSync(path.join(root, 'server/geminiFailover.test.ts')), false);
     assert.equal(fs.existsSync(path.join(root, 'RELEASE_NOTES_v2.6.2.md')), true);
     assert.equal(fs.existsSync(path.join(root, 'RELEASE_NOTES_v3.1.md')), true);
+    assert.equal(fs.existsSync(path.join(root, 'RELEASE_NOTES_v3.2.md')), true);
     assert.equal(fs.existsSync(path.join(root, 'RELEASE_NOTES_v3.0.0.md')), false);
 
     const serverSrc = fs.readFileSync(path.join(root, 'server.ts'), 'utf8');
@@ -105,7 +106,7 @@ describe('Quadra 12 v3.1 — Release Hygiene & Zero Gemini Dependencies', () => 
     assert.match(androidYml, /ANDROID_KEYSTORE_BASE64/);
   });
 
-  it('serves GET /api/health v3.1 deterministic-local-exam-engine and JSON 404 for unknown /api routes', async () => {
+  it('serves GET /api/health v3.2 deterministic-local-exam-engine and JSON 404 for unknown /api routes', async () => {
     const app = createApp();
     const server = http.createServer(app);
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
@@ -122,7 +123,7 @@ describe('Quadra 12 v3.1 — Release Hygiene & Zero Gemini Dependencies', () => 
       assert.equal(healthRes.headers.get('access-control-allow-origin'), 'https://ariyanpal1008.github.io');
       const healthBody = (await healthRes.json()) as Record<string, unknown>;
       assert.equal(healthBody.ok, true);
-      assert.equal(healthBody.version, '3.1');
+      assert.equal(healthBody.version, '3.2');
       assert.equal(healthBody.mode, 'deterministic-local-exam-engine');
 
       const missingRes = await fetch(`${base}/api/exam/grade`, {method: 'POST'});

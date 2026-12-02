@@ -33,8 +33,11 @@ export class ErrorBoundary extends Component<
     if (this.state.hasError) {
       return (
         <div className="min-h-screen bg-[#F5F2EB] dark:bg-[#161412] text-[#1E1B18] dark:text-[#F5F2EB] flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-xl p-6 space-y-4">
-            <h1 className="text-lg font-semibold">
+          <div className="max-w-md w-full bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-3xl p-6 sm:p-7 space-y-4 shadow-[0_8px_30px_rgba(30,27,24,0.06)] dark:shadow-none">
+            <h1
+              className="text-lg font-bold"
+              style={{fontFamily: 'var(--font-display)'}}
+            >
               Something went wrong in Quadra 12
             </h1>
             <p className="text-sm text-[#575048] dark:text-[#CBC3B6]">
@@ -44,7 +47,7 @@ export class ErrorBoundary extends Component<
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="px-4 py-2 text-xs font-medium rounded-lg bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#F5F2EB] dark:text-[#1E1B18]"
+              className="px-4 py-2.5 text-xs font-semibold rounded-xl bg-[#A64B33] hover:bg-[#8D3E29] text-[#FAF8F3] dark:bg-[#D4785E] dark:hover:bg-[#E38A71] dark:text-[#161412] transition-colors"
             >
               Reload Quadra 12
             </button>

@@ -71,7 +71,7 @@ export function createApp() {
     res.json({
       ok: true,
       service: 'quadra12-web',
-      version: '3.1',
+      version: '3.2',
       mode: 'deterministic-local-exam-engine',
       timestamp: new Date().toISOString(),
     });
@@ -80,7 +80,7 @@ export function createApp() {
   // Reject any unknown /api/* route cleanly as JSON
   app.use('/api', (_req: Request, res: Response) => {
     res.status(404).json({
-      error: 'API route not found. Quadra 12 v3.1 runs deterministic exam grading locally.',
+      error: 'API route not found. Quadra 12 v3.2 runs deterministic exam grading locally.',
     });
   });
 
@@ -104,16 +104,23 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   } else {
+    const fs = await import('node:fs');
     const distPath = path.resolve(__dirname, 'dist');
     app.use(express.static(distPath));
-    app.get('*', (_req: Request, res: Response) => {
+    app.get('*', (req: Request, res: Response) => {
+      const rel = req.path.replace(/^\/Quadra12(?=\/|$)/i, '').replace(/^\/+|\/+$/g, '');
+      const subIndex = rel ? path.join(distPath, rel, 'index.html') : path.join(distPath, 'index.html');
+      if (subIndex.startsWith(distPath) && fs.existsSync(subIndex)) {
+        res.sendFile(subIndex);
+        return;
+      }
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }
 
   httpServer.listen(PORT, '0.0.0.0', () => {
     console.log(
-      `[quadra12-web] v3.1 running on http://0.0.0.0:${PORT} (${isProduction ? 'production' : 'development'})`,
+      `[quadra12-web] v3.2 running on http://0.0.0.0:${PORT} (${isProduction ? 'production' : 'development'})`,
     );
   });
 }

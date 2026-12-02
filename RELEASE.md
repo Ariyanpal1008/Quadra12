@@ -1,28 +1,31 @@
-# Quadra 12 v3.1 — Official CBSE 2027 Date Sheet Countdown, Landscape Lecture Player & PCMB Workspace
+# Quadra 12 (v3.2) — 3D Interactive PCMB Virtual Lab (50 NCERT Simulations) & Search-Indexed Workspace
 
-**Tag:** `v3.1`  
-**Release Title:** `Quadra 12 v3.1 — Official CBSE 2027 Date Sheet Countdown, Landscape Full-Screen Player & Deterministic OMR Hall`
-
----
-
-## What's New in v3.1
-
-### 1. Official CBSE 2027 Date Sheet Countdown on Overview (IST Sync & 3D Split-Flap Motion)
-* **Live 8-Subject Board Exam Progression & Split-Flap Tiles:** Synchronizes the Overview Board Countdown Clock in IST (`UTC+05:30`) across all 8 official 2027 CBSE dates — starting with **Physics (`042`) on 16 Feb 2027** through **Web Application (`803`) on 9 Apr 2027** — rendered on 3D mechanical split-flap tiles with whisper-thin crease lines, cast shadows, and subtle stacked-sheet depth.
-* **Interactive 2027 Date Sheet Modal (`View 2027 Date Sheet`):** Displays all 8 official exams with live IST status badges: **`X Days Left`** (upcoming), **`Exam Today`** (highlighted on exam day), and **`✓ Completed`** (green checkmark with subtle row dimming & strikethrough after exam end time).
-* **Automatic Post-Board Clean-Up:** Automatically hides the Overview countdown card and 2027 Date Sheet button (`display: none`) once the final exam (**Web Application** on 9 April 2027 at 01:30 PM IST) finishes. (Examination Hall remains strictly untouched for internal Quadra 12 practice exams.)
-
-### 2. Forced Landscape Full-Screen in "12th Hackers" Video Player
-* **Custom Full-Screen Landscape Lock & 90° Portrait-Lock Fallback:** Appends `fs=0` to every YouTube embed inside 12th Hackers (`Standard`, `Pure Embed`, `No-Cookie`, and fallback playlist embeds), hides YouTube's built-in fullscreen button, and renders a themed bottom-right **`Full Screen`** control (`#231f1e` / `#f8f5f0`) that enters full-screen (`requestFullscreen()` / CSS viewport fallback), calls `screen.orientation.lock('landscape')`, and automatically applies an edge-to-edge **90° CSS landscape rotation** whenever mobile Auto-Rotate is disabled or blocked by an iframe/OS—automatically restoring portrait mode (`screen.orientation.unlock()`) on exit.
-
-### 3. Complete PCMB Study Libraries, 720-Q Exam Bank & Deterministic OMR Hall (`v3.1`)
-* **50 Chapter Study Libraries & 94 Diagrams:** Separated **Formula Sheet**, **Derivation Sheet**, **Diagrams & Graphs**, and **Practice Qs** tabs alongside full-subject printable sheets and **720 verified MCQs** (`180` per PCMB subject).
-* **Governed Deterministic OMR & Offline A4 PDFs:** Human-approved `Published` papers (`+4/−1` & `+1/0`), live key stripping, unconditional result & PDF access even at `0` marks, Settings → Exam & Paper Audit, multi-student profile isolation, and non-destructive preservation of all **17 legacy v2.6.2 keys**.
-* **Web, Offline PWA & Signed Android APK:** Updated Workbox SW (`quadra12-v3.1-*`), Express `GET /api/health` (`version: '3.1'`), and permanent Android keystore signing (`versionCode = 3100 + GITHUB_RUN_NUMBER`).
+**Tag:** `v3.2`  
+**Release Title:** `Quadra 12 v3.2 — 50 Interactive 3D PCMB Virtual Lab Simulations, 3D Study Studio & Search-Indexed Workspace`
 
 ---
 
-**Full Release Notes:** See [`RELEASE_NOTES_v3.1.md`](RELEASE_NOTES_v3.1.md) *(Historical v2.6.2 notes preserved at [`RELEASE_NOTES_v2.6.2.md`](RELEASE_NOTES_v2.6.2.md))*  
+## What's New in v3.2
+
+### 1. Interactive 3D WebGL Science & Mathematics Virtual Lab (`Interactive Lab` — All 50 NCERT Chapters)
+* **50 Live 3D Simulations Across PCMB:** Every CBSE Class 12 NCERT chapter — **14 Physics**, **10 Chemistry**, **13 Biology**, and **13 Mathematics** — ships with an offline-ready Three.js WebGL interactive simulator (`src/data/simulations/` + `Quadra3DCanvas.tsx` + `LabWorkbench.tsx`).
+* **Polished WebGL Apparatus & Live Curves (`SimDataChart`):** Domain-specific 3D canvases (`PhysicsLabCanvas`, `ChemistryLabCanvas`, `BiologyLabCanvas`, `MathsLabCanvas`) with 4-point PBR studio lighting, damped `OrbitControls`, drag-physics interaction, expandable full-viewport mode, HiDPI HUD labels, and WebGL context recovery.
+* **Refined Explore Hub & 3D Models Studio (`LabHubSection.tsx` + `ThreeLabModal.tsx`):** Responsive Explore Hub cards with active selection highlighting and smooth scroll-to-catalogue navigation, paired with the upgraded 3D Study Studio featuring a unified collapsible bottom dock, raycast tap-to-inspect components, explode slider, and keyboard shortcuts (`1–5`, `H`, `R`, `Space`, `Esc`).
+* **Dual Variable Controls & Safe Validation:** Every parameter exposes both a smooth range slider and a manual decimal numeric box that preserves invalid raw keystrokes without silent mutation while guarding against division by zero, negative lengths/concentrations, or out-of-domain inputs.
+* **Experiment Workflow Tools:** Live substituted formula bar, **Repeat & Log Trial** comparison table, guided step presets, 3-question Knowledge Check quizzes persisted per active student (`quadra12_v3_lab_progress_v1`), Study Library quick links, and related simulation discovery.
+
+### 2. Search-Engine-Indexed Static HTML Routes (`scripts/generate-seo-pages.ts`)
+* **Pre-Rendered Static URLs on GitHub Pages:** Post-build SEO generator outputs crawlable static HTML with unique `<title>`, `<meta name="description">`, canonical tags, OpenGraph metadata, and Schema.org `LearningResource` + `BreadcrumbList` structured data for `/lab/`, `/physics/`, `/chemistry/`, `/biology/`, `/mathematics/`, and all **50 individual `/<subject>/<chapter>/<simulation>/` URLs**.
+* **Updated `sitemap.xml`, `robots.txt`, `llms.txt`, and `llms-full.txt`:** Indexes all 58 URLs cleanly for Google Search, Bing, and AI educational crawlers while maintaining depth-prefixed relative asset URLs (`../`) and zero bloat in the Workbox PWA precache.
+
+### 3. Complete PCMB Study Workspace (`v3.2` Alignment)
+* **Overview Countdown, 12th Hackers Landscape Lock & Examination Hall:** Retains the Official CBSE 2027 Date Sheet Chronometer, `fs=0` forced landscape full-screen playback in 12th Hackers, **4 Study Libraries**, **720 Verified Questions**, Human-Approved Deterministic OMR Hall, offline local A4 PDFs, and multi-student profile isolation alongside untouched legacy `v2.6.2` keys.
+* **Web, Offline PWA & Signed Android APK:** Updated Workbox SW (`quadra12-v3.2-*`), Express `GET /api/health` (`version: '3.2'`), and permanent Android keystore signing (`versionCode = 3200 + GITHUB_RUN_NUMBER`, `Quadra12-v3.2-Android.apk`).
+
+---
+
+**Full Release Notes:** See [`RELEASE_NOTES_v3.2.md`](RELEASE_NOTES_v3.2.md) *(Earlier [`RELEASE_NOTES_v3.1.md`](RELEASE_NOTES_v3.1.md) and [`RELEASE_NOTES_v2.6.2.md`](RELEASE_NOTES_v2.6.2.md) preserved)*  
 **Live Web & Offline PWA App:** [https://ariyanpal1008.github.io/Quadra12/](https://ariyanpal1008.github.io/Quadra12/)  
-**Free Signed Android APK Download:** [GitHub Releases](https://github.com/Ariyanpal1008/Quadra12/releases/tag/v3.1)  
+**Interactive Virtual Lab Directory:** [https://ariyanpal1008.github.io/Quadra12/lab/](https://ariyanpal1008.github.io/Quadra12/lab/)  
+**Free Signed Android APK Download:** [GitHub Releases](https://github.com/Ariyanpal1008/Quadra12/releases/tag/v3.2)  
 **Creator:** AriYan Pal (Keśava Dāsa) · `ariyanpal090@gmail.com`

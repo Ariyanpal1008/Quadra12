@@ -1,58 +1,41 @@
-# Quadra 12 (v3.1) — Exhaustive Technical & Syllabus Reference
+# Quadra 12 (v3.2) — Exhaustive Technical & Syllabus Reference
 
-> Structured technical reference for search engines and crawlers analyzing Quadra 12 Class 12 CBSE PCMB Academic Workspace (`v3.1`).
+> Structured technical reference for search engines and crawlers analyzing Quadra 12 Class 12 CBSE PCMB Academic Workspace & Interactive Virtual Lab (`v3.2`).
 
 - **Canonical URL:** https://ariyanpal1008.github.io/Quadra12/
+- **Interactive Lab Hub:** https://ariyanpal1008.github.io/Quadra12/lab/
 - **Repository:** https://github.com/Ariyanpal1008/Quadra12
-- **Android APK Releases:** https://github.com/Ariyanpal1008/Quadra12/releases/tag/v3.1
+- **Android APK Releases:** https://github.com/Ariyanpal1008/Quadra12/releases/tag/v3.2
 - **Summary Document:** https://ariyanpal1008.github.io/Quadra12/llms.txt
 - **Author:** AriYan Pal (Keśava Dāsa) (`ariyanpal090@gmail.com`)
 - **Copyright:** © 2026 Quadra 12 · Creator: AriYan Pal (Keśava Dāsa)
-- **Version:** `v3.1`
-- **Distribution Platforms:** Web Application + Installable Offline PWA (`vite-plugin-pwa`) + Signed Standalone Android `.apk` (`Quadra12-v3.1-Android.apk` via Capacitor 8 + Gradle)
-- **Framework & Runtime:** React 19, TypeScript 5, Vite 8, `vite-plugin-pwa` (Workbox `injectManifest`), Capacitor 8 (Android APK), Tailwind CSS v4, Motion (`motion/react`), Three.js (WebGL), `jsPDF` + `html2canvas-pro` (local A4 PDF export), Native Web Audio API, Firebase Cloud Sync (optional 6-digit sync).
+- **Version:** `v3.2`
+- **Distribution Platforms:** Web Application + Installable Offline PWA (`vite-plugin-pwa`) + Signed Standalone Android `.apk` (`Quadra12-v3.2-Android.apk` via Capacitor 8 + Gradle)
+- **Framework & Runtime:** React 19, TypeScript, Vite 8, `vite-plugin-pwa` (Workbox `injectManifest`), Capacitor 8 (Android APK), Tailwind CSS v4, Motion (`motion/react`), Three.js (WebGL), `jsPDF` + `html2canvas-pro` (local A4 PDF export), Native Web Audio API, Firebase Cloud Sync (optional 6-digit sync).
 
 ---
 
-## 1. Syllabus & Study Libraries (All 50 NCERT Chapters)
+## 1. Interactive 3D Virtual Lab (50 NCERT Chapter Simulations — v3.2)
 
-Every chapter across **Physics (042 — 14 chapters)**, **Chemistry (043 — 10 chapters)**, **Biology (044 — 13 chapters)**, and **Mathematics (041 — 13 chapters)** maintains 4 stage checkpoints (`lecture`, `practice`, `ncert`, `pyq`), explicit per-student `ChapterStudyStatus` (`Not Started | In Progress | Reviewed | Completed`), Study Library drawers (`physicsStudyLibrary.ts`, `chemistryStudyLibrary.ts`, `biologyStudyLibrary.ts`, `mathsStudyLibrary.ts`), SVG visual diagrams, and chapter practice links.
-
----
-
-## 2. Overview CBSE 2027 Date Sheet Countdown & 12th Hackers Player (v3.1)
-
-- **Official CBSE 2027 Date Sheet (`src/data/cbseDateSheet2027.ts` & `BoardCountdownClock.tsx`):** Syncs Overview countdown in IST (`UTC+05:30`) across all 8 official 2027 board exams (Physics `042` on 16 Feb 2027 to Web Application `803` on 9 Apr 2027). Automatically marks ended exams with `✓ Completed` + strikethrough, highlights exam day with `Exam Today`, advances the countdown to the next subject, and hides cleanly (`display: none`) after 9 Apr 2027 at 01:30 PM IST.
-- **Forced Landscape Full-Screen in 12th Hackers (`YouTubeSyncPlayer.tsx`):** Appends `fs=0` to every YouTube embed inside 12th Hackers, provides a custom `#231f1e`/`#f8f5f0` bottom-right Full Screen button hidden during full-screen, invokes `requestFullscreen()` + `screen.orientation.lock('landscape')` safely inside `try...catch`, and unlocks orientation on `fullscreenchange`.
-
----
-
-## 3. Examination Hall v3.1 Architecture
-
-### Governance & Publication Gatekeeper (`canPublishExamPaper`)
-- Admits Main Exam Sheets strictly when `status` is `'Approved'` or `'Published'` AND paired with an `'Approved'` or `'Published'` `VerifiedMarkingScheme` covering every question in the sheet.
-- Blocks `Draft`, `Under Human Review`, `Archived`, or scheme-incomplete papers via explicit rejection reasons (`AuthorReviewPanel.tsx` in Settings).
-- During live timed exams, `stripAnswerKeysForActiveExam` strips `correctIndex` and solution keys from active question payloads.
-
-### Deterministic OMR Evaluator & Immutable Snapshots (`examEvaluator.ts`)
-- 8 published Main Sheets (2 per subject: Competitive Paper I `+4/−1`, Board Sprint Paper II `+1/0`).
-- Supports 720 Verified Questions (`180/subject`) across `PracticeModeView.tsx` and exam assembly.
-- Unconditional post-submission access: even at `0` score or blank attempts, Results expose Question Breakdown, Marking Scheme, immutable `PracticeSheetSnapshot`, Study Library deep-links, Diagrams, and both local A4 PDFs (`Practice Sheet PDF` & `Marking Scheme PDF`).
-
-### 2026–27 SQP Archive (`ArchiveExamView.tsx`)
-- Preserves historical v2.6.2 Class 12 CBSE sample papers strictly in read-only Archive view without overwriting Main Sheets or Active Exams.
+- **Coverage (`src/data/simulations/`):** 14 Physics simulations (`physicsLabs.ts`), 10 Chemistry simulations (`chemistryLabs.ts`), 13 Biology simulations (`biologyLabs.ts`), and 13 Mathematics simulations (`mathsLabs.ts`) matching all 50 `SUBJECTS` NCERT chapters 1:1.
+- **Workbench & 3D Studio Features (`Quadra3DCanvas.tsx` + `LabWorkbench.tsx` + `SimDataChart.tsx` + `ThreeLabModal.tsx`):**
+  - Custom Three.js WebGL physics, chemistry, biology, and mathematics interactive 3D canvases (`PhysicsLabCanvas.tsx`, `ChemistryLabCanvas.tsx`, `BiologyLabCanvas.tsx`, `MathsLabCanvas.tsx`) with 4-point PBR lighting, damped `OrbitControls`, expandable full-viewport mode, and WebGL context recovery.
+  - Refined **Explore Hub** (`LabHubSection.tsx`) with active subject card states, smooth scroll-to-catalogue navigation, and direct launch into the **3D Models Studio** (`ThreeLabModal.tsx`) with unified collapsible bottom dock and tap-to-inspect components.
+  - Dual synchronized controls per parameter (range slider + raw decimal `<input type="text">` that preserves typing without silent mutation and enforces explicit domain/zero/negative errors).
+  - Real-time formula substitution bar, trial recording (`Repeat & Log Trial`), guided step presets, 3-question Knowledge Check quizzes persisted per active student (`quadra12_v3_lab_progress_v1`), Study Library drawers, and crawlable `<a href>` related experiment links.
+- **Static SEO Pre-Rendering (`scripts/generate-seo-pages.ts`):** Builds `dist/lab/index.html`, 4 subject hubs (`/physics/`, `/chemistry/`, `/biology/`, `/mathematics/`), and all 50 individual experiment URLs with unique titles, descriptions, canonical links, Schema.org `LearningResource` + `BreadcrumbList` JSON-LD, depth-prefixed relative asset URLs, and full `sitemap.xml` coverage.
 
 ---
 
-## 4. Multi-Student Isolation & Migration (`v3Storage.ts`)
+## 2. Syllabus, Study Libraries & Countdown
 
-- `ensureV2ToV3SafeMigration()` initializes v3 student profiles and attempt/status dictionaries without mutating or deleting any of the 17 legacy v2.6.2 `localStorage` keys.
-- Attempts, saved OMR drafts, `PracticeSheetSnapshot`s, and `ChapterStudyStatus` records are isolated per student profile (`profileId`).
+- **50 NCERT Chapters:** Every chapter across Physics (`042`), Chemistry (`043`), Biology (`044`), and Mathematics (`041`) maintains 4 stage checkpoints (`lecture`, `practice`, `ncert`, `pyq`), explicit per-student `ChapterStudyStatus`, Study Library drawers, SVG visual diagrams, chapter practice links, and 1-click launch into its Interactive Lab simulation.
+- **Official CBSE 2027 Date Sheet (`cbseDateSheet2027.ts` & `BoardCountdownClock.tsx`):** Syncs Overview countdown in IST (`UTC+05:30`) across all 8 official 2027 board exams and auto-expires after 9 Apr 2027 at 01:30 PM IST.
+- **Forced Landscape Full-Screen in 12th Hackers (`YouTubeSyncPlayer.tsx`):** Appends `fs=0` and handles `requestFullscreen()` + `screen.orientation.lock('landscape')` safely.
 
 ---
 
-## 5. Multi-Platform Distribution ($0 Free)
+## 3. Examination Hall, Governance & Local Storage
 
-- **Web & Offline PWA:** `src/sw.js` (`CACHE_NAME = quadra12-v3.1-*`) + `src/main.tsx` (`quadra12-sw-update` prompt banner in `App.tsx`) + Workbox offline caching.
-- **Android Signed APK:** Built via `.github/workflows/android-release.yml` + `scripts/configure-android.mjs` (`versionCode = 3100 + GITHUB_RUN_NUMBER`) preserving permanent keystore secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD`) and `apksigner` SHA-256 verification.
-- **Health Endpoint (`server.ts`):** Express serves `GET /api/health` returning `{ ok: true, service: 'quadra12-web', version: '3.1', mode: 'deterministic-local-exam-engine', timestamp }`.
+- **Governed Deterministic OMR Evaluator:** 8 published Main Sheets (2 per subject: Competitive Paper I `+4/−1`, Board Sprint Paper II `+1/0`), 720 Verified Questions (`180/subject`), answer-key stripping during active exams, unconditional result/PDF unlock at 0 marks, and immutable `PracticeSheetSnapshot`s isolated per student profile alongside untouched legacy `v2.6.2` keys.
+- **Offline PWA & Android APK:** `src/sw.js` (`CACHE_NAME = quadra12-v3.2-*`), `scripts/configure-android.mjs` (`versionCode = 3200 + GITHUB_RUN_NUMBER`), Express `GET /api/health` (`version: '3.2'`).

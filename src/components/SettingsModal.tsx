@@ -892,7 +892,7 @@ export function SettingsModal({
             exit={{opacity: 0}}
             transition={{duration: 0.2}}
             onClick={onClose}
-            className="fixed inset-0 bg-[#161412]/75 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/75 backdrop-blur-xs"
             aria-hidden="true"
           />
 
@@ -902,23 +902,24 @@ export function SettingsModal({
             animate={{opacity: 1, y: 0, scale: 1}}
             exit={{opacity: 0, y: 12, scale: 0.98}}
             transition={APPLE_SPRING}
-            className="relative z-10 w-full max-w-[960px] max-h-[90vh] flex flex-col overflow-hidden rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#161412] text-[#1E1B18] dark:text-[#F5F2EB] shadow-2xl"
+            className="relative z-10 w-full max-w-[960px] max-h-[90vh] flex flex-col overflow-hidden rounded-3xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#161412] text-[#1E1B18] dark:text-[#F5F2EB] shadow-2xl"
           >
             {/* Header */}
             <div className="px-5 sm:px-6 py-4 border-b border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] flex items-center justify-between gap-4 shrink-0">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-[#ECE6D9] dark:bg-[#2C2722] flex items-center justify-center text-[#A64B33] dark:text-[#D4785E]">
+                <div className="w-9 h-9 rounded-xl bg-[#F9ECE8] dark:bg-[#D4785E]/15 border border-[#A64B33]/30 dark:border-[#D4785E]/30 flex items-center justify-center text-[#A64B33] dark:text-[#D4785E]">
                   <Settings className="w-4 h-4" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
                     <h2
                       id="settings-modal-title"
-                      className="text-base sm:text-lg font-semibold text-[#1E1B18] dark:text-[#F5F2EB]"
+                      className="text-base sm:text-lg font-bold text-[#1E1B18] dark:text-[#F5F2EB]"
+                      style={{fontFamily: 'var(--font-display)'}}
                     >
                       Settings
                     </h2>
-                    <span className="px-2 py-0.5 rounded-full bg-[#ECE6D9] dark:bg-[#2C2722] text-[10px] font-mono text-[#787066] dark:text-[#9C9387]">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#F2EDE2] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28] text-[10px] font-mono font-semibold text-[#787066] dark:text-[#9C9387]">
                       v{installedAppInfo.versionName}
                     </span>
                   </div>
@@ -929,14 +930,14 @@ export function SettingsModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close Settings"
-                className="p-2 rounded-lg text-[#575048] dark:text-[#CBC3B6] hover:bg-[#ECE6D9] dark:hover:bg-[#24201C]"
+                className="p-2 rounded-xl text-[#787066] dark:text-[#9C9387] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] hover:bg-[#EAE4D7] dark:hover:bg-[#2A2520] transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Mobile Horizontal Category Bar */}
-            <div className="md:hidden px-4 py-2.5 border-b border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3]/70 dark:bg-[#1E1B18]/70 flex items-center gap-2 overflow-x-auto shrink-0">
+            <div className="md:hidden px-4 py-2.5 border-b border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3]/90 dark:bg-[#1E1B18]/90 flex items-center gap-2 overflow-x-auto shrink-0">
               {categories.map((cat) => {
                 const Icon = cat.icon;
                 const active = activeTab === cat.id;
@@ -948,10 +949,10 @@ export function SettingsModal({
                       playOmrBubbleSound();
                       setActiveTab(cat.id);
                     }}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap shrink-0 ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 ${
                       active
-                        ? 'bg-[#1E1B18] dark:bg-[#F5F2EB] border-[#1E1B18] dark:border-[#F5F2EB] text-[#F5F2EB] dark:text-[#1E1B18]'
-                        : 'bg-[#F5F2EB] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6]'
+                        ? 'bg-[#A64B33] dark:bg-[#D4785E] border-[#A64B33] dark:border-[#D4785E] text-[#FAF8F3] dark:text-[#161412] shadow-xs'
+                        : 'bg-[#F2EDE2] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6]'
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5" />
@@ -964,7 +965,7 @@ export function SettingsModal({
             {/* Two-Pane Body */}
             <div className="flex flex-1 min-h-0 overflow-hidden">
               {/* Desktop Left Settings Rail */}
-              <aside className="hidden md:flex w-56 shrink-0 flex-col gap-1 p-3 border-r border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3]/70 dark:bg-[#1E1B18]/70 overflow-y-auto">
+              <aside className="hidden md:flex w-56 shrink-0 flex-col gap-1 p-3 border-r border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3]/85 dark:bg-[#1E1B18]/85 overflow-y-auto">
                 {categories.map((cat) => {
                   const Icon = cat.icon;
                   const active = activeTab === cat.id;
@@ -976,10 +977,10 @@ export function SettingsModal({
                         playOmrBubbleSound();
                         setActiveTab(cat.id);
                       }}
-                      className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-left transition-colors ${
+                      className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-left transition-colors ${
                         active
-                          ? 'bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#F5F2EB] dark:text-[#1E1B18]'
-                          : 'text-[#575048] dark:text-[#CBC3B6] hover:bg-[#ECE6D9]/70 dark:hover:bg-[#24201C]'
+                          ? 'bg-[#A64B33] dark:bg-[#D4785E] text-[#FAF8F3] dark:text-[#161412] shadow-xs'
+                          : 'text-[#575048] dark:text-[#CBC3B6] hover:bg-[#EAE4D7] dark:hover:bg-[#2A2520]'
                       }`}
                     >
                       <Icon
@@ -987,7 +988,7 @@ export function SettingsModal({
                           active
                             ? ''
                             : cat.id === 'privacy'
-                              ? 'text-[#B33A2B] dark:text-[#F09986]'
+                              ? 'text-[#B93829] dark:text-[#E57D71]'
                               : 'text-[#A64B33] dark:text-[#D4785E]'
                         }`}
                       />
@@ -1002,13 +1003,13 @@ export function SettingsModal({
                 {/* 1. CLOUD SYNC */}
                 {activeTab === 'sync' && (
                   <div className="space-y-5">
-                    <div className="rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] p-5">
+                    <div className="rounded-3xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] p-5 shadow-[0_8px_30px_rgba(30,27,24,0.05)]">
                       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#DDD6C7] dark:border-[#332E28]">
                         <div>
-                          <p className="text-xs font-mono tracking-wider uppercase text-[#A64B33] dark:text-[#D4785E]">
+                          <p className="text-xs font-mono tracking-wider uppercase text-[#A64B33] dark:text-[#D4785E] font-semibold">
                             Account-Less Cloud Sync
                           </p>
-                          <h3 className="mt-0.5 text-base font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
+                          <h3 className="mt-0.5 text-base font-bold text-[#1E1B18] dark:text-[#F5F2EB]">
                             6-Digit Code &amp; Scannable QR Pairing
                           </h3>
                         </div>
@@ -1018,10 +1019,10 @@ export function SettingsModal({
                           role="switch"
                           aria-checked={autoSync}
                           onClick={handleToggleAutoSync}
-                          className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
+                          className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-colors ${
                             autoSync
-                              ? 'bg-[#E8F0EA] dark:bg-[#1C2E22] border-[#3D6B4F] dark:border-[#7AB88F] text-[#23422F] dark:text-[#B6DFC3]'
-                              : 'bg-[#F5F2EB] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6]'
+                              ? 'bg-[#EBF3EE] dark:bg-[#182920] border-[#3D6B4F] dark:border-[#6BA37F] text-[#2E543D] dark:text-[#7AB88F]'
+                              : 'bg-[#F2EDE2] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6]'
                           }`}
                         >
                           <RefreshCw
@@ -1040,18 +1041,18 @@ export function SettingsModal({
                               Your 6-Digit Sync Code (Laptop / Desktop)
                             </label>
                             <div className="mt-2 flex flex-wrap items-center gap-2.5">
-                              <div className="px-4 py-2.5 rounded-xl bg-[#ECE6D9] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28] font-mono text-2xl sm:text-3xl font-bold tracking-[0.2em] text-[#1E1B18] dark:text-[#F5F2EB] select-all">
+                              <div className="px-4 py-2.5 rounded-2xl bg-[#F2EDE2] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28] font-mono text-2xl sm:text-3xl font-bold tracking-[0.2em] text-[#1E1B18] dark:text-[#F5F2EB] select-all">
                                 {formatSyncCodeDisplay(syncCode)}
                               </div>
 
                               <button
                                 type="button"
                                 onClick={handleCopyCode}
-                                className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C] text-xs font-medium hover:border-[#A64B33] transition-colors"
+                                className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-xs font-semibold hover:border-[#A64B33] dark:hover:border-[#D4785E] transition-colors"
                               >
                                 {copiedCode ? (
                                   <>
-                                    <Check className="w-3.5 h-3.5 text-[#3D6B4F]" />
+                                    <Check className="w-3.5 h-3.5 text-[#3D6B4F] dark:text-[#7AB88F]" />
                                     <span>Copied</span>
                                   </>
                                 ) : (
@@ -1066,7 +1067,7 @@ export function SettingsModal({
                                 type="button"
                                 onClick={handleRegenerateCode}
                                 title="Generate a fresh 6-digit sync code"
-                                className="inline-flex items-center gap-1 px-2.5 py-2.5 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C] text-xs text-[#787066] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] transition-colors"
+                                className="inline-flex items-center gap-1 px-2.5 py-2.5 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-xs text-[#787066] dark:text-[#9C9387] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] transition-colors"
                               >
                                 <RotateCcw className="w-3.5 h-3.5" />
                               </button>
@@ -1078,7 +1079,7 @@ export function SettingsModal({
                               type="button"
                               onClick={handlePushToCloud}
                               disabled={syncStatus.type === 'loading'}
-                              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#F5F2EB] dark:text-[#1E1B18] text-xs font-medium hover:opacity-90 disabled:opacity-60 transition-opacity"
+                              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#A64B33] hover:bg-[#8D3E29] dark:bg-[#D4785E] dark:hover:bg-[#E38A71] text-[#FAF8F3] dark:text-[#161412] text-xs font-semibold disabled:opacity-60 transition-colors"
                             >
                               <CloudUpload className="w-4 h-4" />
                               <span>Push Progress to Cloud</span>
@@ -1087,11 +1088,11 @@ export function SettingsModal({
                             <button
                               type="button"
                               onClick={handleCopyShareUrl}
-                              className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C] text-xs font-medium hover:border-[#A64B33] transition-colors"
+                              className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-xs font-semibold hover:border-[#A64B33] dark:hover:border-[#D4785E] transition-colors"
                             >
                               {copiedUrl ? (
                                 <>
-                                  <Check className="w-3.5 h-3.5 text-[#3D6B4F]" />
+                                  <Check className="w-3.5 h-3.5 text-[#3D6B4F] dark:text-[#7AB88F]" />
                                   <span>Link Copied</span>
                                 </>
                               ) : (
@@ -1111,9 +1112,9 @@ export function SettingsModal({
                         </div>
 
                         {/* Scannable QR Code */}
-                        <div className="lg:col-span-5 flex flex-col items-center justify-center p-4 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#161412]">
+                        <div className="lg:col-span-5 flex flex-col items-center justify-center p-4 rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C]">
                           {qrDataUrl ? (
-                            <div className="p-2.5 rounded-xl bg-white border border-[#DDD6C7] shadow-xs">
+                            <div className="p-2.5 rounded-xl bg-[#FAF8F3] border border-[#DDD6C7] shadow-xs">
                               <img
                                 src={qrDataUrl}
                                 alt={`QR Code for Quadra 12 sync ${syncCode}`}
@@ -1121,11 +1122,11 @@ export function SettingsModal({
                               />
                             </div>
                           ) : (
-                            <div className="w-36 h-36 rounded-xl bg-[#ECE6D9] dark:bg-[#24201C] flex items-center justify-center text-xs text-[#787066]">
+                            <div className="w-36 h-36 rounded-xl bg-[#EAE4D7] dark:bg-[#2A2520] flex items-center justify-center text-xs text-[#787066] dark:text-[#9C9387]">
                               Generating QR…
                             </div>
                           )}
-                          <p className="mt-2.5 text-center text-xs font-medium text-[#1E1B18] dark:text-[#F5F2EB]">
+                          <p className="mt-2.5 text-center text-xs font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
                             Scan with Mobile Camera
                           </p>
                           <p className="mt-0.5 text-center text-[11px] text-[#787066] dark:text-[#9C9387]">
@@ -1136,12 +1137,12 @@ export function SettingsModal({
 
                       {syncStatus.message && (
                         <div
-                          className={`mt-4 px-3.5 py-2.5 rounded-lg border text-xs ${
+                          className={`mt-4 px-3.5 py-2.5 rounded-xl border text-xs ${
                             syncStatus.type === 'error'
-                              ? 'bg-[#FDF0ED] dark:bg-[#2D1A17] border-[#D98270] text-[#9E3223] dark:text-[#F29F8F]'
+                              ? 'bg-[#F9EAEA] dark:bg-[#321818] border-[#B93829]/50 dark:border-[#D6685C]/50 text-[#8E261B] dark:text-[#F2A69E]'
                               : syncStatus.type === 'success'
-                                ? 'bg-[#E8F0EA] dark:bg-[#1C2E22] border-[#3D6B4F] text-[#23422F] dark:text-[#B6DFC3]'
-                                : 'bg-[#ECE6D9] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6]'
+                                ? 'bg-[#EBF3EE] dark:bg-[#182920] border-[#3D6B4F] dark:border-[#6BA37F] text-[#2E543D] dark:text-[#7AB88F]'
+                                : 'bg-[#F2EDE2] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6]'
                           }`}
                         >
                           {syncStatus.message}
@@ -1150,8 +1151,8 @@ export function SettingsModal({
                     </div>
 
                     {/* Manual 6-digit Pairing */}
-                    <div className="rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] p-5 space-y-3">
-                      <h4 className="text-sm font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
+                    <div className="rounded-3xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] p-5 space-y-3 shadow-[0_8px_30px_rgba(30,27,24,0.05)]">
+                      <h4 className="text-sm font-bold text-[#1E1B18] dark:text-[#F5F2EB]">
                         Pair This Device With a 6-Digit Code
                       </h4>
                       <p className="text-xs text-[#575048] dark:text-[#CBC3B6]">
@@ -1172,7 +1173,7 @@ export function SettingsModal({
                             }
                             placeholder="Enter 6-digit code"
                             aria-label="Enter 6-digit sync code"
-                            className="w-44 sm:w-48 px-3.5 py-2 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#161412] font-mono text-sm tracking-[0.18em] text-[#1E1B18] dark:text-[#F5F2EB] focus:outline-2 focus:outline-[#A64B33]"
+                            className="w-44 sm:w-48 px-3.5 py-2 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] font-mono text-sm tracking-[0.18em] text-[#1E1B18] dark:text-[#F5F2EB] focus:outline-2 focus:outline-[#A64B33] dark:focus:outline-[#D4785E]"
                           />
                           <button
                             type="button"
@@ -1187,10 +1188,10 @@ export function SettingsModal({
                                 ? 'Close QR Camera Scanner'
                                 : 'Scan QR Code with Camera'
                             }
-                            className={`inline-flex items-center justify-center w-9 h-9 rounded-lg border transition-colors shrink-0 ${
+                            className={`inline-flex items-center justify-center w-9 h-9 rounded-xl border transition-colors shrink-0 ${
                               scannerOpen
-                                ? 'bg-[#A64B33] border-[#A64B33] text-white'
-                                : 'bg-[#F5F2EB] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6] hover:border-[#A64B33] hover:text-[#A64B33] dark:hover:text-[#D4785E]'
+                                ? 'bg-[#A64B33] dark:bg-[#D4785E] border-[#A64B33] dark:border-[#D4785E] text-[#FAF8F3] dark:text-[#161412]'
+                                : 'bg-[#F2EDE2] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6] hover:border-[#A64B33] dark:hover:border-[#D4785E] hover:text-[#A64B33] dark:hover:text-[#D4785E]'
                             }`}
                           >
                             <ScanQrCode className="w-4 h-4" />
@@ -1200,7 +1201,7 @@ export function SettingsModal({
                           type="button"
                           onClick={() => void handlePullFromCode()}
                           disabled={syncStatus.type === 'loading'}
-                          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#A64B33] hover:bg-[#8E3D27] text-[#FAF8F3] text-xs font-medium transition-colors"
+                          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#A64B33] hover:bg-[#8D3E29] dark:bg-[#D4785E] dark:hover:bg-[#E38A71] text-[#FAF8F3] dark:text-[#161412] text-xs font-semibold transition-colors"
                         >
                           <CloudDownload className="w-4 h-4" />
                           <span>Pair &amp; Load Progress</span>
@@ -1208,13 +1209,13 @@ export function SettingsModal({
                       </div>
 
                       {scannerError && (
-                        <p className="text-xs text-[#9E3223] dark:text-[#F29F8F] bg-[#FDF0ED] dark:bg-[#2D1A17] border border-[#D98270] rounded-lg px-3 py-2">
+                        <p className="text-xs text-[#8E261B] dark:text-[#F2A69E] bg-[#F9EAEA] dark:bg-[#321818] border border-[#B93829]/50 dark:border-[#D6685C]/50 rounded-xl px-3 py-2">
                           {scannerError}
                         </p>
                       )}
 
                       {scannerOpen && (
-                        <div className="mt-2 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#161412] p-3 space-y-2.5 max-w-sm">
+                        <div className="mt-2 rounded-2xl border border-[#332E28] bg-[#181613] p-3 space-y-2.5 max-w-sm">
                           <div className="flex items-center justify-between text-xs text-[#F5F2EB]">
                             <span className="font-medium">
                               Point camera at Quadra 12 QR Code
@@ -1222,13 +1223,13 @@ export function SettingsModal({
                             <button
                               type="button"
                               onClick={stopQrScanner}
-                              className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[#24201C] text-[11px] text-[#CBC3B6] hover:text-white"
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#24201C] text-[11px] text-[#CBC3B6] hover:text-[#F5F2EB]"
                             >
                               <X className="w-3 h-3" />
                               <span>Stop</span>
                             </button>
                           </div>
-                          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-black">
+                          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#12100E]">
                             <video
                               ref={videoRef}
                               playsInline
@@ -1237,7 +1238,7 @@ export function SettingsModal({
                             />
                             <div
                               aria-hidden="true"
-                              className="pointer-events-none absolute inset-6 border-2 border-[#D4785E]/80 rounded-lg"
+                              className="pointer-events-none absolute inset-6 border-2 border-[#D4785E]/80 rounded-xl"
                             />
                           </div>
                           <canvas ref={scanCanvasRef} className="hidden" />
@@ -1246,9 +1247,9 @@ export function SettingsModal({
                     </div>
 
                     {/* Offline File Backup */}
-                    <div className="rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="rounded-3xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-[0_8px_30px_rgba(30,27,24,0.05)]">
                       <div>
-                        <h4 className="text-sm font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
+                        <h4 className="text-sm font-bold text-[#1E1B18] dark:text-[#F5F2EB]">
                           Offline Backup File (.json)
                         </h4>
                         <p className="mt-0.5 text-xs text-[#787066] dark:text-[#9C9387]">
@@ -1259,7 +1260,7 @@ export function SettingsModal({
                         <button
                           type="button"
                           onClick={handleDownloadBackup}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C] text-xs font-medium hover:border-[#A64B33]"
+                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-xs font-semibold hover:border-[#A64B33] dark:hover:border-[#D4785E] transition-colors"
                         >
                           <Download className="w-3.5 h-3.5" />
                           <span>Export JSON</span>
@@ -1274,7 +1275,7 @@ export function SettingsModal({
                         <button
                           type="button"
                           onClick={() => fileInputRef.current?.click()}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C] text-xs font-medium hover:border-[#A64B33]"
+                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-xs font-semibold hover:border-[#A64B33] dark:hover:border-[#D4785E] transition-colors"
                         >
                           <Upload className="w-3.5 h-3.5" />
                           <span>Restore JSON</span>
@@ -1287,10 +1288,10 @@ export function SettingsModal({
                 {/* 2. AUDIO & TACTILE FEEDBACK */}
                 {activeTab === 'audio' && (
                   <div className="space-y-5">
-                    <div className="rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] p-5 space-y-4">
+                    <div className="rounded-3xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] p-5 space-y-4 shadow-[0_8px_30px_rgba(30,27,24,0.05)]">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                          <h3 className="text-base font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
+                          <h3 className="text-base font-bold text-[#1E1B18] dark:text-[#F5F2EB]">
                             Audio &amp; Tactile Feedbacks
                           </h3>
                           <p className="text-xs text-[#787066] dark:text-[#9C9387]">
@@ -1300,10 +1301,10 @@ export function SettingsModal({
                         <button
                           type="button"
                           onClick={onToggleMute}
-                          className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border text-xs font-medium transition-colors ${
+                          className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-semibold transition-colors ${
                             !isMuted
-                              ? 'bg-[#E8F0EA] dark:bg-[#1C2E22] border-[#3D6B4F] text-[#23422F] dark:text-[#B6DFC3]'
-                              : 'bg-[#F5F2EB] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#787066]'
+                              ? 'bg-[#EBF3EE] dark:bg-[#182920] border-[#3D6B4F] dark:border-[#6BA37F] text-[#2E543D] dark:text-[#7AB88F]'
+                              : 'bg-[#F2EDE2] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#787066] dark:text-[#9C9387]'
                           }`}
                         >
                           {isMuted ? (
@@ -1321,49 +1322,49 @@ export function SettingsModal({
                       </div>
 
                       <div className="pt-3 border-t border-[#DDD6C7] dark:border-[#332E28]">
-                        <p className="text-xs font-medium text-[#575048] dark:text-[#CBC3B6] mb-2.5">
+                        <p className="text-xs font-semibold text-[#575048] dark:text-[#CBC3B6] mb-2.5">
                           Test Tactile Sound Effects:
                         </p>
                         <div className="flex flex-wrap gap-2">
                           <button
                             type="button"
                             onClick={() => playCheckSound(true)}
-                            className="px-3 py-1.5 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C] text-xs font-medium hover:border-[#A64B33]"
+                            className="px-3 py-1.5 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-xs font-semibold hover:border-[#A64B33] dark:hover:border-[#D4785E] transition-colors"
                           >
                             Check Pop
                           </button>
                           <button
                             type="button"
                             onClick={() => playCheckSound(false)}
-                            className="px-3 py-1.5 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C] text-xs font-medium hover:border-[#A64B33]"
+                            className="px-3 py-1.5 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-xs font-semibold hover:border-[#A64B33] dark:hover:border-[#D4785E] transition-colors"
                           >
                             Undo Tick
                           </button>
                           <button
                             type="button"
                             onClick={() => playThemeSwitchSound(!isDark)}
-                            className="px-3 py-1.5 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C] text-xs font-medium hover:border-[#A64B33]"
+                            className="px-3 py-1.5 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-xs font-semibold hover:border-[#A64B33] dark:hover:border-[#D4785E] transition-colors"
                           >
                             Switch Click
                           </button>
                           <button
                             type="button"
                             onClick={() => playOmrBubbleSound()}
-                            className="px-3 py-1.5 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C] text-xs font-medium hover:border-[#A64B33]"
+                            className="px-3 py-1.5 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-xs font-semibold hover:border-[#A64B33] dark:hover:border-[#D4785E] transition-colors"
                           >
                             OMR Bubble Tap
                           </button>
                           <button
                             type="button"
                             onClick={() => playAchievementChime()}
-                            className="px-3 py-1.5 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C] text-xs font-medium hover:border-[#A64B33]"
+                            className="px-3 py-1.5 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-xs font-semibold hover:border-[#A64B33] dark:hover:border-[#D4785E] transition-colors"
                           >
                             Achievement Chime
                           </button>
                           <button
                             type="button"
                             onClick={() => playExamCompletionChime()}
-                            className="px-3 py-1.5 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C] text-xs font-medium hover:border-[#A64B33]"
+                            className="px-3 py-1.5 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-xs font-semibold hover:border-[#A64B33] dark:hover:border-[#D4785E] transition-colors"
                           >
                             Exam Bell
                           </button>
@@ -1372,13 +1373,13 @@ export function SettingsModal({
                     </div>
 
                     {/* Appearance */}
-                    <div className="rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] p-5 flex flex-wrap items-center justify-between gap-4">
+                    <div className="rounded-3xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] p-5 flex flex-wrap items-center justify-between gap-4 shadow-[0_8px_30px_rgba(30,27,24,0.05)]">
                       <div>
-                        <h4 className="text-sm font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
+                        <h4 className="text-sm font-bold text-[#1E1B18] dark:text-[#F5F2EB]">
                           Workspace Appearance
                         </h4>
                         <p className="text-xs text-[#787066] dark:text-[#9C9387]">
-                          Warm Parchment Light vs Studio Charcoal Dark.
+                          Warm Parchment Light vs Deep Espresso Dark Console.
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
@@ -1388,10 +1389,10 @@ export function SettingsModal({
                             playThemeSwitchSound(false);
                             onToggleTheme('light');
                           }}
-                          className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-medium ${
+                          className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition-colors ${
                             !isDark
-                              ? 'bg-[#1E1B18] border-[#1E1B18] text-[#F5F2EB]'
-                              : 'bg-[#F5F2EB] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6]'
+                              ? 'bg-[#A64B33] border-[#A64B33] text-[#FAF8F3]'
+                              : 'bg-[#F2EDE2] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6]'
                           }`}
                         >
                           <Sun className="w-3.5 h-3.5" />
@@ -1403,10 +1404,10 @@ export function SettingsModal({
                             playThemeSwitchSound(true);
                             onToggleTheme('dark');
                           }}
-                          className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-medium ${
+                          className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition-colors ${
                             isDark
-                              ? 'bg-[#F5F2EB] border-[#F5F2EB] text-[#1E1B18]'
-                              : 'bg-[#F5F2EB] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6]'
+                              ? 'bg-[#D4785E] border-[#D4785E] text-[#161412]'
+                              : 'bg-[#F2EDE2] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6]'
                           }`}
                         >
                           <Moon className="w-3.5 h-3.5" />
@@ -1419,12 +1420,12 @@ export function SettingsModal({
 
                 {/* 3. 3D STUDIO */}
                 {activeTab === 'studio3d' && (
-                  <div className="rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] p-5 space-y-4">
+                  <div className="rounded-3xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] p-5 space-y-4 shadow-[0_8px_30px_rgba(30,27,24,0.05)]">
                     <div>
-                      <p className="text-xs font-mono uppercase tracking-wider text-[#A64B33] dark:text-[#D4785E]">
+                      <p className="text-xs font-mono uppercase tracking-wider text-[#A64B33] dark:text-[#D4785E] font-semibold">
                         Three.js Interactive WebGL Lab
                       </p>
-                      <h3 className="mt-0.5 text-base font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
+                      <h3 className="mt-0.5 text-base font-bold text-[#1E1B18] dark:text-[#F5F2EB]">
                         Interactive 3D NCERT Models &amp; Trophy
                       </h3>
                       <p className="text-xs text-[#787066] dark:text-[#9C9387]">
@@ -1475,13 +1476,13 @@ export function SettingsModal({
                               onClose();
                               onOpenThreeLab(item.id);
                             }}
-                            className="flex items-start gap-3 p-3.5 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C] hover:border-[#A64B33] dark:hover:border-[#D4785E] text-left transition-colors"
+                            className="flex items-start gap-3 p-3.5 rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] hover:border-[#A64B33] dark:hover:border-[#D4785E] text-left transition-colors"
                           >
-                            <div className="w-9 h-9 rounded-lg bg-[#ECE6D9] dark:bg-[#2C2722] flex items-center justify-center shrink-0">
-                              <Icon className="w-4 h-4 text-[#A64B33] dark:text-[#D4785E]" />
+                            <div className="w-9 h-9 rounded-xl bg-[#181613] border border-[#332E28] flex items-center justify-center shrink-0">
+                              <Icon className="w-4 h-4 text-[#D4785E]" />
                             </div>
                             <div className="min-w-0">
-                              <p className="text-xs font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
+                              <p className="text-xs font-bold text-[#1E1B18] dark:text-[#F5F2EB]">
                                 {item.title}
                               </p>
                               <p className="mt-0.5 text-[11px] text-[#787066] dark:text-[#9C9387] leading-snug">
@@ -1498,10 +1499,10 @@ export function SettingsModal({
                 {/* 4. EXAM COUNTDOWN & URGENCY */}
                 {activeTab === 'exam' && (
                   <div className="space-y-5">
-                    <div className="rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] p-5 space-y-3">
+                    <div className="rounded-3xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] p-5 space-y-3 shadow-[0_8px_30px_rgba(30,27,24,0.05)]">
                       <div className="flex items-center gap-2">
                         <Calendar className="w-4 h-4 text-[#A64B33] dark:text-[#D4785E]" />
-                        <h3 className="text-base font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
+                        <h3 className="text-base font-bold text-[#1E1B18] dark:text-[#F5F2EB]">
                           Board Exam Countdown Target Date
                         </h3>
                       </div>
@@ -1514,12 +1515,12 @@ export function SettingsModal({
                           type="date"
                           value={customDateDraft}
                           onChange={(e) => setCustomDateDraft(e.target.value)}
-                          className="px-3 py-2 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#161412] text-xs font-mono text-[#1E1B18] dark:text-[#F5F2EB]"
+                          className="px-3 py-2 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-xs font-mono text-[#1E1B18] dark:text-[#F5F2EB]"
                         />
                         <button
                           type="button"
                           onClick={() => saveBoardCountdownDate(customDateDraft)}
-                          className="px-3.5 py-2 rounded-lg bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#F5F2EB] dark:text-[#1E1B18] text-xs font-medium"
+                          className="px-3.5 py-2 rounded-xl bg-[#A64B33] hover:bg-[#8D3E29] dark:bg-[#D4785E] dark:hover:bg-[#E38A71] text-[#FAF8F3] dark:text-[#161412] text-xs font-semibold transition-colors"
                         >
                           Apply Custom Date
                         </button>
@@ -1529,16 +1530,16 @@ export function SettingsModal({
                             setCustomDateDraft('2027-02-16');
                             saveBoardCountdownDate(null);
                           }}
-                          className="px-3 py-2 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C] text-xs font-medium hover:border-[#A64B33]"
+                          className="px-3 py-2 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-xs font-semibold hover:border-[#A64B33] dark:hover:border-[#D4785E] transition-colors"
                         >
                           Reset to 2027 Date Sheet
                         </button>
                       </div>
                     </div>
 
-                    <div className="rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] p-5 space-y-4">
+                    <div className="rounded-3xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] p-5 space-y-4 shadow-[0_8px_30px_rgba(30,27,24,0.05)]">
                       <div>
-                        <h4 className="text-sm font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
+                        <h4 className="text-sm font-bold text-[#1E1B18] dark:text-[#F5F2EB]">
                           Urgency Alert Window
                         </h4>
                         <p className="text-xs text-[#787066] dark:text-[#9C9387]">
@@ -1551,10 +1552,10 @@ export function SettingsModal({
                               key={d}
                               type="button"
                               onClick={() => updateUrgencyDays(d)}
-                              className={`px-3.5 py-2 rounded-lg border text-xs font-mono transition-colors ${
+                              className={`px-3.5 py-2 rounded-xl border text-xs font-mono transition-colors ${
                                 urgencyDays === d
-                                  ? 'bg-[#B33A2B] border-[#B33A2B] text-white'
-                                  : 'bg-[#F5F2EB] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6] hover:border-[#A64B33]'
+                                  ? 'bg-[#B93829] dark:bg-[#D6685C] border-[#B93829] dark:border-[#D6685C] text-[#FAF8F3] dark:text-[#161412]'
+                                  : 'bg-[#F2EDE2] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6] hover:border-[#A64B33] dark:hover:border-[#D4785E]'
                               }`}
                             >
                               {d} Days Before
@@ -1577,10 +1578,10 @@ export function SettingsModal({
                           role="switch"
                           aria-checked={showPaceHint}
                           onClick={toggleShowPaceHint}
-                          className={`px-3.5 py-1.5 rounded-lg border text-xs font-medium transition-colors shrink-0 ${
+                          className={`px-3.5 py-1.5 rounded-xl border text-xs font-medium transition-colors shrink-0 ${
                             showPaceHint
-                              ? 'bg-[#E8F0EA] dark:bg-[#1C2E22] border-[#3D6B4F] text-[#23422F] dark:text-[#B6DFC3]'
-                              : 'bg-[#F5F2EB] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6]'
+                              ? 'bg-[#EBF3EE] dark:bg-[#182920] border-[#3D6B4F] dark:border-[#6BA37F] text-[#2E543D] dark:text-[#7AB88F]'
+                              : 'bg-[#F2EDE2] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6]'
                           }`}
                         >
                           {showPaceHint ? 'Visible' : 'Hidden'}
@@ -1595,7 +1596,7 @@ export function SettingsModal({
                 {/* 5. PLAYER & VIDEO PREFERENCE */}
                 {activeTab === 'player' && (
                   <div className="space-y-5">
-                    <div className="rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] p-5 space-y-4">
+                    <div className="rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] p-5 space-y-4">
                       <div>
                         <h3 className="text-base font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
                           12th Hackers Default YouTube Player
@@ -1629,8 +1630,8 @@ export function SettingsModal({
                             onClick={() => updateEmbedMode(opt.id)}
                             className={`p-3.5 rounded-xl border text-left transition-colors ${
                               embedMode === opt.id
-                                ? 'bg-[#1E1B18] dark:bg-[#F5F2EB] border-[#1E1B18] dark:border-[#F5F2EB] text-[#F5F2EB] dark:text-[#1E1B18]'
-                                : 'bg-[#F5F2EB] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#1E1B18] dark:text-[#F5F2EB] hover:border-[#A64B33]'
+                                ? 'bg-[#1E1B18] dark:bg-[#F5F2EB] border-[#1E1B18] dark:border-[#F5F2EB] text-[#FAF8F3] dark:text-[#161412]'
+                                : 'bg-[#F2EDE2] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#1E1B18] dark:text-[#F5F2EB] hover:border-[#A64B33] dark:hover:border-[#D4785E]'
                             }`}
                           >
                             <p className="text-xs font-semibold">{opt.title}</p>
@@ -1661,10 +1662,10 @@ export function SettingsModal({
                           role="switch"
                           aria-checked={autoAdvance}
                           onClick={toggleAutoAdvancePref}
-                          className={`px-3.5 py-1.5 rounded-lg border text-xs font-medium transition-colors shrink-0 ${
+                          className={`px-3.5 py-1.5 rounded-xl border text-xs font-medium transition-colors shrink-0 ${
                             autoAdvance
-                              ? 'bg-[#E8F0EA] dark:bg-[#1C2E22] border-[#3D6B4F] text-[#23422F] dark:text-[#B6DFC3]'
-                              : 'bg-[#F5F2EB] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6]'
+                              ? 'bg-[#EBF3EE] dark:bg-[#182920] border-[#3D6B4F] dark:border-[#6BA37F] text-[#2E543D] dark:text-[#7AB88F]'
+                              : 'bg-[#F2EDE2] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6]'
                           }`}
                         >
                           {autoAdvance ? 'Enabled' : 'Disabled'}
@@ -1678,7 +1679,7 @@ export function SettingsModal({
                 {activeTab === 'privacy' && (
                   <div className="space-y-5">
                     {/* Storage Quota Meter */}
-                    <div className="rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] p-5 space-y-3">
+                    <div className="rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] p-5 space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="flex items-center gap-2">
                           <HardDrive className="w-4 h-4 text-[#A64B33] dark:text-[#D4785E]" />
@@ -1686,12 +1687,12 @@ export function SettingsModal({
                             Local Storage Quota Meter
                           </h3>
                         </div>
-                        <span className="px-2.5 py-1 rounded-md border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C] text-xs font-mono text-[#1E1B18] dark:text-[#F5F2EB]">
+                        <span className="px-2.5 py-1 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-xs font-mono text-[#1E1B18] dark:text-[#F5F2EB]">
                           {quotaInfo.formattedUsed} / {quotaInfo.formattedQuota} used (
                           {quotaInfo.percentUsed}%)
                         </span>
                       </div>
-                      <div className="w-full h-2.5 rounded-full bg-[#ECE6D9] dark:bg-[#24201C] overflow-hidden">
+                      <div className="w-full h-2.5 rounded-full bg-[#DDD6C7] dark:bg-[#332E28] overflow-hidden">
                         <div
                           className="h-full rounded-full bg-[#A64B33] dark:bg-[#D4785E] transition-all duration-300"
                           style={{width: `${Math.max(2, quotaInfo.percentUsed)}%`}}
@@ -1704,7 +1705,7 @@ export function SettingsModal({
                     </div>
 
                     {/* Reset Single Subject */}
-                    <div className="rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] p-5 space-y-4">
+                    <div className="rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] p-5 space-y-4">
                       <div>
                         <h4 className="text-sm font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
                           Reset Single Subject
@@ -1721,7 +1722,7 @@ export function SettingsModal({
                           return (
                             <div
                               key={sub.id}
-                              className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#161412]"
+                              className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C]"
                             >
                               <span className="text-xs font-medium text-[#1E1B18] dark:text-[#F5F2EB]">
                                 {sub.name} ({sub.code})
@@ -1734,14 +1735,14 @@ export function SettingsModal({
                                       onResetSubject(sub.id);
                                       setResetSubjectConfirm(null);
                                     }}
-                                    className="px-2 py-1 rounded bg-[#B33A2B] text-white text-[11px] font-medium"
+                                    className="px-2.5 py-1 rounded-lg bg-[#B93829] dark:bg-[#D6685C] text-[#FAF8F3] dark:text-[#161412] text-[11px] font-medium"
                                   >
                                     Confirm
                                   </button>
                                   <button
                                     type="button"
                                     onClick={() => setResetSubjectConfirm(null)}
-                                    className="px-2 py-1 rounded border border-[#DDD6C7] dark:border-[#332E28] text-[11px]"
+                                    className="px-2.5 py-1 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] text-[11px]"
                                   >
                                     Cancel
                                   </button>
@@ -1753,7 +1754,7 @@ export function SettingsModal({
                                     playOmrBubbleSound();
                                     setResetSubjectConfirm(sub.id);
                                   }}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-[#DDD6C7] dark:border-[#332E28] text-[11px] text-[#787066] hover:text-[#B33A2B] hover:border-[#B33A2B] transition-colors"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] text-[11px] text-[#787066] dark:text-[#9C9387] hover:text-[#B93829] dark:hover:text-[#E57D71] hover:border-[#B93829] dark:hover:border-[#E57D71] transition-colors"
                                 >
                                   <RotateCcw className="w-3 h-3" />
                                   <span>Reset Only</span>
@@ -1766,15 +1767,15 @@ export function SettingsModal({
                     </div>
 
                     {/* Master Reset (Danger Zone) */}
-                    <div className="rounded-xl border border-[#D98270]/70 bg-[#FDF0ED]/70 dark:bg-[#2D1A17]/65 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="rounded-2xl border border-[#B93829]/40 dark:border-[#D6685C]/40 bg-[#F9EAEA]/85 dark:bg-[#321818]/75 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div>
-                        <p className="text-[11px] font-mono uppercase tracking-wider text-[#B33A2B] dark:text-[#F29F8F]">
+                        <p className="text-[11px] font-mono uppercase tracking-wider text-[#8E261B] dark:text-[#F2A69E]">
                           Master Reset (Danger Zone)
                         </p>
-                        <h4 className="mt-0.5 text-sm font-semibold text-[#9E3223] dark:text-[#F29F8F]">
+                        <h4 className="mt-0.5 text-sm font-semibold text-[#7A1E15] dark:text-[#F6C4BE]">
                           Clear All Local Progress
                         </h4>
-                        <p className="text-xs text-[#7A3528] dark:text-[#D99B8E]">
+                        <p className="text-xs text-[#8E261B]/90 dark:text-[#F2A69E]/90">
                           Erases all chapters, checkpoints, watched lectures, sample paper scores,
                           and badges with double confirmation so nothing is lost by accident.
                         </p>
@@ -1786,7 +1787,7 @@ export function SettingsModal({
                           setMasterResetAckChecked(false);
                           setMasterResetStep(1);
                         }}
-                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-[#D98270] text-[#9E3223] dark:text-[#F29F8F] bg-[#FAF8F3] dark:bg-[#1E1B18] text-xs font-semibold shrink-0 hover:bg-[#B33A2B] hover:text-white transition-colors"
+                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#B93829]/50 dark:border-[#D6685C]/50 text-[#8E261B] dark:text-[#F2A69E] bg-[#FAF8F3] dark:bg-[#1E1B18] text-xs font-semibold shrink-0 hover:bg-[#B93829] hover:text-[#FAF8F3] dark:hover:bg-[#D6685C] dark:hover:text-[#161412] transition-colors"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>Clear All Progress</span>
@@ -1798,15 +1799,15 @@ export function SettingsModal({
                 {/* 7. ABOUT & LINKS */}
                 {activeTab === 'about' && (
                   <div className="space-y-5">
-                    <div className="rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] p-5 space-y-4">
+                    <div className="rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] p-5 space-y-4">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#F5F2EB] dark:text-[#1E1B18] text-[11px] font-mono font-semibold">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#FAF8F3] dark:text-[#161412] text-[11px] font-mono font-semibold">
                               Version {installedAppInfo.versionName}
                             </span>
                             {installedAppInfo.versionCode !== null && (
-                              <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#ECE6D9] dark:bg-[#24201C] text-[#575048] dark:text-[#CBC3B6] text-[10px] font-mono">
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#F2EDE2] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6] text-[10px] font-mono">
                                 Android Build #{installedAppInfo.versionCode}
                               </span>
                             )}
@@ -1832,9 +1833,9 @@ export function SettingsModal({
                             onClose();
                             onOpenTerms();
                           }}
-                          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[#486581]/50 bg-[#F5F2EB] dark:bg-[#24201C] text-xs font-mono font-medium text-[#486581] dark:text-[#829AB1] hover:border-[#486581] transition-colors"
+                          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-xs font-mono font-medium text-[#1E1B18] dark:text-[#F5F2EB] hover:border-[#A64B33] dark:hover:border-[#D4785E] transition-colors"
                         >
-                          <FileText className="w-4 h-4" />
+                          <FileText className="w-4 h-4 text-[#A64B33] dark:text-[#D4785E]" />
                           <span>Terms &amp; Conditions · 2026</span>
                         </button>
 
@@ -1842,7 +1843,7 @@ export function SettingsModal({
                           href={GITHUB_REPO_URL}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#F5F2EB] dark:text-[#1E1B18] text-xs font-semibold hover:opacity-90 transition-opacity"
+                          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#FAF8F3] dark:text-[#161412] text-xs font-semibold hover:opacity-90 transition-opacity"
                         >
                           <img
                             src={`${import.meta.env.BASE_URL}assets/aistudio/Octicons-mark-github_12794390.svg`}
@@ -1857,12 +1858,12 @@ export function SettingsModal({
                     </div>
 
                     {/* Install App (PWA) & In-App Signed Android APK Updater */}
-                    <div className="rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] p-5 space-y-3.5">
+                    <div className="rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] p-5 space-y-3.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <h4 className="text-sm font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
                           App Updates &amp; Install (Offline PWA + Signed Android APK)
                         </h4>
-                        <span className="px-2 py-0.5 rounded-full bg-[#E8F0EA] dark:bg-[#1C2E22] text-[#23422F] dark:text-[#B6DFC3] text-[10px] font-mono font-semibold">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#EBF3EE] dark:bg-[#182920] border border-[#3D6B4F]/30 dark:border-[#6BA37F]/30 text-[#2E543D] dark:text-[#7AB88F] text-[10px] font-mono font-semibold">
                           100% Free ($0)
                         </span>
                       </div>
@@ -1872,7 +1873,7 @@ export function SettingsModal({
 
                       {/* Version Comparison Strip */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                        <div className="rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#161412] px-3 py-2 flex items-center justify-between">
+                        <div className="rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] px-3 py-2 flex items-center justify-between">
                           <span className="text-[#787066] dark:text-[#9C9387]">Installed Version</span>
                           <span className="font-mono font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
                             v{installedAppInfo.versionName}
@@ -1881,7 +1882,7 @@ export function SettingsModal({
                               : ` (${APP_VERSION})`}
                           </span>
                         </div>
-                        <div className="rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#161412] px-3 py-2 flex items-center justify-between">
+                        <div className="rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] px-3 py-2 flex items-center justify-between">
                           <span className="text-[#787066] dark:text-[#9C9387]">Latest GitHub Release</span>
                           <span className="font-mono font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
                             {updateCheckState.status === 'checking'
@@ -1899,7 +1900,7 @@ export function SettingsModal({
                         <button
                           type="button"
                           onClick={() => void handleShareApp()}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] text-xs font-medium text-[#1E1B18] dark:text-[#F5F2EB] hover:border-[#A64B33] transition-colors"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-xs font-medium text-[#1E1B18] dark:text-[#F5F2EB] hover:border-[#A64B33] dark:hover:border-[#D4785E] transition-colors"
                         >
                           <Share2 className="w-3.5 h-3.5 text-[#A64B33] dark:text-[#D4785E]" />
                           <span>Share with Classmates</span>
@@ -1908,7 +1909,7 @@ export function SettingsModal({
                           type="button"
                           disabled={updateCheckState.status === 'checking'}
                           onClick={() => void handleCheckUpdates()}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] text-xs font-medium text-[#1E1B18] dark:text-[#F5F2EB] hover:border-[#A64B33] transition-colors disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-xs font-medium text-[#1E1B18] dark:text-[#F5F2EB] hover:border-[#A64B33] dark:hover:border-[#D4785E] transition-colors disabled:opacity-50"
                         >
                           <RefreshCw
                             className={`w-3.5 h-3.5 text-[#3D6B4F] dark:text-[#7AB88F] ${
@@ -1925,7 +1926,7 @@ export function SettingsModal({
                           href={`${GITHUB_REPO_URL}/actions/workflows/android-release.yml`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C] text-xs font-medium text-[#1E1B18] dark:text-[#F5F2EB] hover:border-[#A64B33] transition-colors"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-xs font-medium text-[#1E1B18] dark:text-[#F5F2EB] hover:border-[#A64B33] dark:hover:border-[#D4785E] transition-colors"
                         >
                           <span>GitHub Android Release CI</span>
                           <ExternalLink className="w-3.5 h-3.5 opacity-75" />
@@ -1934,7 +1935,7 @@ export function SettingsModal({
 
                       {/* Update Available Panel */}
                       {updateCheckState.status === 'update-available' && (
-                        <div className="p-4 rounded-xl border border-[#3D6B4F] dark:border-[#7AB88F] bg-[#E8F0EA] dark:bg-[#1C2E22] text-[#23422F] dark:text-[#B6DFC3] space-y-3">
+                        <div className="p-4 rounded-2xl border border-[#3D6B4F] dark:border-[#6BA37F] bg-[#EBF3EE] dark:bg-[#182920] text-[#2E543D] dark:text-[#7AB88F] space-y-3">
                           <div className="flex flex-wrap items-start justify-between gap-2">
                             <div>
                               <p className="text-[11px] font-mono uppercase tracking-wider font-semibold">
@@ -1964,7 +1965,7 @@ export function SettingsModal({
                           </div>
 
                           {updateCheckState.info.releaseNotes && (
-                            <div className="rounded-lg border border-[#B8D0BF] dark:border-[#2F4D39] bg-[#FAF8F3]/85 dark:bg-[#161412]/70 p-3 text-[#1E1B18] dark:text-[#F5F2EB] text-xs max-h-44 overflow-y-auto whitespace-pre-wrap leading-relaxed">
+                            <div className="rounded-xl border border-[#3D6B4F]/30 dark:border-[#6BA37F]/30 bg-[#FAF8F3]/90 dark:bg-[#24201C]/85 p-3 text-[#1E1B18] dark:text-[#F5F2EB] text-xs max-h-44 overflow-y-auto whitespace-pre-wrap leading-relaxed">
                               {updateCheckState.info.releaseNotes}
                             </div>
                           )}
@@ -1981,9 +1982,9 @@ export function SettingsModal({
                                     : ''}
                                 </span>
                               </div>
-                              <div className="h-2 rounded-full bg-[#B8D0BF] dark:bg-[#2F4D39] overflow-hidden">
+                              <div className="h-2 rounded-full bg-[#3D6B4F]/25 dark:bg-[#6BA37F]/25 overflow-hidden">
                                 <div
-                                  className="h-full bg-[#23422F] dark:bg-[#7AB88F] transition-all duration-300"
+                                  className="h-full bg-[#2E543D] dark:bg-[#7AB88F] transition-all duration-300"
                                   style={{width: `${apkDownloadState.progress}%`}}
                                 />
                               </div>
@@ -1994,13 +1995,13 @@ export function SettingsModal({
                           {(apkDownloadState.phase === 'error' ||
                             apkDownloadState.phase === 'needs-permission') &&
                             apkDownloadState.error && (
-                              <div className="p-2.5 rounded-lg border border-[#D98270] bg-[#FDF0ED] dark:bg-[#2D1A17] text-[#9E3223] dark:text-[#F29F8F] text-xs space-y-2">
+                              <div className="p-2.5 rounded-xl border border-[#B93829]/50 dark:border-[#D6685C]/50 bg-[#F9EAEA] dark:bg-[#321818] text-[#8E261B] dark:text-[#F2A69E] text-xs space-y-2">
                                 <p>{apkDownloadState.error}</p>
                                 {apkDownloadState.phase === 'needs-permission' && (
                                   <button
                                     type="button"
                                     onClick={openNativeInstallPermissionSettings}
-                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#9E3223] text-white text-xs font-semibold hover:opacity-90"
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#B93829] dark:bg-[#D6685C] text-[#FAF8F3] dark:text-[#161412] text-xs font-semibold hover:opacity-90"
                                   >
                                     <span>Open Android Install Permission Settings</span>
                                   </button>
@@ -2014,7 +2015,7 @@ export function SettingsModal({
                               <button
                                 type="button"
                                 onClick={handleInstallDownloadedApk}
-                                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#F5F2EB] dark:text-[#1E1B18] text-xs font-semibold hover:opacity-95"
+                                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#FAF8F3] dark:text-[#161412] text-xs font-semibold hover:opacity-95"
                               >
                                 <Download className="w-3.5 h-3.5" />
                                 <span>Install Update (System Confirmation)</span>
@@ -2024,7 +2025,7 @@ export function SettingsModal({
                                 type="button"
                                 disabled={apkDownloadState.phase === 'downloading'}
                                 onClick={() => handleDownloadSignedApk(updateCheckState.info)}
-                                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#F5F2EB] dark:text-[#1E1B18] text-xs font-semibold hover:opacity-95 disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#FAF8F3] dark:text-[#161412] text-xs font-semibold hover:opacity-95 disabled:opacity-50"
                               >
                                 <Download className="w-3.5 h-3.5" />
                                 <span>
@@ -2042,7 +2043,7 @@ export function SettingsModal({
                                 href={updateCheckState.info.apkAsset.downloadUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-[#3D6B4F]/50 dark:border-[#7AB88F]/50 text-xs font-medium hover:opacity-85"
+                                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-[#3D6B4F]/50 dark:border-[#6BA37F]/50 text-xs font-medium hover:opacity-85"
                               >
                                 <span>Direct Browser Link</span>
                                 <ExternalLink className="w-3 h-3" />
@@ -2058,7 +2059,7 @@ export function SettingsModal({
 
                       {/* Up to Date Panel */}
                       {updateCheckState.status === 'up-to-date' && (
-                        <div className="p-3.5 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#ECE6D9] dark:bg-[#24201C] text-[#1E1B18] dark:text-[#F5F2EB] text-xs space-y-2">
+                        <div className="p-3.5 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-[#1E1B18] dark:text-[#F5F2EB] text-xs space-y-2">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <p className="font-semibold">
                               You are up to date (Installed v{updateCheckState.info.installed.versionName} · Latest GitHub Release {updateCheckState.info.tagName})
@@ -2078,7 +2079,7 @@ export function SettingsModal({
                               <summary className="cursor-pointer font-medium hover:text-[#1E1B18] dark:hover:text-[#F5F2EB]">
                                 Show {updateCheckState.info.tagName} Release Notes
                               </summary>
-                              <div className="mt-2 rounded border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] p-2.5 max-h-36 overflow-y-auto whitespace-pre-wrap leading-relaxed">
+                              <div className="mt-2 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] p-2.5 max-h-36 overflow-y-auto whitespace-pre-wrap leading-relaxed">
                                 {updateCheckState.info.releaseNotes}
                               </div>
                             </details>
@@ -2089,13 +2090,13 @@ export function SettingsModal({
                       {/* Offline / Error Panel */}
                       {(updateCheckState.status === 'offline' ||
                         updateCheckState.status === 'error') && (
-                        <div className="p-3.5 rounded-lg border border-[#D98270] bg-[#FDF0ED] dark:bg-[#2D1A17] text-[#9E3223] dark:text-[#F29F8F] text-xs space-y-2">
+                        <div className="p-3.5 rounded-xl border border-[#B93829]/50 dark:border-[#D6685C]/50 bg-[#F9EAEA] dark:bg-[#321818] text-[#8E261B] dark:text-[#F2A69E] text-xs space-y-2">
                           <p className="font-medium">{updateCheckState.message}</p>
                           <div className="flex flex-wrap items-center gap-2.5">
                             <button
                               type="button"
                               onClick={() => void handleCheckUpdates()}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#9E3223] text-white text-xs font-semibold hover:opacity-90"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#B93829] dark:bg-[#D6685C] text-[#FAF8F3] dark:text-[#161412] text-xs font-semibold hover:opacity-90"
                             >
                               <RefreshCw className="w-3 h-3" />
                               <span>Retry Check</span>
@@ -2137,17 +2138,17 @@ export function SettingsModal({
                     exit={{opacity: 0, scale: 0.95, y: 8}}
                     transition={APPLE_SPRING}
                     onClick={(e) => e.stopPropagation()}
-                    className="w-full max-w-md rounded-xl border border-[#D98270] bg-[#FAF8F3] dark:bg-[#1E1B18] p-5 sm:p-6 shadow-2xl space-y-4"
+                    className="w-full max-w-md rounded-3xl border border-[#B93829]/50 dark:border-[#D6685C]/50 bg-[#FAF8F3] dark:bg-[#1E1B18] p-5 sm:p-6 shadow-2xl space-y-4"
                     role="alertdialog"
                     aria-modal="true"
                     aria-labelledby="master-reset-dialog-title"
                   >
                     <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-full bg-[#FDF0ED] dark:bg-[#2D1A17] text-[#B33A2B] dark:text-[#F29F8F] flex items-center justify-center shrink-0">
+                      <div className="w-10 h-10 rounded-full bg-[#F9EAEA] dark:bg-[#321818] text-[#8E261B] dark:text-[#F2A69E] flex items-center justify-center shrink-0">
                         <AlertTriangle className="w-5 h-5" />
                       </div>
                       <div>
-                        <p className="text-[11px] font-mono uppercase tracking-wider text-[#B33A2B] dark:text-[#F29F8F]">
+                        <p className="text-[11px] font-mono uppercase tracking-wider text-[#8E261B] dark:text-[#F2A69E]">
                           Confirmation {masterResetStep} of 2 · Danger Zone
                         </p>
                         <h3
@@ -2173,7 +2174,7 @@ export function SettingsModal({
                           <button
                             type="button"
                             onClick={() => setMasterResetStep(0)}
-                            className="px-3.5 py-2 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] text-xs font-medium"
+                            className="px-3.5 py-2 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] text-xs font-medium"
                           >
                             Cancel
                           </button>
@@ -2183,7 +2184,7 @@ export function SettingsModal({
                               playOmrBubbleSound();
                               setMasterResetStep(2);
                             }}
-                            className="px-4 py-2 rounded-lg bg-[#B33A2B] text-white text-xs font-semibold hover:bg-[#992F22]"
+                            className="px-4 py-2 rounded-xl bg-[#B93829] dark:bg-[#D6685C] text-[#FAF8F3] dark:text-[#161412] text-xs font-semibold hover:opacity-90"
                           >
                             Continue to Final Check →
                           </button>
@@ -2191,12 +2192,12 @@ export function SettingsModal({
                       </>
                     ) : (
                       <>
-                        <label className="flex items-start gap-2.5 p-3 rounded-lg border border-[#D98270]/60 bg-[#FDF0ED]/70 dark:bg-[#2D1A17]/70 text-xs text-[#7A3528] dark:text-[#F29F8F] cursor-pointer">
+                        <label className="flex items-start gap-2.5 p-3 rounded-xl border border-[#B93829]/40 dark:border-[#D6685C]/40 bg-[#F9EAEA]/75 dark:bg-[#321818]/75 text-xs text-[#8E261B] dark:text-[#F2A69E] cursor-pointer">
                           <input
                             type="checkbox"
                             checked={masterResetAckChecked}
                             onChange={(e) => setMasterResetAckChecked(e.target.checked)}
-                            className="mt-0.5 accent-[#B33A2B]"
+                            className="mt-0.5 accent-[#B93829] dark:accent-[#D6685C]"
                           />
                           <span>
                             I confirm I want to permanently clear all local Quadra 12 study
@@ -2210,7 +2211,7 @@ export function SettingsModal({
                               setMasterResetStep(0);
                               setMasterResetAckChecked(false);
                             }}
-                            className="px-3.5 py-2 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] text-xs font-medium"
+                            className="px-3.5 py-2 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] text-xs font-medium"
                           >
                             Keep My Data
                           </button>
@@ -2228,7 +2229,7 @@ export function SettingsModal({
                               setMasterResetStep(0);
                               setMasterResetAckChecked(false);
                             }}
-                            className="px-4 py-2 rounded-lg bg-[#B33A2B] text-white text-xs font-semibold disabled:opacity-45 disabled:cursor-not-allowed hover:bg-[#992F22]"
+                            className="px-4 py-2 rounded-xl bg-[#B93829] dark:bg-[#D6685C] text-[#FAF8F3] dark:text-[#161412] text-xs font-semibold disabled:opacity-45 disabled:cursor-not-allowed hover:opacity-90"
                           >
                             Yes, Erase All Local Data
                           </button>

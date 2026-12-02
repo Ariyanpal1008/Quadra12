@@ -19,9 +19,15 @@ import {
   SubjectConfig,
   SubjectId,
 } from '../data/pcmbData';
-import {ResilientImage} from './ResilientImage';
+import {HardwareArtwork} from './HardwareArtworks';
 import {EmbedPlayerMode, YouTubeSyncPlayer} from './YouTubeSyncPlayer';
-import {APPLE_EASE, APPLE_SPRING, AnimatedNumber} from './FluidPrimitives';
+import {
+  APPLE_EASE,
+  APPLE_SPRING,
+  AnimatedNumber,
+  KineticScrambleText,
+  LiquidGlassTabs,
+} from './FluidPrimitives';
 
 const STORAGE_EMBED_MODE_KEY = 'pcmb_desk_embed_mode_v1';
 const STORAGE_AUTO_ADVANCE_KEY = 'pcmb_desk_auto_advance_v1';
@@ -68,37 +74,31 @@ function LectureVisualPlate({
   lecture: OneShotLecture;
   subject: SubjectConfig;
 }) {
-  // Use topic-matched vector monograph plates where the subject's overview plate covers a different unit
-  // (e.g. Electrostatics shouldn't show a Triangular Prism).
   switch (lecture.id) {
     case 'hk-phy-1':
       return (
-        <div className="w-full h-full bg-[#ECE6D9] dark:bg-[#24201C] flex items-center justify-center p-4">
+        <div className="w-full h-full bg-[#181613] flex items-center justify-center p-4">
           <svg
             viewBox="0 0 360 200"
-            className="w-full h-full text-[#1E1B18] dark:text-[#F5F2EB]"
+            className="w-full h-full text-[#F5F2EB]"
             role="img"
             aria-label="Electrostatics parallel-plate capacitor with electric field lines and dielectric slab"
           >
-            {/* Capacitor Plates */}
-            <rect x="92" y="34" width="12" height="132" rx="2" className="fill-[#A64B33] dark:fill-[#D4785E]" />
+            <rect x="92" y="34" width="12" height="132" rx="2" fill="#D4785E" />
             <rect x="256" y="34" width="12" height="132" rx="2" fill="currentColor" />
-            {/* Dielectric Slab */}
-            <rect x="148" y="42" width="64" height="116" rx="3" className="fill-[#DFD7C6] dark:fill-[#332E28] stroke-[#787066]" strokeWidth="1.5" strokeDasharray="4 3" />
-            <text x="172" y="104" fontSize="13" fontWeight="600" className="fill-[#575048] dark:fill-[#CBC3B6]">K</text>
-            {/* Uniform Electric Field Arrows */}
+            <rect x="148" y="42" width="64" height="116" rx="3" fill="#2A2520" stroke="#787066" strokeWidth="1.5" strokeDasharray="4 3" />
+            <text x="172" y="104" fontSize="13" fontWeight="600" fill="#CBC3B6">K</text>
             {[54, 78, 124, 148].map((y) => (
               <g key={y}>
                 <line x1="112" y1={y} x2="244" y2={y} stroke="currentColor" strokeWidth="1.6" />
                 <polygon points={`248,${y} 238,${y - 4} 238,${y + 4}`} fill="currentColor" />
               </g>
             ))}
-            {/* Terminal Leads */}
             <line x1="40" y1="100" x2="92" y2="100" stroke="currentColor" strokeWidth="2" />
             <line x1="268" y1="100" x2="320" y2="100" stroke="currentColor" strokeWidth="2" />
-            <text x="64" y="42" fontSize="12" fontWeight="700" className="fill-[#A64B33] dark:fill-[#D4785E]">+Q</text>
+            <text x="64" y="42" fontSize="12" fontWeight="700" fill="#D4785E">+Q</text>
             <text x="278" y="42" fontSize="12" fontWeight="700" fill="currentColor">−Q</text>
-            <text x="122" y="185" fontSize="10" className="fill-[#575048] dark:fill-[#CBC3B6]" fontFamily="monospace">
+            <text x="122" y="185" fontSize="10" fill="#CBC3B6" fontFamily="monospace">
               E = σ / (Kε₀) · C = Kε₀A / d
             </text>
           </svg>
@@ -107,17 +107,15 @@ function LectureVisualPlate({
 
     case 'hk-phy-2':
       return (
-        <div className="w-full h-full bg-[#ECE6D9] dark:bg-[#24201C] flex items-center justify-center p-4">
+        <div className="w-full h-full bg-[#181613] flex items-center justify-center p-4">
           <svg
             viewBox="0 0 360 200"
-            className="w-full h-full text-[#1E1B18] dark:text-[#F5F2EB]"
+            className="w-full h-full text-[#F5F2EB]"
             role="img"
             aria-label="Solenoid magnetic field lines and AC phasor diagram"
           >
-            {/* Axis & Field Lines */}
-            <line x1="36" y1="95" x2="324" y2="95" className="stroke-[#A64B33] dark:stroke-[#D4785E]" strokeWidth="1.8" strokeDasharray="5 3" />
-            <polygon points="330,95 318,90 318,100" className="fill-[#A64B33] dark:fill-[#D4785E]" />
-            {/* Solenoid Coils */}
+            <line x1="36" y1="95" x2="324" y2="95" stroke="#D4785E" strokeWidth="1.8" strokeDasharray="5 3" />
+            <polygon points="330,95 318,90 318,100" fill="#D4785E" />
             {[90, 118, 146, 174, 202, 230, 258].map((x) => (
               <ellipse
                 key={x}
@@ -131,8 +129,8 @@ function LectureVisualPlate({
               />
             ))}
             <text x="40" y="76" fontSize="12" fontWeight="700" fill="currentColor">S</text>
-            <text x="296" y="76" fontSize="12" fontWeight="700" className="fill-[#A64B33] dark:fill-[#D4785E]">N → B</text>
-            <text x="102" y="176" fontSize="10" className="fill-[#575048] dark:fill-[#CBC3B6]" fontFamily="monospace">
+            <text x="296" y="76" fontSize="12" fontWeight="700" fill="#D4785E">N → B</text>
+            <text x="102" y="176" fontSize="10" fill="#CBC3B6" fontFamily="monospace">
               B = μ₀ n I · f₀ = 1 / (2π√LC)
             </text>
           </svg>
@@ -141,34 +139,30 @@ function LectureVisualPlate({
 
     case 'hk-chem-1':
       return (
-        <div className="w-full h-full bg-[#ECE6D9] dark:bg-[#24201C] flex items-center justify-center p-4">
+        <div className="w-full h-full bg-[#181613] flex items-center justify-center p-4">
           <svg
             viewBox="0 0 360 200"
-            className="w-full h-full text-[#1E1B18] dark:text-[#F5F2EB]"
+            className="w-full h-full text-[#F5F2EB]"
             role="img"
             aria-label="Daniell electrochemical cell and first-order chemical kinetics graph"
           >
-            {/* Left: Daniell Cell */}
             <rect x="26" y="70" width="66" height="84" rx="4" fill="none" stroke="currentColor" strokeWidth="1.8" />
-            <rect x="28" y="106" width="62" height="46" className="fill-[#D6CFC2] dark:fill-[#332E28]" />
-            <rect x="44" y="54" width="12" height="78" className="fill-[#A64B33] dark:fill-[#D4785E]" />
+            <rect x="28" y="106" width="62" height="46" fill="#2A2520" />
+            <rect x="44" y="54" width="12" height="78" fill="#D4785E" />
             <rect x="116" y="70" width="66" height="84" rx="4" fill="none" stroke="currentColor" strokeWidth="1.8" />
-            <rect x="118" y="106" width="62" height="46" className="fill-[#C9D6CD] dark:fill-[#26352B]" />
-            <rect x="150" y="54" width="12" height="78" className="fill-[#3D6B4F] dark:fill-[#7AB88F]" />
-            {/* Salt Bridge */}
+            <rect x="118" y="106" width="62" height="46" fill="#182920" />
+            <rect x="150" y="54" width="12" height="78" fill="#7AB88F" />
             <path d="M 74 114 L 74 60 Q 104 42 134 60 L 134 114" fill="none" stroke="currentColor" strokeWidth="7" opacity="0.28" />
             <path d="M 74 114 L 74 60 Q 104 42 134 60 L 134 114" fill="none" stroke="currentColor" strokeWidth="1.5" />
-            {/* Wire */}
             <polyline points="50,54 50,28 156,28 156,54" fill="none" stroke="currentColor" strokeWidth="1.8" />
-            <circle cx="104" cy="28" r="11" className="fill-[#FAF8F3] dark:fill-[#1E1B18]" stroke="currentColor" strokeWidth="1.5" />
+            <circle cx="104" cy="28" r="11" fill="#181613" stroke="currentColor" strokeWidth="1.5" />
             <text x="100" y="32" fontSize="10" fontWeight="700" fill="currentColor">V</text>
             <text x="36" y="170" fontSize="10" fill="currentColor" fontFamily="monospace">Zn | Zn²⁺ || Cu²⁺ | Cu</text>
 
-            {/* Right: Kinetics Rate Plot */}
             <line x1="224" y1="148" x2="338" y2="148" stroke="currentColor" strokeWidth="1.6" />
             <line x1="224" y1="148" x2="224" y2="44" stroke="currentColor" strokeWidth="1.6" />
-            <path d="M 228 54 Q 256 122 332 142" fill="none" className="stroke-[#A64B33] dark:stroke-[#D4785E]" strokeWidth="2.4" />
-            <text x="234" y="48" fontSize="9.5" className="fill-[#575048] dark:fill-[#CBC3B6]" fontFamily="monospace">ln[R] vs t</text>
+            <path d="M 228 54 Q 256 122 332 142" fill="none" stroke="#D4785E" strokeWidth="2.4" />
+            <text x="234" y="48" fontSize="9.5" fill="#CBC3B6" fontFamily="monospace">ln[R] vs t</text>
             <text x="242" y="170" fontSize="10" fill="currentColor" fontFamily="monospace">t₁/₂ = 0.693/k</text>
           </svg>
         </div>
@@ -176,37 +170,34 @@ function LectureVisualPlate({
 
     case 'hk-chem-3':
       return (
-        <div className="w-full h-full bg-[#ECE6D9] dark:bg-[#24201C] flex items-center justify-center p-4">
+        <div className="w-full h-full bg-[#181613] flex items-center justify-center p-4">
           <svg
             viewBox="0 0 360 200"
-            className="w-full h-full text-[#1E1B18] dark:text-[#F5F2EB]"
+            className="w-full h-full text-[#F5F2EB]"
             role="img"
             aria-label="Organic chemistry benzene resonance, nucleophilic carbonyl attack, and peptide bond"
           >
-            {/* Benzene Hexagon */}
             <polygon
               points="96,42 136,65 136,111 96,134 56,111 56,65"
               fill="none"
               stroke="currentColor"
               strokeWidth="2.2"
             />
-            <circle cx="96" cy="88" r="24" fill="none" className="stroke-[#A64B33] dark:stroke-[#D4785E]" strokeWidth="2" strokeDasharray="5 3" />
+            <circle cx="96" cy="88" r="24" fill="none" stroke="#D4785E" strokeWidth="2" strokeDasharray="5 3" />
             <line x1="136" y1="65" x2="176" y2="44" stroke="currentColor" strokeWidth="2" />
-            <text x="180" y="48" fontSize="12" fontWeight="700" className="fill-[#A64B33] dark:fill-[#D4785E]">CHO</text>
+            <text x="180" y="48" fontSize="12" fontWeight="700" fill="#D4785E">CHO</text>
 
-            {/* Arrow */}
             <line x1="176" y1="92" x2="226" y2="92" stroke="currentColor" strokeWidth="1.8" />
             <polygon points="232,92 222,87 222,97" fill="currentColor" />
-            <text x="176" y="83" fontSize="9.5" className="fill-[#575048] dark:fill-[#CBC3B6]" fontFamily="monospace">SN2 / Aldol</text>
+            <text x="176" y="83" fontSize="9.5" fill="#CBC3B6" fontFamily="monospace">SN2 / Aldol</text>
 
-            {/* Carbonyl tetrahedral */}
             <text x="252" y="88" fontSize="15" fontWeight="700" fill="currentColor">C</text>
             <line x1="264" y1="74" x2="294" y2="56" stroke="currentColor" strokeWidth="1.8" />
             <line x1="268" y1="80" x2="298" y2="62" stroke="currentColor" strokeWidth="1.8" />
-            <text x="300" y="60" fontSize="13" fontWeight="700" className="fill-[#A64B33] dark:fill-[#D4785E]">O</text>
+            <text x="300" y="60" fontSize="13" fontWeight="700" fill="#D4785E">O</text>
             <line x1="264" y1="94" x2="296" y2="114" stroke="currentColor" strokeWidth="1.8" />
             <text x="300" y="122" fontSize="12" fontWeight="600" fill="currentColor">NH₂</text>
-            <text x="58" y="170" fontSize="10" className="fill-[#575048] dark:fill-[#CBC3B6]" fontFamily="monospace">
+            <text x="58" y="170" fontSize="10" fill="#CBC3B6" fontFamily="monospace">
               Resonance · Carbonyls · Biomolecules
             </text>
           </svg>
@@ -215,34 +206,29 @@ function LectureVisualPlate({
 
     case 'hk-bio-1':
       return (
-        <div className="w-full h-full bg-[#ECE6D9] dark:bg-[#24201C] flex items-center justify-center p-4">
+        <div className="w-full h-full bg-[#181613] flex items-center justify-center p-4">
           <svg
             viewBox="0 0 360 200"
-            className="w-full h-full text-[#1E1B18] dark:text-[#F5F2EB]"
+            className="w-full h-full text-[#F5F2EB]"
             role="img"
             aria-label="7-celled 8-nucleate embryo sac and Day 14 LH hormone surge curve"
           >
-            {/* Left: 7-celled 8-nucleate Embryo Sac */}
-            <ellipse cx="96" cy="92" rx="46" ry="62" className="fill-[#FAF8F3] dark:fill-[#1E1B18] stroke-[#3D6B4F] dark:stroke-[#7AB88F]" strokeWidth="2.2" />
-            {/* 3 Antipodals */}
+            <ellipse cx="96" cy="92" rx="46" ry="62" fill="#24201C" stroke="#7AB88F" strokeWidth="2.2" />
             {[78, 96, 114].map((x) => (
-              <circle key={x} cx={x} cy="48" r="6" className="fill-[#3D6B4F] dark:fill-[#7AB88F]" opacity="0.8" />
+              <circle key={x} cx={x} cy="48" r="6" fill="#7AB88F" opacity="0.85" />
             ))}
-            {/* Polar nuclei */}
-            <circle cx="90" cy="92" r="6" className="fill-[#A64B33] dark:fill-[#D4785E]" />
-            <circle cx="102" cy="92" r="6" className="fill-[#A64B33] dark:fill-[#D4785E]" />
-            {/* Egg + Synergids */}
-            <circle cx="80" cy="134" r="6" className="fill-[#3D6B4F] dark:fill-[#7AB88F]" opacity="0.8" />
-            <circle cx="96" cy="128" r="7.5" className="fill-[#A64B33] dark:fill-[#D4785E]" />
-            <circle cx="112" cy="134" r="6" className="fill-[#3D6B4F] dark:fill-[#7AB88F]" opacity="0.8" />
+            <circle cx="90" cy="92" r="6" fill="#D4785E" />
+            <circle cx="102" cy="92" r="6" fill="#D4785E" />
+            <circle cx="80" cy="134" r="6" fill="#7AB88F" opacity="0.85" />
+            <circle cx="96" cy="128" r="7.5" fill="#D4785E" />
+            <circle cx="112" cy="134" r="6" fill="#7AB88F" opacity="0.85" />
             <text x="50" y="176" fontSize="9.5" fill="currentColor" fontFamily="monospace">7-Celled · 8-Nucleate</text>
 
-            {/* Right: LH Surge Curve */}
             <line x1="186" y1="146" x2="334" y2="146" stroke="currentColor" strokeWidth="1.6" />
             <line x1="186" y1="146" x2="186" y2="42" stroke="currentColor" strokeWidth="1.6" />
-            <path d="M 190 134 C 228 132, 246 124, 258 48 C 270 124, 290 134, 330 136" fill="none" className="stroke-[#A64B33] dark:stroke-[#D4785E]" strokeWidth="2.4" />
+            <path d="M 190 134 C 228 132, 246 124, 258 48 C 270 124, 290 134, 330 136" fill="none" stroke="#D4785E" strokeWidth="2.4" />
             <line x1="258" y1="48" x2="258" y2="146" stroke="currentColor" strokeWidth="1" strokeDasharray="3 3" />
-            <text x="272" y="64" fontSize="10" fontWeight="700" className="fill-[#A64B33] dark:fill-[#D4785E]">LH Surge</text>
+            <text x="272" y="64" fontSize="10" fontWeight="700" fill="#D4785E">LH Surge</text>
             <text x="234" y="176" fontSize="9.5" fill="currentColor" fontFamily="monospace">Day 14 Ovulation</text>
           </svg>
         </div>
@@ -250,28 +236,26 @@ function LectureVisualPlate({
 
     case 'hk-bio-3':
       return (
-        <div className="w-full h-full bg-[#ECE6D9] dark:bg-[#24201C] flex items-center justify-center p-4">
+        <div className="w-full h-full bg-[#181613] flex items-center justify-center p-4">
           <svg
             viewBox="0 0 360 200"
-            className="w-full h-full text-[#1E1B18] dark:text-[#F5F2EB]"
+            className="w-full h-full text-[#F5F2EB]"
             role="img"
             aria-label="pBR322 cloning vector plasmid map and logistic population growth S-curve"
           >
-            {/* Left: pBR322 Plasmid */}
             <circle cx="96" cy="92" r="46" fill="none" stroke="currentColor" strokeWidth="5" opacity="0.25" />
-            <path d="M 96 46 A 46 46 0 0 1 142 92" fill="none" className="stroke-[#A64B33] dark:stroke-[#D4785E]" strokeWidth="5.5" />
-            <path d="M 50 92 A 46 46 0 0 1 96 46" fill="none" className="stroke-[#3D6B4F] dark:stroke-[#7AB88F]" strokeWidth="5.5" />
+            <path d="M 96 46 A 46 46 0 0 1 142 92" fill="none" stroke="#D4785E" strokeWidth="5.5" />
+            <path d="M 50 92 A 46 46 0 0 1 96 46" fill="none" stroke="#7AB88F" strokeWidth="5.5" />
             <text x="74" y="95" fontSize="11" fontWeight="700" fill="currentColor" fontFamily="monospace">pBR322</text>
-            <text x="42" y="42" fontSize="9.5" className="fill-[#3D6B4F] dark:fill-[#7AB88F]" fontWeight="700">ampᴿ</text>
-            <text x="128" y="42" fontSize="9.5" className="fill-[#A64B33] dark:fill-[#D4785E]" fontWeight="700">tetᴿ</text>
+            <text x="42" y="42" fontSize="9.5" fill="#7AB88F" fontWeight="700">ampᴿ</text>
+            <text x="128" y="42" fontSize="9.5" fill="#D4785E" fontWeight="700">tetᴿ</text>
             <text x="86" y="156" fontSize="9.5" fill="currentColor" fontFamily="monospace">ori · rop</text>
 
-            {/* Right: Verhulst-Pearl Logistic S-Curve */}
             <line x1="196" y1="146" x2="334" y2="146" stroke="currentColor" strokeWidth="1.6" />
             <line x1="196" y1="146" x2="196" y2="42" stroke="currentColor" strokeWidth="1.6" />
             <line x1="196" y1="54" x2="334" y2="54" stroke="currentColor" strokeWidth="1.2" strokeDasharray="4 3" />
             <text x="204" y="49" fontSize="9.5" fontWeight="700" fill="currentColor">K (Carrying Capacity)</text>
-            <path d="M 200 142 C 242 140, 254 62, 326 56" fill="none" className="stroke-[#3D6B4F] dark:stroke-[#7AB88F]" strokeWidth="2.5" />
+            <path d="M 200 142 C 242 140, 254 62, 326 56" fill="none" stroke="#7AB88F" strokeWidth="2.5" />
             <text x="212" y="174" fontSize="9.5" fill="currentColor" fontFamily="monospace">dN/dt = rN((K−N)/K)</text>
           </svg>
         </div>
@@ -279,27 +263,25 @@ function LectureVisualPlate({
 
     case 'hk-math-1':
       return (
-        <div className="w-full h-full bg-[#ECE6D9] dark:bg-[#24201C] flex items-center justify-center p-4">
+        <div className="w-full h-full bg-[#181613] flex items-center justify-center p-4">
           <svg
             viewBox="0 0 360 200"
-            className="w-full h-full text-[#1E1B18] dark:text-[#F5F2EB]"
+            className="w-full h-full text-[#F5F2EB]"
             role="img"
             aria-label="3 by 3 matrix inverse formula and inverse sine principal branch curve"
           >
-            {/* Left: Matrix A */}
             <polyline points="42,46 32,46 32,140 42,140" fill="none" stroke="currentColor" strokeWidth="2.2" />
             <polyline points="146,46 156,46 156,140 146,140" fill="none" stroke="currentColor" strokeWidth="2.2" />
-            <text x="48" y="72" fontSize="13" fontFamily="monospace" className="fill-[#A64B33] dark:fill-[#D4785E]">a₁₁  a₁₂  a₁₃</text>
+            <text x="48" y="72" fontSize="13" fontFamily="monospace" fill="#D4785E">a₁₁  a₁₂  a₁₃</text>
             <text x="48" y="98" fontSize="13" fontFamily="monospace" fill="currentColor">a₂₁  a₂₂  a₂₃</text>
             <text x="48" y="124" fontSize="13" fontFamily="monospace" fill="currentColor">a₃₁  a₃₂  a₃₃</text>
             <text x="44" y="172" fontSize="10" fill="currentColor" fontFamily="monospace">A⁻¹ = adj(A) / |A|</text>
 
-            {/* Right: sin^-1(x) curve */}
             <line x1="204" y1="95" x2="334" y2="95" stroke="currentColor" strokeWidth="1.4" />
             <line x1="269" y1="38" x2="269" y2="152" stroke="currentColor" strokeWidth="1.4" />
-            <path d="M 224 138 C 242 134, 258 112, 269 95 C 280 78, 296 56, 314 52" fill="none" className="stroke-[#A64B33] dark:stroke-[#D4785E]" strokeWidth="2.4" />
-            <circle cx="224" cy="138" r="3" className="fill-[#A64B33] dark:fill-[#D4785E]" />
-            <circle cx="314" cy="52" r="3" className="fill-[#A64B33] dark:fill-[#D4785E]" />
+            <path d="M 224 138 C 242 134, 258 112, 269 95 C 280 78, 296 56, 314 52" fill="none" stroke="#D4785E" strokeWidth="2.4" />
+            <circle cx="224" cy="138" r="3" fill="#D4785E" />
+            <circle cx="314" cy="52" r="3" fill="#D4785E" />
             <text x="218" y="172" fontSize="10" fill="currentColor" fontFamily="monospace">sin⁻¹x ∈ [−π/2, π/2]</text>
           </svg>
         </div>
@@ -307,39 +289,35 @@ function LectureVisualPlate({
 
     case 'hk-math-3':
       return (
-        <div className="w-full h-full bg-[#ECE6D9] dark:bg-[#24201C] flex items-center justify-center p-4">
+        <div className="w-full h-full bg-[#181613] flex items-center justify-center p-4">
           <svg
             viewBox="0 0 360 200"
-            className="w-full h-full text-[#1E1B18] dark:text-[#F5F2EB]"
+            className="w-full h-full text-[#F5F2EB]"
             role="img"
             aria-label="Linear programming bounded feasible region polygon and 3D skew lines shortest distance"
           >
-            {/* Left: LPP Feasible Region */}
             <line x1="36" y1="148" x2="170" y2="148" stroke="currentColor" strokeWidth="1.6" />
             <line x1="36" y1="148" x2="36" y2="34" stroke="currentColor" strokeWidth="1.6" />
-            <polygon points="36,148 36,72 94,58 134,108 134,148" className="fill-[#A64B33]/20 dark:fill-[#D4785E]/25 stroke-[#A64B33] dark:stroke-[#D4785E]" strokeWidth="2" />
-            <circle cx="94" cy="58" r="3.5" className="fill-[#A64B33] dark:fill-[#D4785E]" />
-            <text x="98" y="54" fontSize="9.5" fontWeight="700" className="fill-[#A64B33] dark:fill-[#D4785E]">Z max</text>
+            <polygon points="36,148 36,72 94,58 134,108 134,148" fill="rgba(212,120,94,0.22)" stroke="#D4785E" strokeWidth="2" />
+            <circle cx="94" cy="58" r="3.5" fill="#D4785E" />
+            <text x="98" y="54" fontSize="9.5" fontWeight="700" fill="#D4785E">Z max</text>
             <text x="42" y="174" fontSize="10" fill="currentColor" fontFamily="monospace">LPP Feasible Region</text>
 
-            {/* Right: Skew lines & Bayes */}
             <line x1="202" y1="54" x2="326" y2="90" stroke="currentColor" strokeWidth="2" />
             <line x1="210" y1="138" x2="334" y2="104" stroke="currentColor" strokeWidth="2" />
-            <line x1="266" y1="73" x2="266" y2="122" className="stroke-[#3D6B4F] dark:stroke-[#7AB88F]" strokeWidth="2" strokeDasharray="3 2" />
-            <text x="272" y="100" fontSize="10" fontWeight="700" className="fill-[#3D6B4F] dark:fill-[#7AB88F]">d min</text>
+            <line x1="266" y1="73" x2="266" y2="122" stroke="#7AB88F" strokeWidth="2" strokeDasharray="3 2" />
+            <text x="272" y="100" fontSize="10" fontWeight="700" fill="#7AB88F">d min</text>
             <text x="206" y="174" fontSize="10" fill="currentColor" fontFamily="monospace">|(a₂−a₁)·(b₁×b₂)|/|b₁×b₂|</text>
           </svg>
         </div>
       );
 
     default:
-      // Optics (hk-phy-3), Lattice/Coordination (hk-chem-2), Genetics/DNA (hk-bio-2), Calculus (hk-math-2)
       return (
-        <ResilientImage
-          src={subject.imageUrl}
-          alt={subject.imageAlt}
-          fallbackTitle={lecture.title}
-          className="w-full h-full object-cover"
+        <HardwareArtwork
+          subjectId={subject.id}
+          compact
+          className="w-full h-full"
         />
       );
   }
@@ -535,22 +513,19 @@ export function HackersPlaylistSection({
   return (
     <section aria-labelledby="hackers-heading" className="space-y-8">
       {/* Header & Official 12th Hackers Playlist Strip */}
-      <div className="bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-xl p-6 sm:p-8 space-y-6 transition-colors duration-200">
+      <div className="bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-3xl p-6 sm:p-8 space-y-6 shadow-[0_8px_30px_rgba(30,27,24,0.04)] transition-colors duration-200">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div>
-            <div className="flex items-center gap-3 text-xs font-medium tracking-[0.12em] text-[#A64B33] dark:text-[#D4785E]">
+            <div className="flex items-center gap-3 text-xs font-mono font-medium tracking-[0.12em] uppercase text-[#A64B33] dark:text-[#D4785E]">
               <span className="w-5 h-px bg-[#A64B33] dark:bg-[#D4785E] shrink-0" aria-hidden="true" />
               <span>12th Hackers Official YouTube Playlists · Auto-Synced with Lecture Done</span>
             </div>
             <h1
               id="hackers-heading"
               className="mt-2.5 text-2xl sm:text-3xl font-semibold tracking-tight text-[#1E1B18] dark:text-[#F5F2EB]"
+              style={{fontFamily: 'var(--font-display)'}}
             >
-              12th Hackers{' '}
-              <em className="italic font-medium text-[#A64B33] dark:text-[#D4785E]">
-                One-Shot
-              </em>{' '}
-              Playlist
+              <KineticScrambleText text="12th Hackers" accentTail="One-Shot Playlist" intervalMs={11000} />
             </h1>
             <p className="mt-2 text-sm sm:text-base text-[#575048] dark:text-[#CBC3B6] max-w-[65ch]">
               Browse every chapter lecture across all four official 12th Hackers
@@ -562,7 +537,7 @@ export function HackersPlaylistSection({
           <div className="flex items-center gap-6 pt-4 lg:pt-0 border-t lg:border-t-0 border-[#DDD6C7] dark:border-[#332E28]">
             <div>
               <p className="text-xs text-[#787066] dark:text-[#9C9387]">Playlist Lectures Watched</p>
-              <p className="mt-1 text-2xl font-semibold text-[#1E1B18] dark:text-[#F5F2EB] font-mono tabular-nums">
+              <p className="mt-1 text-2xl font-semibold text-[#A64B33] dark:text-[#D4785E] font-mono tabular-nums">
                 <AnimatedNumber value={watchedPlaylistVideos} /> / {totalPlaylistVideos}
               </p>
             </div>
@@ -591,7 +566,7 @@ export function HackersPlaylistSection({
                   ease: APPLE_EASE,
                   y: APPLE_SPRING,
                 }}
-                className="p-4 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C] flex flex-col justify-between gap-4 apple-surface"
+                className="p-4 rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] flex flex-col justify-between gap-4 apple-surface hover:border-[#A64B33]/60 dark:hover:border-[#D4785E]/60"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 text-xs text-[#787066] dark:text-[#9C9387] font-mono tabular-nums">
@@ -606,17 +581,20 @@ export function HackersPlaylistSection({
                       {subDone}/{subTotal}
                     </span>
                   </div>
-                  <h2 className="mt-1 text-base font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
+                  <h2
+                    className="mt-1 text-base font-semibold text-[#1E1B18] dark:text-[#F5F2EB]"
+                    style={{fontFamily: 'var(--font-display)'}}
+                  >
                     12th Hackers {subject.name}
                   </h2>
-                  <div className="mt-2.5 h-1.5 w-full bg-[#DDD6C7] dark:bg-[#332E28] rounded-full overflow-hidden">
+                  <div className="mt-2.5 h-1.5 w-full bg-[#EAE4D7] dark:bg-[#2A2520] rounded-full overflow-hidden">
                     <motion.div
                       initial={false}
                       animate={{scaleX: subPct / 100}}
                       transition={{type: 'spring', stiffness: 120, damping: 20}}
                       className={`h-full w-full origin-left rounded-full ${
                         subDone === subTotal
-                          ? 'bg-[#3D6B4F] dark:bg-[#7AB88F] progress-shimmer'
+                          ? 'bg-[#3D6B4F] dark:bg-[#6BA37F] progress-shimmer'
                           : 'bg-[#A64B33] dark:bg-[#D4785E]'
                       }`}
                     />
@@ -628,7 +606,7 @@ export function HackersPlaylistSection({
                     type="button"
                     whileTap={{scale: 0.96}}
                     onClick={() => openSubjectPlaylistModal(subject)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#F5F2EB] dark:text-[#1E1B18] bg-[#1E1B18] hover:bg-[#332E28] dark:bg-[#F5F2EB] dark:hover:bg-[#E8E2D5] rounded-lg transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#FAF8F3] dark:text-[#161412] bg-[#A64B33] hover:bg-[#8D3E29] dark:bg-[#D4785E] dark:hover:bg-[#E38A71] rounded-xl transition-colors whitespace-nowrap"
                   >
                     <ListVideo className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Watch Playlist</span>
@@ -638,7 +616,7 @@ export function HackersPlaylistSection({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`Open ${subject.name} 12th Hackers playlist on YouTube`}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#575048] dark:text-[#CBC3B6] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] whitespace-nowrap"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#575048] dark:text-[#CBC3B6] hover:text-[#A64B33] dark:hover:text-[#D4785E] whitespace-nowrap"
                   >
                     <span>YouTube</span>
                     <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -649,39 +627,16 @@ export function HackersPlaylistSection({
           })}
         </div>
 
-        {/* Filter Bar & Search with Gliding Segmented Pill */}
+        {/* Filter Bar & Search with Liquid Glass Tabs */}
         <div className="pt-4 border-t border-[#DDD6C7] dark:border-[#332E28] flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div
-            role="group"
-            aria-label="Filter playlist by subject"
-            className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#ECE6D9] dark:bg-[#24201C] rounded-lg self-start"
-          >
-            {FILTER_TABS.map((tab) => {
-              const isSelected = filter === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setFilter(tab.id)}
-                  aria-pressed={isSelected}
-                  className={`relative px-3.5 py-2 text-xs font-medium rounded-md transition-colors duration-200 whitespace-nowrap shrink-0 ${
-                    isSelected
-                      ? 'text-[#1E1B18] dark:text-[#F5F2EB]'
-                      : 'text-[#575048] dark:text-[#9C9387] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB]'
-                  }`}
-                >
-                  {isSelected && (
-                    <motion.span
-                      layoutId="hackers-filter-pill"
-                      transition={APPLE_SPRING}
-                      className="absolute inset-0 rounded-md bg-[#FAF8F3] dark:bg-[#1E1B18] shadow-xs"
-                    />
-                  )}
-                  <span className="relative z-10">{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
+          <LiquidGlassTabs
+            layoutId="hackers-filter-pill"
+            ariaLabel="Filter playlist by subject"
+            items={FILTER_TABS}
+            activeId={filter}
+            onSelect={(id) => setFilter(id)}
+            size="sm"
+          />
 
           <div className="relative w-full md:w-72">
             <Search
@@ -694,7 +649,7 @@ export function HackersPlaylistSection({
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search topic or chapter..."
               aria-label="Search 12th Hackers lectures"
-              className="w-full pl-9 pr-3.5 py-2 text-sm bg-[#F5F2EB] dark:bg-[#161412] border border-[#DDD6C7] dark:border-[#332E28] rounded-lg text-[#1E1B18] dark:text-[#F5F2EB] placeholder:text-[#968E83] dark:placeholder:text-[#787066] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#A64B33]"
+              className="w-full pl-9 pr-3.5 py-2 text-sm bg-[#F2EDE2] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28] rounded-xl text-[#1E1B18] dark:text-[#F5F2EB] placeholder:text-[#787066] dark:placeholder:text-[#9C9387] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#A64B33]"
             />
           </div>
         </div>
@@ -702,7 +657,7 @@ export function HackersPlaylistSection({
 
       {/* Playlist Episode Grid */}
       {filteredLectures.length === 0 ? (
-        <div className="bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-xl p-10 text-center">
+        <div className="bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-3xl p-10 text-center shadow-[0_8px_30px_rgba(30,27,24,0.04)]">
           <p className="text-sm font-medium text-[#1E1B18] dark:text-[#F5F2EB]">
             No lectures found matching &ldquo;{search}&rdquo;.
           </p>
@@ -742,10 +697,10 @@ export function HackersPlaylistSection({
                   ease: APPLE_EASE,
                   y: APPLE_SPRING,
                 }}
-                className="group bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-xl overflow-hidden flex flex-col justify-between apple-surface hover:border-[#B8AF9F] dark:hover:border-[#4A423A]"
+                className="group bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-3xl overflow-hidden flex flex-col justify-between shadow-[0_8px_30px_rgba(30,27,24,0.04)] apple-surface hover:border-[#A64B33]/60 dark:hover:border-[#D4785E]/60"
               >
                 <div>
-                  <div className="relative aspect-[16/9] border-b border-[#DDD6C7] dark:border-[#332E28] overflow-hidden bg-[#ECE6D9] dark:bg-[#24201C]">
+                  <div className="relative aspect-[16/9] border-b border-[#DDD6C7] dark:border-[#332E28] overflow-hidden bg-[#181613]">
                     <LectureVisualPlate lecture={lecture} subject={subject} />
                   </div>
 
@@ -770,7 +725,7 @@ export function HackersPlaylistSection({
                   </div>
                 </div>
 
-                <div className="px-5 py-4 border-t border-[#DDD6C7] dark:border-[#332E28] flex items-center justify-between gap-3 bg-[#F5F2EB]/70 dark:bg-[#24201C]/70">
+                <div className="px-5 py-4 border-t border-[#DDD6C7] dark:border-[#332E28] flex items-center justify-between gap-3 bg-[#F2EDE2]/80 dark:bg-[#24201C]/80">
                   <button
                     type="button"
                     onClick={() => onToggleWatched(lecture.id)}
@@ -789,7 +744,7 @@ export function HackersPlaylistSection({
                     type="button"
                     whileTap={{scale: 0.96}}
                     onClick={() => openEpisodeModal(lecture)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#F5F2EB] dark:text-[#1E1B18] bg-[#1E1B18] hover:bg-[#332E28] dark:bg-[#F5F2EB] dark:hover:bg-[#E8E2D5] rounded-lg transition-colors whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#FAF8F3] dark:text-[#1E1B18] bg-[#1E1B18] hover:opacity-90 dark:bg-[#F5F2EB] rounded-xl transition-opacity whitespace-nowrap shrink-0"
                   >
                     <Play className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Watch &amp; Notes</span>
@@ -820,7 +775,7 @@ export function HackersPlaylistSection({
               animate={{opacity: 1}}
               exit={{opacity: 0}}
               transition={{duration: 0.18}}
-              className="fixed inset-0 z-50 flex items-center justify-center bg-[#161412]/70 dark:bg-black/80 backdrop-blur-xs p-3 sm:p-6"
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-3 sm:p-6"
               onClick={() => setActivePlaylistSubject(null)}
               role="dialog"
               aria-modal="true"
@@ -831,7 +786,7 @@ export function HackersPlaylistSection({
                 animate={{opacity: 1, y: 0, scale: 1}}
                 exit={{opacity: 0, y: 10, scale: 0.98}}
                 transition={{duration: 0.2, ease: [0.16, 1, 0.3, 1]}}
-                className="relative w-full max-w-6xl max-h-[92vh] flex flex-col bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-xl shadow-2xl overflow-hidden"
+                className="relative w-full max-w-6xl max-h-[92vh] flex flex-col bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-3xl shadow-2xl overflow-hidden"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex flex-wrap items-center justify-between gap-4 px-5 sm:px-6 py-4 border-b border-[#DDD6C7] dark:border-[#332E28] shrink-0">
@@ -852,7 +807,7 @@ export function HackersPlaylistSection({
                       type="button"
                       onClick={cycleEmbedMode}
                       title="Cycle between Standard Sync, Pure YouTube Embed, and No-Cookie Embed"
-                      className="px-3 py-2 text-xs font-medium text-[#575048] dark:text-[#CBC3B6] bg-[#F5F2EB] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] rounded-lg whitespace-nowrap"
+                      className="px-3 py-2 text-xs font-medium text-[#575048] dark:text-[#CBC3B6] bg-[#F2EDE2] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] rounded-xl whitespace-nowrap"
                     >
                       {embedModeLabel}
                     </button>
@@ -873,7 +828,7 @@ export function HackersPlaylistSection({
                           });
                         }
                       }}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#1E1B18] dark:text-[#F5F2EB] bg-[#F5F2EB] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28] hover:bg-[#ECE6D9] dark:hover:bg-[#332E28] rounded-lg whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#1E1B18] dark:text-[#F5F2EB] bg-[#F2EDE2] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28] hover:border-[#A64B33]/60 dark:hover:border-[#D4785E]/60 rounded-xl whitespace-nowrap"
                     >
                       <span>Open on YouTube</span>
                       <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -882,7 +837,7 @@ export function HackersPlaylistSection({
                       type="button"
                       onClick={() => setActivePlaylistSubject(null)}
                       aria-label="Close playlist player"
-                      className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-[#575048] dark:text-[#CBC3B6] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] hover:bg-[#ECE6D9] dark:hover:bg-[#24201C]"
+                      className="inline-flex items-center justify-center w-9 h-9 rounded-xl text-[#575048] dark:text-[#CBC3B6] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] hover:bg-[#EAE4D7] dark:hover:bg-[#2A2520]"
                     >
                       <X className="w-5 h-5" />
                     </button>
@@ -892,7 +847,7 @@ export function HackersPlaylistSection({
                 <div className="grid grid-cols-1 lg:grid-cols-12 overflow-y-auto flex-1">
                   {/* Left: Synced YouTube Player & Controls */}
                   <div className="lg:col-span-8 flex flex-col border-b lg:border-b-0 lg:border-r border-[#DDD6C7] dark:border-[#332E28]">
-                    <div className="aspect-video w-full bg-[#161412]">
+                    <div className="aspect-video w-full bg-[#12100E]">
                       {currentVideo && (
                         <YouTubeSyncPlayer
                           videoId={currentVideo.videoId}
@@ -923,10 +878,10 @@ export function HackersPlaylistSection({
                                 !isCurrentDone,
                               )
                             }
-                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border transition-colors whitespace-nowrap shrink-0 ${
                               isCurrentDone
-                                ? 'bg-[#E8F0EA] dark:bg-[#1C2E22] border-[#3D6B4F] dark:border-[#7AB88F] text-[#23422F] dark:text-[#B6DFC3]'
-                                : 'bg-[#1E1B18] dark:bg-[#F5F2EB] border-[#1E1B18] dark:border-[#F5F2EB] text-[#F5F2EB] dark:text-[#1E1B18]'
+                                ? 'bg-[#EBF3EE] dark:bg-[#182920] border-[#3D6B4F] dark:border-[#6BA37F] text-[#2E543D] dark:text-[#7AB88F]'
+                                : 'bg-[#1E1B18] dark:bg-[#F5F2EB] border-[#1E1B18] dark:border-[#F5F2EB] text-[#FAF8F3] dark:text-[#1E1B18]'
                             }`}
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -940,7 +895,7 @@ export function HackersPlaylistSection({
                       </div>
 
                       {syncNotice && (
-                        <div className="px-3.5 py-2.5 rounded-lg bg-[#E8F0EA] dark:bg-[#1C2E22] border border-[#B8D0BF] dark:border-[#2F4D39] text-xs font-medium text-[#23422F] dark:text-[#B6DFC3] flex items-center gap-2">
+                        <div className="px-3.5 py-2.5 rounded-xl bg-[#EBF3EE] dark:bg-[#182920] border border-[#3D6B4F]/45 dark:border-[#6BA37F]/45 text-xs font-medium text-[#2E543D] dark:text-[#7AB88F] flex items-center gap-2">
                           <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                           <span>{syncNotice}</span>
                         </div>
@@ -952,7 +907,7 @@ export function HackersPlaylistSection({
                             type="button"
                             disabled={safeIdx <= 0}
                             onClick={() => setSelectedPlaylistIdx((i) => Math.max(0, i - 1))}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C] text-[#1E1B18] dark:text-[#F5F2EB] disabled:opacity-40"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-[#1E1B18] dark:text-[#F5F2EB] disabled:opacity-40"
                           >
                             <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>Previous</span>
@@ -965,7 +920,7 @@ export function HackersPlaylistSection({
                                 Math.min(videos.length - 1, i + 1),
                               )
                             }
-                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C] text-[#1E1B18] dark:text-[#F5F2EB] disabled:opacity-40"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-[#1E1B18] dark:text-[#F5F2EB] disabled:opacity-40"
                           >
                             <span>Next Lecture</span>
                             <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -977,14 +932,14 @@ export function HackersPlaylistSection({
                             type="checkbox"
                             checked={autoAdvance}
                             onChange={(e) => setAutoAdvance(e.target.checked)}
-                            className="accent-[#A64B33] rounded"
+                            className="accent-[#A64B33] dark:accent-[#D4785E] rounded"
                           />
                           <span>Auto-play next lecture</span>
                         </label>
                       </div>
 
                       {externalOpenedChapter?.mode === 'playlist' && (
-                        <div className="px-3.5 py-2.5 rounded-lg bg-[#E8F0EA] dark:bg-[#1C2E22] border border-[#B8D0BF] dark:border-[#2F4D39] flex flex-wrap items-center justify-between gap-2 text-xs text-[#23422F] dark:text-[#B6DFC3]">
+                        <div className="px-3.5 py-2.5 rounded-xl bg-[#EBF3EE] dark:bg-[#182920] border border-[#3D6B4F]/45 dark:border-[#6BA37F]/45 flex flex-wrap items-center justify-between gap-2 text-xs text-[#2E543D] dark:text-[#7AB88F]">
                           <span>
                             Watching <strong>{externalOpenedChapter.title}</strong> on YouTube?
                           </span>
@@ -1001,7 +956,7 @@ export function HackersPlaylistSection({
                                   setSelectedPlaylistIdx(safeIdx + 1);
                                 }
                               }}
-                              className="px-2.5 py-1 text-[11px] font-medium rounded-md bg-[#3D6B4F] text-[#F5F2EB] hover:bg-[#315940]"
+                              className="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-[#3D6B4F] text-[#FAF8F3] hover:opacity-90"
                             >
                               Mark Done &amp; Next
                             </button>
@@ -1016,7 +971,7 @@ export function HackersPlaylistSection({
                         </div>
                       )}
 
-                      <div className="px-3.5 py-2.5 rounded-lg bg-[#F5F2EB] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28] flex flex-wrap items-center justify-between gap-2.5 text-[11px] text-[#575048] dark:text-[#CBC3B6]">
+                      <div className="px-3.5 py-2.5 rounded-xl bg-[#F2EDE2] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28] flex flex-wrap items-center justify-between gap-2.5 text-[11px] text-[#575048] dark:text-[#CBC3B6]">
                         <span>
                           If the embed spins endlessly, an ad-blocker/browser shield or nested preview frame is blocking YouTube&rsquo;s pre-roll ad check. Try cycling <strong className="text-[#1E1B18] dark:text-[#F5F2EB]">{embedModeLabel}</strong>, pausing shields/ad-block for this site, or opening in a full tab.
                         </span>
@@ -1026,7 +981,7 @@ export function HackersPlaylistSection({
                               href={standaloneUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 px-2.5 py-1 font-medium rounded-md bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#F5F2EB] dark:text-[#1E1B18] hover:opacity-90 whitespace-nowrap"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 font-semibold rounded-lg bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#FAF8F3] dark:text-[#1E1B18] hover:opacity-90 whitespace-nowrap"
                             >
                               <span>Open Quadra 12 in Full Tab</span>
                               <ExternalLink className="w-3 h-3" aria-hidden="true" />
@@ -1038,7 +993,7 @@ export function HackersPlaylistSection({
                   </div>
 
                   {/* Right: Complete Clickable Playlist Queue */}
-                  <div className="lg:col-span-4 flex flex-col bg-[#F5F2EB]/60 dark:bg-[#161412]/70 max-h-[380px] lg:max-h-[560px]">
+                  <div className="lg:col-span-4 flex flex-col bg-[#F2EDE2]/80 dark:bg-[#24201C] max-h-[380px] lg:max-h-[560px]">
                     <div className="px-4 py-3 border-b border-[#DDD6C7] dark:border-[#332E28] flex items-center justify-between gap-2 shrink-0">
                       <span className="text-xs font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
                         All {videos.length} Playlist Lectures
@@ -1057,8 +1012,8 @@ export function HackersPlaylistSection({
                             key={vid.videoId}
                             className={`flex items-center gap-2.5 px-3.5 py-2.5 transition-colors ${
                               isPlaying
-                                ? 'bg-[#ECE6D9] dark:bg-[#28231F]'
-                                : 'hover:bg-[#ECE6D9]/60 dark:hover:bg-[#24201C]'
+                                ? 'bg-[#F9ECE8] dark:bg-[#D4785E]/15'
+                                : 'hover:bg-[#FAF8F3]/70 dark:hover:bg-[#2A2520]/60'
                             }`}
                           >
                             <button
@@ -1079,7 +1034,7 @@ export function HackersPlaylistSection({
                                 src={`https://i.ytimg.com/vi/${vid.videoId}/mqdefault.jpg`}
                                 alt=""
                                 loading="lazy"
-                                className="w-16 aspect-video rounded object-cover border border-[#DDD6C7] dark:border-[#332E28] shrink-0 bg-[#ECE6D9] dark:bg-[#24201C]"
+                                className="w-16 aspect-video rounded-lg object-cover border border-[#DDD6C7] dark:border-[#332E28] shrink-0 bg-[#181613]"
                               />
                               <div className="min-w-0 flex-1">
                                 <p
@@ -1109,10 +1064,10 @@ export function HackersPlaylistSection({
                               onClick={() =>
                                 onSetChapterLectureDone(vid.chapterId, !isDone)
                               }
-                              className={`w-6 h-6 rounded border flex items-center justify-center shrink-0 transition-colors ${
+                              className={`w-6 h-6 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
                                 isDone
-                                  ? 'bg-[#3D6B4F] dark:bg-[#7AB88F] border-[#3D6B4F] dark:border-[#7AB88F] text-[#F5F2EB] dark:text-[#161412]'
-                                  : 'border-[#B8AF9F] dark:border-[#575048] bg-[#FAF8F3] dark:bg-[#1E1B18] text-transparent hover:border-[#A64B33]'
+                                  ? 'bg-[#3D6B4F] border-[#3D6B4F] text-[#FAF8F3]'
+                                  : 'border-[#C9C0AE] dark:border-[#3D372F] bg-[#FAF8F3] dark:bg-[#1E1B18] text-transparent hover:border-[#A64B33] dark:hover:border-[#D4785E]'
                               }`}
                             >
                               <Check className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -1151,7 +1106,7 @@ export function HackersPlaylistSection({
               animate={{opacity: 1}}
               exit={{opacity: 0}}
               transition={{duration: 0.18}}
-              className="fixed inset-0 z-50 flex items-center justify-center bg-[#161412]/70 dark:bg-black/80 backdrop-blur-xs p-4 sm:p-6"
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4 sm:p-6"
               onClick={() => setActiveLecture(null)}
               role="dialog"
               aria-modal="true"
@@ -1162,7 +1117,7 @@ export function HackersPlaylistSection({
                 animate={{opacity: 1, y: 0, scale: 1}}
                 exit={{opacity: 0, y: 10, scale: 0.98}}
                 transition={{duration: 0.2, ease: [0.16, 1, 0.3, 1]}}
-                className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-xl shadow-2xl"
+                className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-3xl shadow-2xl"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="sticky top-0 z-10 flex items-center justify-between gap-4 bg-[#FAF8F3] dark:bg-[#1E1B18] px-6 py-4 border-b border-[#DDD6C7] dark:border-[#332E28]">
@@ -1178,7 +1133,7 @@ export function HackersPlaylistSection({
                       type="button"
                       onClick={cycleEmbedMode}
                       title="Cycle between Standard Sync, Pure YouTube Embed, and No-Cookie Embed"
-                      className="px-2.5 py-1.5 text-xs font-medium text-[#575048] dark:text-[#CBC3B6] bg-[#F5F2EB] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] rounded-lg whitespace-nowrap"
+                      className="px-2.5 py-1.5 text-xs font-medium text-[#575048] dark:text-[#CBC3B6] bg-[#F2EDE2] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] rounded-xl whitespace-nowrap"
                     >
                       {embedModeLabel}
                     </button>
@@ -1208,7 +1163,7 @@ export function HackersPlaylistSection({
                       type="button"
                       onClick={() => setActiveLecture(null)}
                       aria-label="Close lecture workspace"
-                      className="inline-flex items-center justify-center w-9 h-9 rounded-lg text-[#575048] dark:text-[#CBC3B6] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] hover:bg-[#ECE6D9] dark:hover:bg-[#24201C]"
+                      className="inline-flex items-center justify-center w-9 h-9 rounded-xl text-[#575048] dark:text-[#CBC3B6] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] hover:bg-[#EAE4D7] dark:hover:bg-[#2A2520]"
                     >
                       <X className="w-5 h-5" />
                     </button>
@@ -1220,6 +1175,7 @@ export function HackersPlaylistSection({
                     <h2
                       id="lecture-modal-title"
                       className="text-xl sm:text-2xl font-semibold text-[#1E1B18] dark:text-[#F5F2EB]"
+                      style={{fontFamily: 'var(--font-display)'}}
                     >
                       {activeLecture.title}
                     </h2>
@@ -1243,12 +1199,12 @@ export function HackersPlaylistSection({
                               key={vid.videoId}
                               type="button"
                               onClick={() => setActiveEpisodeVideoIdx(vIdx)}
-                              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
+                              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-xl border transition-colors ${
                                 isSelected
-                                  ? 'bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#F5F2EB] dark:text-[#1E1B18] border-[#1E1B18] dark:border-[#F5F2EB]'
+                                  ? 'bg-[#A64B33] dark:bg-[#D4785E] text-[#FAF8F3] dark:text-[#161412] border-[#A64B33] dark:border-[#D4785E]'
                                   : isVidDone
-                                    ? 'bg-[#E8F0EA] dark:bg-[#1C2E22] border-[#3D6B4F] dark:border-[#7AB88F] text-[#23422F] dark:text-[#B6DFC3]'
-                                    : 'bg-[#F5F2EB] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#1E1B18] dark:text-[#F5F2EB] hover:border-[#B8AF9F]'
+                                    ? 'bg-[#EBF3EE] dark:bg-[#182920] border-[#3D6B4F] dark:border-[#6BA37F] text-[#2E543D] dark:text-[#7AB88F]'
+                                    : 'bg-[#F2EDE2] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#1E1B18] dark:text-[#F5F2EB] hover:border-[#A64B33]/60 dark:hover:border-[#D4785E]/60'
                               }`}
                             >
                               {isVidDone && (
@@ -1263,7 +1219,7 @@ export function HackersPlaylistSection({
                   )}
 
                   {/* Synced YouTube Player for the Selected Chapter Video */}
-                  <div className="aspect-video w-full rounded-xl overflow-hidden border border-[#DDD6C7] dark:border-[#332E28] bg-[#161412]">
+                  <div className="aspect-video w-full rounded-2xl overflow-hidden border border-[#DDD6C7] dark:border-[#332E28] bg-[#12100E]">
                     {currentEpVideo ? (
                       <YouTubeSyncPlayer
                         videoId={currentEpVideo.videoId}
@@ -1281,7 +1237,7 @@ export function HackersPlaylistSection({
                   </div>
 
                   {currentEpVideo && (
-                    <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-lg bg-[#F5F2EB] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28]">
+                    <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#F2EDE2] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28]">
                       <div className="text-xs text-[#575048] dark:text-[#CBC3B6]">
                         Playing:{' '}
                         <span className="font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
@@ -1297,9 +1253,9 @@ export function HackersPlaylistSection({
                             !currentEpDone,
                           )
                         }
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl border transition-colors whitespace-nowrap ${
                           currentEpDone
-                            ? 'bg-[#E8F0EA] dark:bg-[#1C2E22] border-[#3D6B4F] dark:border-[#7AB88F] text-[#23422F] dark:text-[#B6DFC3]'
+                            ? 'bg-[#EBF3EE] dark:bg-[#182920] border-[#3D6B4F] dark:border-[#6BA37F] text-[#2E543D] dark:text-[#7AB88F]'
                             : 'bg-[#FAF8F3] dark:bg-[#1E1B18] border-[#DDD6C7] dark:border-[#332E28] text-[#1E1B18] dark:text-[#F5F2EB]'
                         }`}
                       >
@@ -1314,7 +1270,7 @@ export function HackersPlaylistSection({
                   )}
 
                   {externalOpenedChapter?.mode === 'episode' && (
-                    <div className="px-3.5 py-2.5 rounded-lg bg-[#E8F0EA] dark:bg-[#1C2E22] border border-[#B8D0BF] dark:border-[#2F4D39] flex flex-wrap items-center justify-between gap-2 text-xs text-[#23422F] dark:text-[#B6DFC3]">
+                    <div className="px-3.5 py-2.5 rounded-xl bg-[#EBF3EE] dark:bg-[#182920] border border-[#3D6B4F]/45 dark:border-[#6BA37F]/45 flex flex-wrap items-center justify-between gap-2 text-xs text-[#2E543D] dark:text-[#7AB88F]">
                       <span>
                         Watching <strong>{externalOpenedChapter.title}</strong> on YouTube?
                       </span>
@@ -1331,7 +1287,7 @@ export function HackersPlaylistSection({
                               setActiveEpisodeVideoIdx(safeEpIdx + 1);
                             }
                           }}
-                          className="px-2.5 py-1 text-[11px] font-medium rounded-md bg-[#3D6B4F] text-[#F5F2EB] hover:bg-[#315940]"
+                          className="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-[#3D6B4F] text-[#FAF8F3] hover:opacity-90"
                         >
                           Mark Done &amp; Next
                         </button>
@@ -1346,7 +1302,7 @@ export function HackersPlaylistSection({
                     </div>
                   )}
 
-                  <div className="px-3.5 py-2.5 rounded-lg bg-[#F5F2EB] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28] flex flex-wrap items-center justify-between gap-2.5 text-[11px] text-[#575048] dark:text-[#CBC3B6]">
+                  <div className="px-3.5 py-2.5 rounded-xl bg-[#F2EDE2] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28] flex flex-wrap items-center justify-between gap-2.5 text-[11px] text-[#575048] dark:text-[#CBC3B6]">
                     <span>
                       Embed spinning endlessly? Pause ad-blockers/shields for this site (blocked ads stall embedded YouTube), switch <strong className="text-[#1E1B18] dark:text-[#F5F2EB]">{embedModeLabel}</strong>, or open in a full browser tab.
                     </span>
@@ -1355,7 +1311,7 @@ export function HackersPlaylistSection({
                         href={standaloneUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 px-2.5 py-1 font-medium rounded-md bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#F5F2EB] dark:text-[#1E1B18] hover:opacity-90 whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 font-semibold rounded-lg bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#FAF8F3] dark:text-[#1E1B18] hover:opacity-90 whitespace-nowrap shrink-0"
                       >
                         <span>Open Quadra 12 in Full Tab</span>
                         <ExternalLink className="w-3 h-3" aria-hidden="true" />
@@ -1364,7 +1320,7 @@ export function HackersPlaylistSection({
                   </div>
 
                   {syncNotice && (
-                    <div className="px-3.5 py-2.5 rounded-lg bg-[#E8F0EA] dark:bg-[#1C2E22] border border-[#B8D0BF] dark:border-[#2F4D39] text-xs font-medium text-[#23422F] dark:text-[#B6DFC3] flex items-center gap-2">
+                    <div className="px-3.5 py-2.5 rounded-xl bg-[#EBF3EE] dark:bg-[#182920] border border-[#3D6B4F]/45 dark:border-[#6BA37F]/45 text-xs font-medium text-[#2E543D] dark:text-[#7AB88F] flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                       <span>{syncNotice}</span>
                     </div>
@@ -1393,7 +1349,7 @@ export function HackersPlaylistSection({
                         {activeLecture.formulasAndNotes.map((formula) => (
                           <li
                             key={formula}
-                            className="px-3 py-2 rounded-lg bg-[#F5F2EB] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28]"
+                            className="px-3 py-2 rounded-xl bg-[#F2EDE2] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28]"
                           >
                             {formula}
                           </li>
@@ -1406,7 +1362,7 @@ export function HackersPlaylistSection({
                     <button
                       type="button"
                       onClick={() => setActiveLecture(null)}
-                      className="px-4 py-2 text-xs font-medium text-[#575048] dark:text-[#CBC3B6] bg-[#FAF8F3] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] rounded-lg"
+                      className="px-4 py-2 text-xs font-medium text-[#575048] dark:text-[#CBC3B6] bg-[#F2EDE2] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] rounded-xl"
                     >
                       Close
                     </button>
@@ -1417,7 +1373,7 @@ export function HackersPlaylistSection({
                         onToggleWatched(activeLecture.id);
                         setActiveLecture(null);
                       }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-[#F5F2EB] bg-[#3D6B4F] hover:bg-[#315940] rounded-lg"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#FAF8F3] bg-[#3D6B4F] hover:opacity-90 rounded-xl"
                     >
                       <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                       <span>
