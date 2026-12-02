@@ -28,6 +28,7 @@ import {
   KineticScrambleText,
   LiquidGlassTabs,
 } from './FluidPrimitives';
+import {useRegisterBackLayer} from '../hooks/useNavigationHistory';
 
 const STORAGE_EMBED_MODE_KEY = 'pcmb_desk_embed_mode_v1';
 const STORAGE_AUTO_ADVANCE_KEY = 'pcmb_desk_auto_advance_v1';
@@ -401,6 +402,19 @@ export function HackersPlaylistSection({
     window.addEventListener('keydown', handleEsc);
     return () => window.removeEventListener('keydown', handleEsc);
   }, [activeLecture, activePlaylistSubject]);
+
+  useRegisterBackLayer(
+    'hackers-playlist-modal',
+    Boolean(activePlaylistSubject),
+    activePlaylistSubject ? `#hackers/playlist-${activePlaylistSubject.id}` : null,
+    () => setActivePlaylistSubject(null),
+  );
+  useRegisterBackLayer(
+    'hackers-lecture-modal',
+    Boolean(activeLecture),
+    activeLecture ? `#hackers/${activeLecture.id}` : null,
+    () => setActiveLecture(null),
+  );
 
   useEffect(() => {
     if (!syncNotice) return;

@@ -16,6 +16,7 @@ import {
   evaluateCbse2027Schedule,
   type EvaluatedCbseExam,
 } from '../data/cbseDateSheet2027';
+import {useRegisterBackLayer} from '../hooks/useNavigationHistory';
 
 const STORAGE_CUSTOM_BOARD_DATE_KEY = 'pcmb_desk_custom_board_date_v1';
 const STORAGE_URGENCY_DAYS_KEY = 'pcmb_desk_urgency_days_v1';
@@ -352,6 +353,19 @@ export function BoardCountdownClock({
     window.addEventListener('keydown', handleEsc);
     return () => window.removeEventListener('keydown', handleEsc);
   }, [dateSheetOpen]);
+
+  useRegisterBackLayer(
+    'board-datesheet-modal',
+    dateSheetOpen,
+    '#overview/datesheet',
+    () => setDateSheetOpen(false),
+  );
+  useRegisterBackLayer(
+    'board-date-editor',
+    showDateEditor,
+    '#overview/date-editor',
+    () => setShowDateEditor(false),
+  );
 
   const scheduleState = useMemo(() => evaluateCbse2027Schedule(nowMs), [nowMs]);
 

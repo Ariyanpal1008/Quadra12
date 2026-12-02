@@ -74,7 +74,7 @@ jobs:
             VERSION_NAME="$PKG_VERSION"
           fi
           RELEASE_TAG="v${VERSION_NAME}"
-          VERSION_CODE=$((3200 + GITHUB_RUN_NUMBER))
+          VERSION_CODE=$((3201 + GITHUB_RUN_NUMBER))
           APK_FILENAME="Quadra12-v${VERSION_NAME}-Android.apk"
 
           echo "VERSION_NAME=${VERSION_NAME}" >> "$GITHUB_ENV"

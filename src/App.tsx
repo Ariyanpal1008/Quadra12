@@ -109,10 +109,16 @@ import {
   SimulationSpec,
   buildPublicHref,
   getSimulationByChapterId,
+  getSimulationById,
   getSimulationByPath,
   getSubjectHubByPath,
   normalizeRoutePath,
 } from './data/simulations';
+import {
+  TAB_TO_CANONICAL_HASH,
+  useNavigationHistory,
+  useRegisterBackLayer,
+} from './hooks/useNavigationHistory';
 
 type ActiveView = 'overview' | 'tracker' | 'lab' | 'simulation' | 'exam-hall' | 'hackers';
 
@@ -171,11 +177,42 @@ function resolveAppRoute(rawHash: string, rawPathname: string): ResolvedAppRoute
       return {view: 'lab', trackerSubject: 'physics', labFilter: 'all', simId: null};
     }
     if (cleanHash.startsWith('lab/')) {
-      const sub = cleanHash.slice(4);
+      const sub = cleanHash.slice(4).split('/')[0];
+      const simById = getSimulationById(sub);
+      if (simById) {
+        return {
+          view: 'simulation',
+          trackerSubject: simById.subjectId,
+          labFilter: simById.subjectId,
+          simId: simById.id,
+        };
+      }
       const hub = SUBJECT_LAB_HUBS.find((h) => h.slug === sub || h.subjectId === sub);
       if (hub) {
         return {view: 'lab', trackerSubject: hub.subjectId, labFilter: hub.subjectId, simId: null};
       }
+      return {view: 'lab', trackerSubject: 'physics', labFilter: 'all', simId: null};
+    }
+    if (cleanHash === 'tracker' || cleanHash === 'subjects' || cleanHash.startsWith('tracker/')) {
+      const seg = cleanHash.split('/')[1];
+      const subMap: Record<string, SubjectId> = {
+        physics: 'physics',
+        chemistry: 'chemistry',
+        biology: 'biology',
+        maths: 'maths',
+        mathematics: 'maths',
+      };
+      const resolvedSub = (seg && subMap[seg]) || 'physics';
+      return {view: 'tracker', trackerSubject: resolvedSub, labFilter: resolvedSub, simId: null};
+    }
+    if (cleanHash === 'exam' || cleanHash.startsWith('exam/') || cleanHash === 'exam-hall' || cleanHash === 'sample-papers') {
+      return {view: 'exam-hall', trackerSubject: 'physics', labFilter: 'all', simId: null};
+    }
+    if (cleanHash === 'hackers' || cleanHash.startsWith('hackers/') || cleanHash === '12th-hackers') {
+      return {view: 'hackers', trackerSubject: 'physics', labFilter: 'all', simId: null};
+    }
+    if (cleanHash === 'overview' || cleanHash.startsWith('overview/')) {
+      return {view: 'overview', trackerSubject: 'physics', labFilter: 'all', simId: null};
     }
   }
 
@@ -189,29 +226,19 @@ function resolveAppRoute(rawHash: string, rawPathname: string): ResolvedAppRoute
     case 'mathematics':
     case 'maths':
       return {view: 'tracker', trackerSubject: 'maths', labFilter: 'maths', simId: null};
-    case 'tracker':
-    case 'subjects':
-      return {view: 'tracker', trackerSubject: 'physics', labFilter: 'all', simId: null};
-    case 'exam-hall':
-    case 'sample-papers':
-      return {view: 'exam-hall', trackerSubject: 'physics', labFilter: 'all', simId: null};
-    case '12th-hackers':
-    case 'hackers':
-      return {view: 'hackers', trackerSubject: 'physics', labFilter: 'all', simId: null};
-    case 'overview':
     default:
       return {view: 'overview', trackerSubject: 'physics', labFilter: 'all', simId: null};
   }
 }
 
-function toCanonicalHash(view: ActiveView, subjectId: SubjectId): string {
+function toCanonicalHash(view: ActiveView, subjectId?: SubjectId): string {
   if (view === 'tracker') {
-    return subjectId === 'maths' ? '#/mathematics' : `#/${subjectId}`;
+    return subjectId ? `#tracker/${subjectId}` : '#tracker';
   }
-  if (view === 'lab') return '#/lab';
-  if (view === 'exam-hall') return '#/exam-hall';
-  if (view === 'hackers') return '#/12th-hackers';
-  return '#/overview';
+  if (view === 'lab') return TAB_TO_CANONICAL_HASH.lab;
+  if (view === 'exam-hall') return TAB_TO_CANONICAL_HASH['exam-hall'];
+  if (view === 'hackers') return TAB_TO_CANONICAL_HASH.hackers;
+  return TAB_TO_CANONICAL_HASH.overview;
 }
 
 interface ExamAttemptSummary {
@@ -354,26 +381,15 @@ export default function App() {
     const raf = window.requestAnimationFrame(() => {
       document.documentElement.classList.remove('is-deep-link');
     });
-    const syncFromLocation = () => {
-      const next = resolveAppRoute(window.location.hash, window.location.pathname);
-      setActiveView(next.view);
-      setTrackerSubject(next.trackerSubject);
-      setLabFilter(next.labFilter);
-      setActiveSimId(next.simId);
-    };
     const onSwUpdate = (e: Event) => {
       const custom = e as CustomEvent<ServiceWorkerRegistration>;
       if (custom.detail) {
         setSwWaitingReg(custom.detail);
       }
     };
-    window.addEventListener('hashchange', syncFromLocation);
-    window.addEventListener('popstate', syncFromLocation);
     window.addEventListener('quadra12-sw-update', onSwUpdate as EventListener);
     return () => {
       window.cancelAnimationFrame(raf);
-      window.removeEventListener('hashchange', syncFromLocation);
-      window.removeEventListener('popstate', syncFromLocation);
       window.removeEventListener('quadra12-sw-update', onSwUpdate as EventListener);
     };
   }, []);
@@ -742,23 +758,15 @@ export default function App() {
     }
   };
 
-  const syncHashUrl = (view: ActiveView, subjectId: SubjectId) => {
-    try {
-      const baseRoot = /^\/Quadra12(?=\/|$)/i.test(window.location.pathname)
-        ? '/Quadra12/'
-        : '/';
-      const nextHash = toCanonicalHash(view, subjectId);
-      const isFileOrCap =
-        window.location.protocol === 'file:' ||
-        window.location.protocol === 'capacitor:';
-      const nextUrl = isFileOrCap
-        ? `${window.location.pathname}${window.location.search}${nextHash}`
-        : `${baseRoot}${window.location.search}${nextHash}`;
-      window.history.replaceState(null, '', nextUrl);
-    } catch {
-      // Ignore history API restrictions
-    }
-  };
+  const currentBaseHash =
+    activeView === 'simulation' && activeSimulation
+      ? `#lab/${activeSimulation.id}`
+      : activeView === 'lab' && labFilter !== 'all'
+        ? `#lab/${labFilter}`
+        : toCanonicalHash(
+            activeView,
+            activeView === 'tracker' ? trackerSubject : undefined,
+          );
 
   const navigateByLabPath = (
     targetPath: string,
@@ -766,35 +774,33 @@ export default function App() {
   ) => {
     const sim = getSimulationByPath(targetPath);
     const hub = getSubjectHubByPath(targetPath);
+    let nextHash = '#lab';
     if (sim) {
       setActiveSimId(sim.id);
       setTrackerSubject(sim.subjectId);
       setLabFilter(sim.subjectId);
       setActiveView('simulation');
+      nextHash = `#lab/${sim.id}`;
     } else if (hub) {
       setActiveSimId(null);
       setLabFilter(hub.subjectId);
       setTrackerSubject(hub.subjectId);
       setActiveView('lab');
+      nextHash = `#lab/${hub.subjectId}`;
     } else {
       setActiveSimId(null);
       setLabFilter('all');
       setActiveView('lab');
+      nextHash = '#lab';
     }
     setMobileMenuOpen(false);
-    try {
-      const nextHref = buildPublicHref(targetPath);
-      window.history.pushState(null, '', nextHref);
-    } catch {
-      // Ignore
-    }
+    pushHash(nextHash);
     if (!options?.preserveScroll) {
       window.scrollTo({top: 0, behavior: 'smooth'});
     }
   };
 
   const navigateTo = (view: ActiveView, subjectId?: SubjectId) => {
-    const resolvedSubject = subjectId ?? trackerSubject;
     if (subjectId) {
       setTrackerSubject(subjectId);
     }
@@ -806,9 +812,61 @@ export default function App() {
     setTrackerDeepLinkChapterId(null);
     setActiveView(view);
     setMobileMenuOpen(false);
-    syncHashUrl(view, resolvedSubject);
+    pushHash(toCanonicalHash(view, subjectId));
     window.scrollTo({top: 0, behavior: 'smooth'});
   };
+
+  const {pushHash, exitPromptVisible} = useNavigationHistory({
+    activeView,
+    initialHash:
+      typeof window !== 'undefined' ? window.location.hash : '#overview',
+    onSyncFromLocation: (rawHash, rawPathname) => {
+      const next = resolveAppRoute(rawHash, rawPathname);
+      setActiveView(next.view);
+      setTrackerSubject(next.trackerSubject);
+      setLabFilter(next.labFilter);
+      setActiveSimId(next.simId);
+    },
+    onNavigateToOverview: () => navigateTo('overview'),
+    onExitSimulationToLab: () => navigateByLabPath(LAB_HUB_PATH),
+  });
+
+  useRegisterBackLayer(
+    'mobile-menu',
+    mobileMenuOpen,
+    `${currentBaseHash}/menu`,
+    () => setMobileMenuOpen(false),
+  );
+  useRegisterBackLayer(
+    'help-desk-modal',
+    helpDeskOpen,
+    `${currentBaseHash}/help`,
+    () => setHelpDeskOpen(false),
+  );
+  useRegisterBackLayer(
+    'achievements-modal',
+    achievementsModalOpen,
+    `${currentBaseHash}/achievements`,
+    () => setAchievementsModalOpen(false),
+  );
+  useRegisterBackLayer(
+    'terms-modal',
+    termsModalOpen,
+    `${currentBaseHash}/terms`,
+    () => setTermsModalOpen(false),
+  );
+  useRegisterBackLayer(
+    'settings-modal',
+    settingsModalOpen,
+    `${currentBaseHash}/settings`,
+    () => setSettingsModalOpen(false),
+  );
+  useRegisterBackLayer(
+    'three-lab-modal',
+    threeLabOpen,
+    `${currentBaseHash}/3d-lab`,
+    () => setThreeLabOpen(false),
+  );
 
   const handleOpenChapterInTracker = (subjectId: SubjectId, chapterId: string) => {
     setActiveSimId(null);
@@ -816,7 +874,7 @@ export default function App() {
     setTrackerDeepLinkChapterId(chapterId);
     setActiveView('tracker');
     setMobileMenuOpen(false);
-    syncHashUrl('tracker', subjectId);
+    pushHash(`#tracker/${subjectId}`);
     window.scrollTo({top: 0, behavior: 'smooth'});
   };
 
@@ -2088,7 +2146,7 @@ export default function App() {
                   onSelectSubject={(subId) => {
                     setTrackerSubject(subId);
                     setTrackerDeepLinkChapterId(null);
-                    syncHashUrl('tracker', subId);
+                    pushHash(`#tracker/${subId}`);
                   }}
                   completedChapters={completedChapters}
                   chapterTasks={chapterTasks}
@@ -2538,6 +2596,22 @@ export default function App() {
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
+            </motion.aside>
+          )}
+        </AnimatePresence>
+        {/* Android Double-Back Exit Toast */}
+        <AnimatePresence>
+          {exitPromptVisible && (
+            <motion.aside
+              role="status"
+              aria-live="polite"
+              initial={{opacity: 0, y: 16, scale: 0.96}}
+              animate={{opacity: 1, y: 0, scale: 1}}
+              exit={{opacity: 0, y: 12, scale: 0.96}}
+              transition={APPLE_SPRING}
+              className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] rounded-xl border border-[#332E28] bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#F5F2EB] dark:text-[#1E1B18] px-4 py-2.5 shadow-xl text-xs font-medium whitespace-nowrap"
+            >
+              Press back again to exit
             </motion.aside>
           )}
         </AnimatePresence>

@@ -52,6 +52,7 @@ import {ExamResultView} from './exam/ExamResultView';
 import {ArchiveExamView} from './exam/ArchiveExamView';
 import {KineticScrambleText, LiquidGlassTabs} from './FluidPrimitives';
 import {APP_VERSION} from '../constants/version';
+import {useRegisterBackLayer} from '../hooks/useNavigationHistory';
 
 interface ExamAttemptSummary {
   score: number;
@@ -126,6 +127,28 @@ export function ExamHallSection({
   useEffect(() => {
     setSelectedSubject(initialSubjectId);
   }, [initialSubjectId]);
+
+  useRegisterBackLayer(
+    'exam-active-omr',
+    hallMode === 'omr_hall' && Boolean(activeAttemptId && activePaperId),
+    activePaperId ? `#exam/${activePaperId}` : null,
+    () => {
+      setActiveAttemptId(null);
+      setActivePaperId(null);
+    },
+  );
+  useRegisterBackLayer(
+    'exam-result-view',
+    Boolean(viewingResult),
+    viewingResult ? `#exam/result-${viewingResult.paperId}` : null,
+    () => setViewingResult(null),
+  );
+  useRegisterBackLayer(
+    'exam-pdf-modal',
+    pdfState.open,
+    pdfState.paper ? `#exam/pdf-${pdfState.paper.id}` : '#exam/pdf',
+    () => setPdfState((prev) => ({...prev, open: false})),
+  );
 
   const activeProfile = useMemo(
     () => profiles.find((p) => p.id === activeProfileId) ?? profiles[0],

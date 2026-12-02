@@ -11,6 +11,7 @@ import type {SubjectMarkingSchemeMap} from '../../data/markingSchemes/types';
 import {ExamDiagram} from '../ExamDiagrams';
 import {ExamPdfModal} from '../ExamPdfModal';
 import {APP_VERSION} from '../../constants/version';
+import {useRegisterBackLayer} from '../../hooks/useNavigationHistory';
 
 interface ArchiveExamViewProps {
   initialSubjectId?: SubjectId;
@@ -25,6 +26,13 @@ export function ArchiveExamView({initialSubjectId = 'physics'}: ArchiveExamViewP
     open: boolean;
     mode: 'question_paper' | 'marking_scheme';
   }>({open: false, mode: 'question_paper'});
+
+  useRegisterBackLayer(
+    'archive-pdf-modal',
+    pdfModal.open,
+    `#exam/archive-pdf-${subjectId}`,
+    () => setPdfModal((prev) => ({...prev, open: false})),
+  );
 
   useEffect(() => {
     let active = true;

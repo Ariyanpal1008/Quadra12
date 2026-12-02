@@ -68,19 +68,19 @@ function createMemoryStorage(initial: Record<string, string> = {}): StorageLike 
 }
 
 describe('Quadra 12 v3.2 — Release Hygiene & Zero Gemini Dependencies', () => {
-  it('sets version 3.2 consistently across package.json, version.ts, sw.js, and Android config', () => {
+  it('sets version 3.2.1 consistently across package.json, version.ts, sw.js, and Android config', () => {
     const root = process.cwd();
     const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-    assert.equal(pkg.version, '3.2');
-    assert.equal(APP_VERSION, '3.2');
+    assert.equal(pkg.version, '3.2.1');
+    assert.equal(APP_VERSION, '3.2.1');
     assert.equal(pkg.dependencies['@google/genai'], undefined);
 
     const swSource = fs.readFileSync(path.join(root, 'src/sw.js'), 'utf8');
-    assert.match(swSource, /quadra12-v3\.2/);
+    assert.match(swSource, /quadra12-v3\.2\.1/);
 
     const androidCfg = fs.readFileSync(path.join(root, 'scripts/configure-android.mjs'), 'utf8');
-    assert.match(androidCfg, /'3\.2'/);
-    assert.match(androidCfg, /3200 \+ runNumber/);
+    assert.match(androidCfg, /'3\.2\.1'/);
+    assert.match(androidCfg, /3201 \+ runNumber/);
   });
 
   it('contains zero Gemini/proxy env leaks in server, env template, and workflows, and preserves historical release notes', () => {
@@ -123,7 +123,7 @@ describe('Quadra 12 v3.2 — Release Hygiene & Zero Gemini Dependencies', () => 
       assert.equal(healthRes.headers.get('access-control-allow-origin'), 'https://ariyanpal1008.github.io');
       const healthBody = (await healthRes.json()) as Record<string, unknown>;
       assert.equal(healthBody.ok, true);
-      assert.equal(healthBody.version, '3.2');
+      assert.equal(healthBody.version, '3.2.1');
       assert.equal(healthBody.mode, 'deterministic-local-exam-engine');
 
       const missingRes = await fetch(`${base}/api/exam/grade`, {method: 'POST'});

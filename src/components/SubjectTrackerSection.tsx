@@ -48,6 +48,7 @@ import {
   AnimatedNumber,
   KineticScrambleText,
 } from './FluidPrimitives';
+import {useRegisterBackLayer} from '../hooks/useNavigationHistory';
 
 interface SubjectTrackerSectionProps {
   selectedSubjectId?: SubjectId;
@@ -160,6 +161,25 @@ export function SubjectTrackerSection({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
+
+  useRegisterBackLayer(
+    'tracker-subject-sheet',
+    showSubjectSheetModal,
+    `#tracker/${activeSubjectId}/sheet`,
+    () => setShowSubjectSheetModal(false),
+  );
+  useRegisterBackLayer(
+    'tracker-study-drawer',
+    Boolean(studyDrawerChapter),
+    studyDrawerChapter ? `#tracker/${activeSubjectId}/${studyDrawerChapter.id}` : null,
+    () => setStudyDrawerChapter(null),
+  );
+  useRegisterBackLayer(
+    'tracker-preview-diagram',
+    Boolean(previewChapter),
+    previewChapter ? `#tracker/${activeSubjectId}/diagram-${previewChapter.id}` : null,
+    () => setPreviewChapter(null),
+  );
 
   const activeSubject =
     SUBJECTS.find((s) => s.id === activeSubjectId) ?? SUBJECTS[0];
