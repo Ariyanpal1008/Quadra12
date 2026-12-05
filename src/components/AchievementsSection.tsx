@@ -61,37 +61,37 @@ function getSealClasses(
 ): {ring: string; bar: string; label: string} {
   if (!unlocked) {
     return {
-      ring: 'bg-[#F2EDE2] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#787066] dark:text-[#9C9387]',
-      bar: 'bg-[#A64B33] dark:bg-[#D4785E]',
-      label: 'text-[#787066] dark:text-[#9C9387]',
+      ring: 'bg-q12-subtle border-q12-border text-q12-muted',
+      bar: 'bg-q12-accent',
+      label: 'text-q12-muted',
     };
   }
 
   switch (tone) {
     case 'sage':
       return {
-        ring: 'bg-[#EBF3EE] dark:bg-[#182920] border-[#3D6B4F] dark:border-[#6BA37F] text-[#2E543D] dark:text-[#7AB88F]',
-        bar: 'bg-[#3D6B4F] dark:bg-[#6BA37F]',
-        label: 'text-[#2E543D] dark:text-[#7AB88F]',
+        ring: 'bg-q12-success-soft border-q12-success text-q12-success',
+        bar: 'bg-q12-success',
+        label: 'text-q12-success',
       };
     case 'amber':
       return {
-        ring: 'bg-[#FAF0D7] dark:bg-[#2D2312] border-[#C78D20] text-[#8B5D11] dark:text-[#E8BA62]',
-        bar: 'bg-[#C78D20]',
-        label: 'text-[#8B5D11] dark:text-[#E8BA62]',
+        ring: 'bg-q12-amber-soft border-q12-amber-border text-q12-amber',
+        bar: 'bg-q12-amber-border',
+        label: 'text-q12-amber',
       };
     case 'slate':
       return {
-        ring: 'bg-[#EAE4D7] dark:bg-[#2A2520] border-[#1E1B18] dark:border-[#F5F2EB]/40 text-[#1E1B18] dark:text-[#F5F2EB]',
-        bar: 'bg-[#1E1B18] dark:bg-[#F5F2EB]',
-        label: 'text-[#1E1B18] dark:text-[#F5F2EB]',
+        ring: 'bg-q12-elevated border-q12-ink/50 text-q12-ink',
+        bar: 'bg-q12-ink',
+        label: 'text-q12-ink',
       };
     case 'terracotta':
     default:
       return {
-        ring: 'bg-[#F9ECE8] dark:bg-[#D4785E]/15 border-[#A64B33] dark:border-[#D4785E] text-[#A64B33] dark:text-[#D4785E]',
-        bar: 'bg-[#A64B33] dark:bg-[#D4785E]',
-        label: 'text-[#A64B33] dark:text-[#D4785E]',
+        ring: 'bg-q12-accent-soft border-q12-accent text-q12-accent',
+        bar: 'bg-q12-accent',
+        label: 'text-q12-accent',
       };
   }
 }
@@ -118,26 +118,26 @@ export function AchievementsTriggerCard({
         whileHover={{y: -2}}
         whileTap={{scale: 0.985}}
         transition={APPLE_SPRING}
-        className="w-full text-left group bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] hover:border-[#A64B33] dark:hover:border-[#D4785E] rounded-3xl p-5 sm:p-6 shadow-[0_8px_30px_rgba(30,27,24,0.04)] transition-colors apple-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A64B33]"
+        className="w-full text-left group bg-q12-surface border border-q12-border hover:border-q12-accent q12-card-radius p-5 sm:p-6 transition-colors apple-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-q12-accent"
       >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
           {/* Left: Kicker, Title & Live Summary */}
           <div className="space-y-1.5 min-w-0">
-            <p className="text-xs font-mono uppercase tracking-[0.14em] text-[#A64B33] dark:text-[#D4785E]">
+            <p className="text-xs font-mono uppercase tracking-[0.14em] text-q12-accent">
               Milestones &amp; Badges
             </p>
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <h2
                 id="overview-achievements-heading"
-                className="text-xl sm:text-2xl font-semibold tracking-tight text-[#1E1B18] dark:text-[#F5F2EB]"
+                className="text-xl sm:text-2xl font-semibold tracking-tight text-q12-ink"
               >
                 My Achievements
               </h2>
-              <span className="text-xs font-mono tabular-nums text-[#787066] dark:text-[#9C9387]">
+              <span className="text-xs font-mono tabular-nums text-q12-muted">
                 {unlockedCount} / {totalBadges} Unlocked
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-[#575048] dark:text-[#CBC3B6]">
+            <p className="text-xs sm:text-sm text-q12-secondary">
               Today&apos;s sprint: {stats.todayChaptersCount}/3 chapters (Quick Learner) ·{' '}
               {stats.bestExamPercentage > 90
                 ? 'Exam Ready (>90%) unlocked'
@@ -154,7 +154,7 @@ export function AchievementsTriggerCard({
                   <span
                     key={item.definition.id}
                     title={item.definition.title}
-                    className={`w-8 h-8 rounded-full border-2 border-[#FAF8F3] dark:border-[#1E1B18] flex items-center justify-center ring-1 ring-[#DDD6C7] dark:ring-[#332E28] ${seal.ring}`}
+                    className={`w-8 h-8 rounded-full border-2 border-q12-surface flex items-center justify-center ring-1 ring-q12-border ${seal.ring}`}
                   >
                     {getBadgeIcon(item.definition.id, 'w-3.5 h-3.5')}
                   </span>
@@ -162,7 +162,7 @@ export function AchievementsTriggerCard({
               })}
             </div>
 
-            <span className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#FAF8F3] dark:text-[#1E1B18] group-hover:bg-[#A64B33] dark:group-hover:bg-[#D4785E] group-hover:text-[#FAF8F3] dark:group-hover:text-[#161412] transition-colors whitespace-nowrap shrink-0">
+            <span className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold q12-control-radius bg-q12-btn text-q12-btn-ink group-hover:bg-q12-accent group-hover:text-q12-accent-ink transition-colors whitespace-nowrap shrink-0">
               <span>View Achievements</span>
               <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
             </span>
@@ -237,7 +237,7 @@ export function AchievementsModal({
               exit={{opacity: 0}}
               transition={{duration: 0.2}}
               onClick={onClose}
-              className="fixed inset-0 bg-black/75 backdrop-blur-xs"
+              className="fixed inset-0 bg-q12-overlay backdrop-blur-xs"
               aria-hidden="true"
             />
 
@@ -247,21 +247,21 @@ export function AchievementsModal({
             animate={{opacity: 1, y: 0, scale: 1}}
             exit={{opacity: 0, y: 12, scale: 0.98}}
             transition={APPLE_SPRING}
-            className="relative z-10 w-full max-w-[1040px] max-h-[90vh] flex flex-col overflow-hidden rounded-3xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#161412] text-[#1E1B18] dark:text-[#F5F2EB] shadow-2xl"
+            className="relative z-10 w-full max-w-[1040px] max-h-[90vh] flex flex-col overflow-hidden q12-card-radius border border-q12-border bg-q12-canvas text-q12-ink shadow-2xl"
           >
             {/* Header */}
-            <div className="px-5 sm:px-7 py-4 border-b border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] flex items-center justify-between gap-4 shrink-0">
+            <div className="px-5 sm:px-7 py-4 border-b border-q12-border bg-q12-surface flex items-center justify-between gap-4 shrink-0">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-full border border-[#A64B33] dark:border-[#D4785E] bg-[#F9ECE8] dark:bg-[#D4785E]/15 text-[#A64B33] dark:text-[#D4785E] flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-full border border-q12-accent bg-q12-accent-soft text-q12-accent flex items-center justify-center shrink-0">
                   <Trophy className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#A64B33] dark:text-[#D4785E]">
+                  <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-q12-accent">
                     Milestones &amp; Badges
                   </p>
                   <h2
                     id="achievements-modal-title"
-                    className="text-lg sm:text-xl font-semibold tracking-tight text-[#1E1B18] dark:text-[#F5F2EB] truncate"
+                    className="text-lg sm:text-xl font-semibold tracking-tight text-q12-ink truncate"
                   >
                     My Achievements · {unlockedCount} / {totalBadges}
                   </h2>
@@ -276,7 +276,7 @@ export function AchievementsModal({
                       onClose();
                       onOpenThreeLab();
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-[#A64B33]/40 dark:border-[#D4785E]/40 bg-[#F9ECE8] dark:bg-[#D4785E]/15 text-[#A64B33] dark:text-[#D4785E] hover:bg-[#A64B33] dark:hover:bg-[#D4785E] hover:text-[#FAF8F3] dark:hover:text-[#161412] transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold q12-control-radius border border-q12-accent/40 bg-q12-accent-soft text-q12-accent hover:bg-q12-accent hover:text-q12-accent-ink transition-colors"
                   >
                     <Box className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
                     <span className="hidden sm:inline">Inspect 3D Trophy</span>
@@ -287,7 +287,7 @@ export function AchievementsModal({
                   type="button"
                   onClick={onClose}
                   aria-label="Close achievements interface"
-                  className="w-9 h-9 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-[#575048] dark:text-[#CBC3B6] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] flex items-center justify-center shrink-0 transition-colors"
+                  className="w-9 h-9 q12-control-radius border border-q12-border bg-q12-subtle text-q12-secondary hover:text-q12-ink flex items-center justify-center shrink-0 transition-colors"
                 >
                   <X className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
                 </button>
@@ -297,46 +297,46 @@ export function AchievementsModal({
             {/* Scrollable Body */}
             <div className="flex-1 overflow-y-auto p-5 sm:p-7 space-y-6">
               {/* Summary Strip + Segmented Filter Tabs */}
-              <div className="bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-3xl p-5 space-y-5">
+              <div className="bg-q12-surface border border-q12-border q12-card-radius p-5 space-y-5 apple-surface">
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 items-center">
                   <div>
-                    <p className="text-xs text-[#787066] dark:text-[#9C9387]">
+                    <p className="text-xs text-q12-muted">
                       Badges Unlocked
                     </p>
-                    <p className="mt-1 text-2xl font-semibold font-mono tabular-nums text-[#1E1B18] dark:text-[#F5F2EB]">
+                    <p className="mt-1 text-2xl font-semibold font-mono tabular-nums text-q12-ink">
                       <AnimatedNumber value={unlockedCount} /> / {totalBadges}
                     </p>
-                    <p className="mt-0.5 text-xs font-mono tabular-nums text-[#787066] dark:text-[#9C9387]">
+                    <p className="mt-0.5 text-xs font-mono tabular-nums text-q12-muted">
                       <AnimatedNumber value={masteryPct} suffix="%" /> complete
                     </p>
                   </div>
 
                   <div>
-                    <p className="text-xs text-[#787066] dark:text-[#9C9387]">
+                    <p className="text-xs text-q12-muted">
                       Today&apos;s Chapter Sprint
                     </p>
-                    <p className="mt-1 text-2xl font-semibold font-mono tabular-nums text-[#1E1B18] dark:text-[#F5F2EB]">
+                    <p className="mt-1 text-2xl font-semibold font-mono tabular-nums text-q12-ink">
                       <AnimatedNumber value={stats.todayChaptersCount} />
-                      <span className="text-sm font-normal text-[#787066] dark:text-[#9C9387]">
+                      <span className="text-sm font-normal text-q12-muted">
                         {' '}
                         / 3
                       </span>
                     </p>
-                    <p className="mt-0.5 text-xs font-mono tabular-nums text-[#787066] dark:text-[#9C9387]">
+                    <p className="mt-0.5 text-xs font-mono tabular-nums text-q12-muted">
                       Best day: {stats.maxDailyChaptersCount} chapters
                     </p>
                   </div>
 
                   <div>
-                    <p className="text-xs text-[#787066] dark:text-[#9C9387]">
+                    <p className="text-xs text-q12-muted">
                       Top Sample Paper
                     </p>
-                    <p className="mt-1 text-2xl font-semibold font-mono tabular-nums text-[#1E1B18] dark:text-[#F5F2EB]">
+                    <p className="mt-1 text-2xl font-semibold font-mono tabular-nums text-q12-ink">
                       {stats.papersAttemptedCount > 0
                         ? `${Math.round(stats.bestExamPercentage * 10) / 10}%`
                         : '—'}
                     </p>
-                    <p className="mt-0.5 text-xs text-[#787066] dark:text-[#9C9387]">
+                    <p className="mt-0.5 text-xs text-q12-muted">
                       {stats.bestExamPercentage > 90
                         ? 'Exam Ready (>90%) cleared'
                         : 'Score >90% for Exam Ready'}
@@ -344,12 +344,12 @@ export function AchievementsModal({
                   </div>
 
                   <div>
-                    <p className="text-xs text-[#787066] dark:text-[#9C9387]">
+                    <p className="text-xs text-q12-muted">
                       Closest Next Badge
                     </p>
                     {nextToUnlock ? (
                       <>
-                        <p className="mt-1 text-sm font-semibold text-[#1E1B18] dark:text-[#F5F2EB] truncate">
+                        <p className="mt-1 text-sm font-semibold text-q12-ink truncate">
                           {nextToUnlock.definition.title}
                         </p>
                         <button
@@ -357,7 +357,7 @@ export function AchievementsModal({
                           onClick={() =>
                             handleGoToTarget(nextToUnlock.definition.actionTarget)
                           }
-                          className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#A64B33] dark:text-[#D4785E] hover:underline whitespace-nowrap"
+                          className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-q12-accent hover:underline whitespace-nowrap"
                         >
                           <span>{nextToUnlock.definition.actionLabel}</span>
                           <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -365,10 +365,10 @@ export function AchievementsModal({
                       </>
                     ) : (
                       <>
-                        <p className="mt-1 text-sm font-semibold text-[#3D6B4F] dark:text-[#7AB88F]">
+                        <p className="mt-1 text-sm font-semibold text-q12-success">
                           All 9 Badges Earned
                         </p>
-                        <p className="mt-0.5 text-xs text-[#787066] dark:text-[#9C9387]">
+                        <p className="mt-0.5 text-xs text-q12-muted">
                           Full Class 12 honour roll complete
                         </p>
                       </>
@@ -376,14 +376,14 @@ export function AchievementsModal({
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-[#DDD6C7] dark:border-[#332E28] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="pt-4 border-t border-q12-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex-1 min-w-0">
-                    <div className="h-1.5 w-full bg-[#EAE4D7] dark:bg-[#2A2520] rounded-full overflow-hidden">
+                    <div className="h-1.5 w-full bg-q12-elevated rounded-full overflow-hidden">
                       <motion.div
                         initial={false}
                         animate={{scaleX: masteryPct / 100}}
                         transition={{type: 'spring', stiffness: 120, damping: 20}}
-                        className="h-full w-full origin-left rounded-full bg-[#A64B33] dark:bg-[#D4785E]"
+                        className="h-full w-full origin-left rounded-full bg-q12-accent"
                       />
                     </div>
                   </div>
@@ -405,8 +405,8 @@ export function AchievementsModal({
 
               {/* Badges Grid */}
               {visibleBadges.length === 0 ? (
-                <div className="bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-3xl p-8 text-center">
-                  <p className="text-sm font-medium text-[#1E1B18] dark:text-[#F5F2EB]">
+                <div className="bg-q12-surface border border-q12-border q12-card-radius p-8 text-center">
+                  <p className="text-sm font-medium text-q12-ink">
                     {filter === 'unlocked'
                       ? 'No badges unlocked yet — complete a chapter or submit a sample paper to earn your first seal.'
                       : 'Every single badge is unlocked — your Quadra 12 honour roll is complete.'}
@@ -414,7 +414,7 @@ export function AchievementsModal({
                   <button
                     type="button"
                     onClick={() => setFilter('all')}
-                    className="mt-3 px-4 py-2 text-xs font-semibold rounded-xl border border-[#DDD6C7] dark:border-[#332E28] text-[#1E1B18] dark:text-[#F5F2EB] hover:border-[#A64B33] dark:hover:border-[#D4785E] transition-colors whitespace-nowrap"
+                    className="mt-3 px-4 py-2 text-xs font-semibold q12-control-radius border border-q12-border text-q12-ink hover:border-q12-accent transition-colors whitespace-nowrap"
                   >
                     Show all {totalBadges} badges
                   </button>
@@ -436,21 +436,21 @@ export function AchievementsModal({
                           delay: Math.min(idx * 0.025, 0.18),
                           ease: APPLE_EASE,
                         }}
-                        className={`rounded-3xl border p-4 sm:p-5 flex flex-col justify-between gap-4 transition-colors ${
+                        className={`q12-card-radius border p-4 sm:p-5 flex flex-col justify-between gap-4 transition-colors apple-surface ${
                           unlocked
-                            ? 'bg-[#FAF8F3] dark:bg-[#1E1B18] border-[#A64B33]/45 dark:border-[#D4785E]/45 shadow-[0_8px_30px_rgba(30,27,24,0.04)]'
-                            : 'bg-[#FAF8F3]/75 dark:bg-[#1E1B18]/75 border-[#DDD6C7] dark:border-[#332E28]'
+                            ? 'bg-q12-surface border-q12-accent/45'
+                            : 'bg-q12-surface/80 border-q12-border'
                         }`}
                       >
                         <div className="space-y-2.5">
                           <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0">
-                              <div className="flex items-center gap-1.5 text-[11px] font-mono text-[#787066] dark:text-[#9C9387]">
+                              <div className="flex items-center gap-1.5 text-[11px] font-mono text-q12-muted">
                                 <span>{definition.category}</span>
                                 <span aria-hidden="true">·</span>
                                 <span>{definition.tierLabel}</span>
                               </div>
-                              <h3 className="mt-1 text-base font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
+                              <h3 className="mt-1 text-base font-semibold text-q12-ink">
                                 {definition.title}
                               </h3>
                             </div>
@@ -462,14 +462,14 @@ export function AchievementsModal({
                             </div>
                           </div>
 
-                          <p className="text-xs leading-relaxed text-[#575048] dark:text-[#CBC3B6]">
+                          <p className="text-xs leading-relaxed text-q12-secondary">
                             {definition.description}
                           </p>
                         </div>
 
-                        <div className="space-y-2.5 pt-3 border-t border-[#DDD6C7] dark:border-[#332E28]">
+                        <div className="space-y-2.5 pt-3 border-t border-q12-border">
                           <div className="flex items-center justify-between gap-2 text-[11px] font-mono tabular-nums">
-                            <span className="text-[#575048] dark:text-[#CBC3B6] truncate">
+                            <span className="text-q12-secondary truncate">
                               {progressText}
                             </span>
                             <span className={`font-semibold shrink-0 ${seal.label}`}>
@@ -477,7 +477,7 @@ export function AchievementsModal({
                             </span>
                           </div>
 
-                          <div className="h-1.5 w-full bg-[#EAE4D7] dark:bg-[#2A2520] rounded-full overflow-hidden">
+                          <div className="h-1.5 w-full bg-q12-elevated rounded-full overflow-hidden">
                             <motion.div
                               initial={false}
                               animate={{scaleX: percent / 100}}
@@ -499,7 +499,7 @@ export function AchievementsModal({
                                 <span>Unlocked {formatUnlockDate(unlockedAt)}</span>
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1.5 text-[#787066] dark:text-[#9C9387]">
+                              <span className="inline-flex items-center gap-1.5 text-q12-muted">
                                 <Lock
                                   className="w-3.5 h-3.5 shrink-0"
                                   strokeWidth={1.5}
@@ -515,7 +515,7 @@ export function AchievementsModal({
                                 onClick={() =>
                                   handleGoToTarget(definition.actionTarget)
                                 }
-                                className="inline-flex items-center gap-1 font-semibold text-[#A64B33] dark:text-[#D4785E] hover:underline whitespace-nowrap shrink-0"
+                                className="inline-flex items-center gap-1 font-semibold text-q12-accent hover:underline whitespace-nowrap shrink-0"
                               >
                                 <span>Go</span>
                                 <ArrowUpRight

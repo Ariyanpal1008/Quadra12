@@ -1,10 +1,172 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
-  --font-display: "Playfair Display", Georgia, Cambria, "Times New Roman", Times, serif;
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+/* =========================================================================
+   Quadra 12 — Warm Heritage Design Token System
+   Light: Parchment #F5F2EB / #FAF8F3 / #1E1B18 / Terracotta #A64B33
+   Dark: Deep Espresso #161412 / #1E1B18 / #F5F2EB / Warm Rust #D4785E
+   ========================================================================= */
+:root {
+  --q12-canvas: #F5F2EB;
+  --q12-surface: #FAF8F3;
+  --q12-surface-subtle: #F2EDE2;
+  --q12-surface-elevated: #ECE6D9;
+  --q12-surface-alt: #E8E2D5;
+  --q12-ink: #1E1B18;
+  --q12-ink-secondary: #575048;
+  --q12-ink-muted: #787066;
+  --q12-border: #DDD6C7;
+  --q12-border-strong: #C9C1B2;
+  --q12-accent: #A64B33;
+  --q12-accent-hover: #8D3E29;
+  --q12-accent-soft: #F9ECE8;
+  --q12-accent-ink: #FAF8F3;
+  --q12-success: #3D6B4F;
+  --q12-success-soft: #EBF3EE;
+  --q12-error: #B93829;
+  --q12-error-soft: #FCECEB;
+  --q12-btn-bg: #1E1B18;
+  --q12-btn-ink: #F5F2EB;
+  --q12-btn-hover: #332E28;
+  --q12-overlay: rgba(22, 20, 18, 0.72);
+
+  --q12-font-display: "Playfair Display", Georgia, Cambria, "Times New Roman", Times, serif;
+  --q12-font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --q12-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --q12-radius-card: 20px;
+  --q12-radius-control: 12px;
+  --q12-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 2px rgba(30, 27, 24, 0.04), 0 8px 24px -12px rgba(30, 27, 24, 0.08);
+  --q12-card-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 4px 10px rgba(30, 27, 24, 0.05), 0 20px 40px -18px rgba(30, 27, 24, 0.14);
+  --q12-orb-display: block;
+
+  --q12-bar-bg: rgba(250, 248, 243, 0.96);
+  --q12-bar-border: rgba(30, 27, 24, 0.08);
+  --q12-pill-bg: #FAF8F3;
+  --q12-pill-border: #DDD6C7;
+  --q12-pill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 3px rgba(30, 27, 24, 0.08);
+  --q12-menu-bg: rgba(250, 248, 245, 0.68);
+  --q12-menu-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 20px 48px -12px rgba(30, 27, 24, 0.22);
+
+  --q12-tile-top-a: #2A2520;
+  --q12-tile-top-b: #1E1B18;
+  --q12-tile-bot-a: #1B1815;
+  --q12-tile-bot-b: #141210;
+  --q12-tile-urgent-top-a: #3B211A;
+  --q12-tile-urgent-top-b: #2B1712;
+  --q12-tile-urgent-bot-a: #281510;
+  --q12-tile-urgent-bot-b: #1C0E0A;
+  --q12-tile-border: rgba(245, 242, 235, 0.12);
+  --q12-tile-urgent-border: rgba(212, 120, 94, 0.7);
+  --q12-tile-hinge: #332E28;
+  --q12-tile-urgent-hinge: #D4785E;
+  --q12-tile-frame: #1A1714;
+  --q12-tile-urgent-frame: #281510;
+  --q12-tile-deck: #12100E;
+  --q12-tile-urgent-deck: #1D110D;
+  --q12-tile-ink: #FAF8F3;
+
+  --q12-amber: #8C5A12;
+  --q12-amber-soft: #FBF3E4;
+  --q12-amber-border: #B7791F;
+
+  --q12-banner-bg: #1E1B18;
+  --q12-banner-border: #332E28;
+  --q12-banner-ink: #F5F2EB;
+  --q12-banner-muted: #CBC3B6;
+  --q12-banner-accent: #D4785E;
+  --q12-banner-btn-bg: #F5F2EB;
+  --q12-banner-btn-ink: #1E1B18;
+  --q12-banner-btn-hover: #E8E2D5;
+}
+
+html.dark {
+  --q12-canvas: #161412;
+  --q12-surface: #1E1B18;
+  --q12-surface-subtle: #24201C;
+  --q12-surface-elevated: #2A2520;
+  --q12-surface-alt: #332E28;
+  --q12-ink: #F5F2EB;
+  --q12-ink-secondary: #CBC3B6;
+  --q12-ink-muted: #9C9387;
+  --q12-border: #332E28;
+  --q12-border-strong: #4A423A;
+  --q12-accent: #D4785E;
+  --q12-accent-hover: #E38A71;
+  --q12-accent-soft: rgba(212, 120, 94, 0.15);
+  --q12-accent-ink: #161412;
+  --q12-success: #7AB88F;
+  --q12-success-soft: #182920;
+  --q12-error: #E57D71;
+  --q12-error-soft: rgba(229, 125, 113, 0.15);
+  --q12-btn-bg: #F5F2EB;
+  --q12-btn-ink: #1E1B18;
+  --q12-btn-hover: #E8E2D5;
+  --q12-overlay: rgba(22, 20, 18, 0.78);
+
+  --q12-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 6px rgba(0, 0, 0, 0.28), 0 14px 32px -16px rgba(0, 0, 0, 0.48);
+  --q12-card-shadow-hover: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 6px 14px rgba(0, 0, 0, 0.34), 0 22px 44px -16px rgba(0, 0, 0, 0.62);
+
+  --q12-bar-bg: rgba(22, 20, 18, 0.96);
+  --q12-bar-border: rgba(245, 242, 235, 0.08);
+  --q12-pill-bg: #2A2520;
+  --q12-pill-border: #3D372F;
+  --q12-pill-shadow: inset 0 1px 0 rgba(245, 242, 235, 0.06), 0 2px 6px rgba(0, 0, 0, 0.35);
+  --q12-menu-bg: rgba(28, 25, 22, 0.72);
+  --q12-menu-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 56px -12px rgba(0, 0, 0, 0.68);
+
+  --q12-amber: #E6B17A;
+  --q12-amber-soft: #2D2416;
+  --q12-amber-border: #E6B17A;
+
+  --q12-banner-bg: #24201C;
+  --q12-banner-border: #332E28;
+  --q12-banner-ink: #F5F2EB;
+  --q12-banner-muted: #CBC3B6;
+  --q12-banner-accent: #D4785E;
+  --q12-banner-btn-bg: #F5F2EB;
+  --q12-banner-btn-ink: #1E1B18;
+  --q12-banner-btn-hover: #E8E2D5;
+}
+
+@theme inline {
+  --font-display: var(--q12-font-display);
+  --font-sans: var(--q12-font-sans);
+  --font-mono: var(--q12-font-mono);
+
+  --color-q12-canvas: var(--q12-canvas);
+  --color-q12-surface: var(--q12-surface);
+  --color-q12-subtle: var(--q12-surface-subtle);
+  --color-q12-elevated: var(--q12-surface-elevated);
+  --color-q12-alt: var(--q12-surface-alt);
+  --color-q12-ink: var(--q12-ink);
+  --color-q12-secondary: var(--q12-ink-secondary);
+  --color-q12-muted: var(--q12-ink-muted);
+  --color-q12-border: var(--q12-border);
+  --color-q12-border-strong: var(--q12-border-strong);
+  --color-q12-accent: var(--q12-accent);
+  --color-q12-accent-hover: var(--q12-accent-hover);
+  --color-q12-accent-soft: var(--q12-accent-soft);
+  --color-q12-accent-ink: var(--q12-accent-ink);
+  --color-q12-success: var(--q12-success);
+  --color-q12-success-soft: var(--q12-success-soft);
+  --color-q12-error: var(--q12-error);
+  --color-q12-error-soft: var(--q12-error-soft);
+  --color-q12-btn: var(--q12-btn-bg);
+  --color-q12-btn-ink: var(--q12-btn-ink);
+  --color-q12-btn-hover: var(--q12-btn-hover);
+  --color-q12-overlay: var(--q12-overlay);
+  --color-q12-amber: var(--q12-amber);
+  --color-q12-amber-soft: var(--q12-amber-soft);
+  --color-q12-amber-border: var(--q12-amber-border);
+  --color-q12-banner-bg: var(--q12-banner-bg);
+  --color-q12-banner-border: var(--q12-banner-border);
+  --color-q12-banner-ink: var(--q12-banner-ink);
+  --color-q12-banner-muted: var(--q12-banner-muted);
+  --color-q12-banner-accent: var(--q12-banner-accent);
+  --color-q12-banner-btn: var(--q12-banner-btn-bg);
+  --color-q12-banner-btn-ink: var(--q12-banner-btn-ink);
+  --color-q12-banner-btn-hover: var(--q12-banner-btn-hover);
 }
 
 @layer base {
@@ -21,6 +183,8 @@
 
   body {
     font-family: var(--font-sans);
+    background-color: var(--q12-canvas);
+    color: var(--q12-ink);
   }
 
   h1, h2, h3, h4 {
@@ -33,78 +197,27 @@
 }
 
 .apple-glass-bar {
-  background-color: #FAF8F3;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(30, 27, 24, 0.08);
-}
-
-@supports ((-webkit-backdrop-filter: none) or (backdrop-filter: none)) {
-  .apple-glass-bar {
-    background-color: rgba(250, 248, 243, 0.96);
-  }
-}
-
-.dark .apple-glass-bar {
-  background-color: #161412;
-  border-bottom: 1px solid rgba(245, 242, 235, 0.08);
-}
-
-@supports ((-webkit-backdrop-filter: none) or (backdrop-filter: none)) {
-  .dark .apple-glass-bar {
-    background-color: rgba(22, 20, 18, 0.96);
-  }
+  background-color: var(--q12-bar-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--q12-bar-border);
 }
 
 .liquid-glass-pill {
-  background-color: #FAF8F3;
-  border: 1px solid #DDD6C7;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.8),
-    0 1px 3px rgba(30, 27, 24, 0.08);
-}
-
-.dark .liquid-glass-pill {
-  background-color: #2A2520;
-  border: 1px solid #3D372F;
-  box-shadow:
-    inset 0 1px 0 rgba(245, 242, 235, 0.06),
-    0 2px 6px rgba(0, 0, 0, 0.35);
+  background-color: var(--q12-pill-bg);
+  border: 1px solid var(--q12-pill-border);
+  box-shadow: var(--q12-pill-shadow);
 }
 
 .apple-glass-menu {
-  background-color: rgba(250, 248, 245, 0.9);
+  background-color: var(--q12-menu-bg);
   backdrop-filter: blur(22px) saturate(165%);
   -webkit-backdrop-filter: blur(22px) saturate(165%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.8),
-    0 20px 48px -12px rgba(30, 27, 24, 0.22);
-}
-
-@supports ((-webkit-backdrop-filter: none) or (backdrop-filter: none)) {
-  .apple-glass-menu {
-    background-color: rgba(250, 248, 245, 0.64);
-  }
-}
-
-.dark .apple-glass-menu {
-  background-color: rgba(28, 25, 22, 0.92);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 24px 56px -12px rgba(0, 0, 0, 0.68);
-}
-
-@supports ((-webkit-backdrop-filter: none) or (backdrop-filter: none)) {
-  .dark .apple-glass-menu {
-    background-color: rgba(28, 25, 22, 0.66);
-  }
+  box-shadow: var(--q12-menu-shadow);
 }
 
 .apple-surface {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.7),
-    0 1px 2px rgba(30, 27, 24, 0.04),
-    0 8px 24px -12px rgba(30, 27, 24, 0.08);
+  box-shadow: var(--q12-card-shadow);
   transition:
     transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1),
@@ -113,24 +226,19 @@
 }
 
 .apple-surface:hover {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 4px 10px rgba(30, 27, 24, 0.05),
-    0 20px 40px -18px rgba(30, 27, 24, 0.14);
+  box-shadow: var(--q12-card-shadow-hover);
 }
 
-.dark .apple-surface {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 2px 6px rgba(0,0,0,0.28),
-    0 14px 32px -16px rgba(0,0,0,0.48);
+.q12-card-radius {
+  border-radius: var(--q12-radius-card);
 }
 
-.dark .apple-surface:hover {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 6px 14px rgba(0,0,0,0.34),
-    0 22px 44px -16px rgba(0,0,0,0.62);
+.q12-control-radius {
+  border-radius: var(--q12-radius-control);
+}
+
+.q12-ambient-orb {
+  display: var(--q12-orb-display);
 }
 
 @keyframes ambient-drift {
@@ -145,6 +253,7 @@
 }
 
 .apple-ambient-orb {
+  display: var(--q12-orb-display);
   animation: ambient-drift 14s cubic-bezier(0.37, 0, 0.63, 1) infinite;
   will-change: transform, opacity;
   pointer-events: none;
@@ -293,6 +402,18 @@ html.is-deep-link #root > * {
 
 .exam-pdf-diagram-wrap svg {
   color: #1E1B18 !important;
+}
+
+/* Light-paper container for dark-ink SVG ExamDiagram plates even in Dark Mode */
+.exam-diagram-plate {
+  background-color: #FAF8F3;
+  border-color: #DDD6C7;
+  color: #1E1B18;
+}
+
+.exam-diagram-caption {
+  border-color: #DDD6C7;
+  color: #575048;
 }
 
 /* Realistic Mechanical Split-Flap / Paper-Turning Clock Physics */

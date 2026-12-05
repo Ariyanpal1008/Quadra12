@@ -209,8 +209,9 @@ export function Quadra3DCanvas({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x161412);
-    scene.fog = new THREE.FogExp2(0x161412, 0.02);
+    const bgHex = 0x161412;
+    scene.background = new THREE.Color(bgHex);
+    scene.fog = new THREE.FogExp2(bgHex, 0.02);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envTarget = pmrem.fromScene(new RoomEnvironment(), 0.04);
@@ -241,7 +242,7 @@ export function Quadra3DCanvas({
     };
     controls.addEventListener('start', onControlsStart);
 
-    // Calibrated 4-Point Studio Rig (Warm Key, Cool Hemi, Blue Rim, Subtle Under-Bounce)
+    // Calibrated 4-Point Studio Rig
     const hemiLight = new THREE.HemisphereLight(0xf6efe6, 0x2a241e, 0.82);
     scene.add(hemiLight);
 
@@ -282,21 +283,22 @@ export function Quadra3DCanvas({
       floor.receiveShadow = true;
       studioGroup.add(floor);
 
+      const bezelMat = new THREE.MeshStandardMaterial({
+        color: 0x4b4238,
+        roughness: 0.38,
+        metalness: 0.72,
+      });
       const bezelRing = new THREE.Mesh(
         new THREE.TorusGeometry(7.2, 0.032, 16, 96),
-        new THREE.MeshStandardMaterial({
-          color: 0x4b4238,
-          roughness: 0.38,
-          metalness: 0.72,
-        }),
+        bezelMat,
       );
       bezelRing.rotation.x = Math.PI / 2;
       bezelRing.position.y = -1.795;
       studioGroup.add(bezelRing);
 
-      const grid = new THREE.GridHelper(13, 20, 0x564b3f, 0x2c2722);
-      grid.position.y = -1.788;
-      const gMats = Array.isArray(grid.material) ? grid.material : [grid.material];
+      const gridObj = new THREE.GridHelper(13, 20, 0x564b3f, 0x2c2722);
+      gridObj.position.y = -1.788;
+      const gMats = Array.isArray(gridObj.material) ? gridObj.material : [gridObj.material];
       gMats.forEach((gm) => {
         gm.transparent = true;
         gm.opacity = 0.42;
@@ -304,7 +306,7 @@ export function Quadra3DCanvas({
         gm.polygonOffsetFactor = -1;
         gm.polygonOffsetUnits = -1;
       });
-      studioGroup.add(grid);
+      studioGroup.add(gridObj);
     }
     const contactShadow = createRadialShadowDisc(5.6);
     studioGroup.add(contactShadow);
@@ -624,7 +626,7 @@ export function Quadra3DCanvas({
 
   if (webglError) {
     return (
-      <div className="h-[310px] sm:h-[380px] lg:h-[420px] w-full flex items-center justify-center rounded-lg bg-[#161412] text-[#F5F2EB] text-xs font-mono p-4 text-center">
+      <div className="h-[310px] sm:h-[380px] lg:h-[420px] w-full flex items-center justify-center q12-control-radius bg-q12-banner-bg text-q12-banner-ink text-xs font-mono p-4 text-center">
         {webglError}
       </div>
     );
@@ -634,15 +636,15 @@ export function Quadra3DCanvas({
     <div
       className={
         isExpanded
-          ? 'fixed inset-3 sm:inset-5 z-50 rounded-xl overflow-hidden bg-[#161412] border border-[#4A423A] shadow-2xl'
-          : 'relative h-[310px] sm:h-[380px] lg:h-[420px] w-full rounded-lg overflow-hidden bg-[#161412] border border-[#332E28]'
+          ? 'fixed inset-3 sm:inset-5 z-50 q12-card-radius overflow-hidden bg-q12-banner-bg border border-q12-banner-border shadow-2xl'
+          : 'relative h-[310px] sm:h-[380px] lg:h-[420px] w-full q12-control-radius overflow-hidden bg-q12-banner-bg border border-q12-banner-border'
       }
     >
       <div ref={mountRef} className="w-full h-full touch-none" />
 
       {/* Minimal Corner Controls (Zero backdrop-filter over WebGL) */}
       <div className="pointer-events-none absolute top-2.5 left-2.5 right-2.5 flex items-start justify-between gap-2">
-        <div className="px-2.5 py-1 rounded-md bg-[#181614]/90 border border-[#4A423A] text-[10px] sm:text-[11px] font-mono text-[#E8E2D5] max-w-[66%] leading-snug">
+        <div className="px-2.5 py-1 q12-control-radius bg-q12-banner-bg/90 border border-q12-banner-border text-[10px] sm:text-[11px] font-mono text-q12-banner-ink/90 max-w-[66%] leading-snug">
           {activeGrab
             ? 'Adjusting 3D Handle…'
             : stageHint
@@ -658,24 +660,24 @@ export function Quadra3DCanvas({
             onClick={() => {
               resetCamFlagRef.current = true;
             }}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#24201C] hover:bg-[#332E28] border border-[#4A423A] text-[10px] sm:text-[11px] font-mono text-[#F5F2EB] transition-colors shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 q12-control-radius bg-q12-banner-bg/90 hover:bg-q12-banner-border border border-q12-banner-border text-[10px] sm:text-[11px] font-mono text-q12-banner-ink transition-colors shrink-0 cursor-pointer"
             aria-label="Reset 3D Camera"
           >
-            <RotateCcw className="w-3 h-3 text-[#D4785E]" aria-hidden="true" />
+            <RotateCcw className="w-3 h-3 text-q12-banner-accent" aria-hidden="true" />
             <span className="hidden sm:inline">Reset Camera</span>
           </button>
 
           <button
             type="button"
             onClick={() => setIsExpanded((e) => !e)}
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#24201C] hover:bg-[#332E28] border border-[#4A423A] text-[10px] sm:text-[11px] font-mono text-[#F5F2EB] transition-colors shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1 px-2 py-1 q12-control-radius bg-q12-banner-bg/90 hover:bg-q12-banner-border border border-q12-banner-border text-[10px] sm:text-[11px] font-mono text-q12-banner-ink transition-colors shrink-0 cursor-pointer"
             aria-label={isExpanded ? 'Exit full 3D view' : 'Expand 3D view'}
             title={isExpanded ? 'Exit full 3D view (Esc)' : 'Expand 3D view'}
           >
             {isExpanded ? (
-              <Minimize2 className="w-3.5 h-3.5 text-[#D4785E]" aria-hidden="true" />
+              <Minimize2 className="w-3.5 h-3.5 text-q12-banner-accent" aria-hidden="true" />
             ) : (
-              <Maximize2 className="w-3.5 h-3.5 text-[#D4785E]" aria-hidden="true" />
+              <Maximize2 className="w-3.5 h-3.5 text-q12-banner-accent" aria-hidden="true" />
             )}
           </button>
         </div>

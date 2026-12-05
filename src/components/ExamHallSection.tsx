@@ -50,8 +50,12 @@ import {OmrExamView} from './exam/OmrExamView';
 import {PracticeModeView} from './exam/PracticeModeView';
 import {ExamResultView} from './exam/ExamResultView';
 import {ArchiveExamView} from './exam/ArchiveExamView';
-import {KineticScrambleText, LiquidGlassTabs} from './FluidPrimitives';
-import {APP_VERSION} from '../constants/version';
+import {
+  KineticScrambleText,
+  LiquidGlassTabs,
+  ScrollRevealBand,
+  ScrollStaggerCard,
+} from './FluidPrimitives';
 import {useRegisterBackLayer} from '../hooks/useNavigationHistory';
 
 interface ExamAttemptSummary {
@@ -374,20 +378,20 @@ export function ExamHallSection({
   return (
     <section aria-labelledby="exam-hall-heading" className="space-y-8">
       {/* Top Mode & Student Profile Control Panel */}
-      <div className="bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-3xl p-6 sm:p-8 space-y-6 shadow-[0_8px_30px_rgba(30,27,24,0.04)] dark:shadow-none">
+      <div className="bg-q12-surface border border-q12-border q12-card-radius p-6 sm:p-8 space-y-6 apple-surface">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div>
-            <div className="flex items-center gap-3 text-xs font-mono uppercase tracking-[0.12em] text-[#A64B33] dark:text-[#D4785E]">
-              <span className="w-2 h-2 rounded-full bg-[#A64B33] dark:bg-[#D4785E] animate-pulse shrink-0" aria-hidden="true" />
-              <span>Quadra 12 · v{APP_VERSION} Verified OMR, Practice Mode &amp; SQP Archive</span>
+            <div className="flex items-center gap-3 text-xs font-mono uppercase tracking-[0.12em] text-q12-accent">
+              <span className="w-2 h-2 rounded-full bg-q12-accent animate-pulse shrink-0" aria-hidden="true" />
+              <span>Quadra 12 · Verified OMR, Practice Mode &amp; SQP Archive</span>
             </div>
             <h1
               id="exam-hall-heading"
-              className="mt-2.5 text-2xl sm:text-3xl font-bold tracking-tight text-[#1E1B18] dark:text-[#F5F2EB]"
+              className="mt-2.5 text-2xl sm:text-3xl font-bold tracking-tight text-q12-ink"
             >
               <KineticScrambleText text="Examination" accentTail="Hall." />
             </h1>
-            <p className="mt-2 text-sm text-[#575048] dark:text-[#CBC3B6] max-w-[68ch]">
+            <p className="mt-2 text-sm text-q12-secondary max-w-[68ch]">
               Attempt human-approved OMR Main Sheets with deterministic scoring, drill 720
               chapter-tagged PCMB questions in Practice Mode, or inspect the read-only 2026–27
               CBSE SQP Archive. Every submitted attempt unlocks full solutions, Study Libraries,
@@ -396,16 +400,16 @@ export function ExamHallSection({
           </div>
 
           {/* Active Student Profile Selector */}
-          <div className="p-4 rounded-2xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] space-y-2.5 shrink-0 min-w-[260px]">
+          <div className="p-4 q12-card-radius border border-q12-border bg-q12-subtle space-y-2.5 shrink-0 min-w-[260px]">
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="inline-flex items-center gap-1.5 font-medium text-[#575048] dark:text-[#CBC3B6]">
-                <Users className="w-3.5 h-3.5 text-[#A64B33] dark:text-[#D4785E]" strokeWidth={1.5} />
+              <span className="inline-flex items-center gap-1.5 font-medium text-q12-secondary">
+                <Users className="w-3.5 h-3.5 text-q12-accent" strokeWidth={1.5} />
                 <span>Active Student Profile</span>
               </span>
               <button
                 type="button"
                 onClick={() => setCreatingProfile((prev) => !prev)}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#A64B33] dark:text-[#D4785E] hover:underline"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-q12-accent hover:underline"
               >
                 <UserPlus className="w-3 h-3" strokeWidth={1.5} />
                 <span>New Profile</span>
@@ -416,7 +420,7 @@ export function ExamHallSection({
               value={activeProfileId}
               aria-label="Select Student Profile"
               onChange={(e) => handleSwitchProfile(e.target.value)}
-              className="w-full px-3 py-2 text-xs font-medium rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] text-[#1E1B18] dark:text-[#F5F2EB]"
+              className="w-full px-3 py-2 text-xs font-medium q12-control-radius border border-q12-border bg-q12-surface text-q12-ink"
             >
               {profiles.map((prof) => (
                 <option key={prof.id} value={prof.id}>
@@ -432,12 +436,12 @@ export function ExamHallSection({
                   value={newProfileName}
                   onChange={(e) => setNewProfileName(e.target.value)}
                   placeholder="Student name..."
-                  className="flex-1 px-2.5 py-1.5 text-xs rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] text-[#1E1B18] dark:text-[#F5F2EB] placeholder:text-[#787066]"
+                  className="flex-1 px-2.5 py-1.5 text-xs q12-control-radius border border-q12-border bg-q12-surface text-q12-ink placeholder:text-q12-muted"
                 />
                 <button
                   type="button"
                   onClick={handleCreateProfile}
-                  className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-[#A64B33] hover:bg-[#8D3E29] text-[#FAF8F3] dark:bg-[#D4785E] dark:hover:bg-[#E38A71] dark:text-[#161412]"
+                  className="px-3 py-1.5 text-xs font-semibold q12-control-radius bg-q12-accent hover:bg-q12-accent-hover text-q12-accent-ink transition-colors"
                 >
                   Add
                 </button>
@@ -447,7 +451,7 @@ export function ExamHallSection({
         </div>
 
         {/* 3 Mode Switcher Tabs via Liquid Glass */}
-        <div className="pt-4 border-t border-[#DDD6C7] dark:border-[#332E28] flex flex-wrap items-center justify-between gap-3">
+        <div className="pt-4 border-t border-q12-border flex flex-wrap items-center justify-between gap-3">
           <LiquidGlassTabs<ExamHallMode>
             layoutId="exam-hall-mode-tabs"
             ariaLabel="Examination Hall Modes"
@@ -516,10 +520,10 @@ export function ExamHallSection({
                       key={sub.id}
                       type="button"
                       onClick={() => setSelectedSubject(sub.id)}
-                      className={`flex flex-col justify-center text-left p-4 rounded-2xl border transition-all active:scale-[0.98] cursor-pointer ${
+                      className={`flex flex-col justify-center text-left p-4 q12-card-radius border transition-all active:scale-[0.98] cursor-pointer apple-surface ${
                         isActive
-                          ? 'bg-[#1E1B18] dark:bg-[#2A2520] border-[#A64B33] dark:border-[#D4785E] text-[#FAF8F3] shadow-[0_8px_24px_rgba(166,75,51,0.14)]'
-                          : 'bg-[#FAF8F3] dark:bg-[#1E1B18] border-[#DDD6C7] dark:border-[#332E28] hover:border-[#A64B33]/50 dark:hover:border-[#D4785E]/50 text-[#1E1B18] dark:text-[#F5F2EB]'
+                          ? 'bg-q12-accent-soft border-q12-accent text-q12-ink'
+                          : 'bg-q12-surface border-q12-border hover:border-q12-accent/50 text-q12-ink'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-1.5 sm:gap-2 min-w-0">
@@ -528,7 +532,7 @@ export function ExamHallSection({
                         </span>
                         <span
                           className={`text-[11px] sm:text-xs font-mono whitespace-nowrap shrink-0 tabular-nums ${
-                            isActive ? 'text-[#D4785E]' : 'text-[#787066] dark:text-[#9C9387]'
+                            isActive ? 'text-q12-accent font-semibold' : 'text-q12-muted'
                           }`}
                         >
                           {subCount} Papers
@@ -537,7 +541,7 @@ export function ExamHallSection({
                       {best && (
                         <p
                           className={`mt-1 text-xs font-mono tabular-nums ${
-                            isActive ? 'text-[#CBC3B6]' : 'text-[#787066] dark:text-[#9C9387]'
+                            isActive ? 'text-q12-secondary' : 'text-q12-muted'
                           }`}
                         >
                           Best: {best.score}/{best.totalMarks}
@@ -550,18 +554,16 @@ export function ExamHallSection({
 
               {/* Approved Exam Hall Main Sheets for Active Subject */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                {approvedPapers.map((paper) => (
-                  <article
-                    key={paper.id}
-                    className="bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-3xl p-6 flex flex-col justify-between gap-5 shadow-[0_8px_30px_rgba(30,27,24,0.04)] dark:shadow-none"
-                  >
+                {approvedPapers.map((paper, idx) => (
+                  <ScrollStaggerCard key={paper.id} delay={(idx % 2) * 0.06} hoverLift className="h-full">
+                    <article className="h-full bg-q12-surface border border-q12-border q12-card-radius p-6 flex flex-col justify-between gap-5 apple-surface">
                     <div className="space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-                        <span className="inline-flex items-center gap-1 text-[#3D6B4F] dark:text-[#7AB88F] font-semibold">
+                        <span className="inline-flex items-center gap-1 text-q12-success font-semibold">
                           <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
                           <span>{paper.publicationStatus} · Human Approved</span>
                         </span>
-                        <span className="text-[#787066] dark:text-[#9C9387] tabular-nums">
+                        <span className="text-q12-muted tabular-nums">
                           +{paper.positiveMarks} /{' '}
                           {paper.negativeMarks > 0 ? `-${paper.negativeMarks}` : '0'} ·{' '}
                           {Math.round(paper.durationSeconds / 60)} mins
@@ -569,23 +571,23 @@ export function ExamHallSection({
                       </div>
 
                       <div>
-                        <h3 className="text-lg font-bold text-[#1E1B18] dark:text-[#F5F2EB]">
+                        <h3 className="text-lg font-bold text-q12-ink">
                           {paper.title}
                         </h3>
-                        <p className="mt-1 text-xs text-[#575048] dark:text-[#CBC3B6]">
+                        <p className="mt-1 text-xs text-q12-secondary">
                           {paper.subtitle}
                         </p>
                       </div>
 
-                      <ul className="space-y-1 text-xs text-[#575048] dark:text-[#CBC3B6] list-disc list-inside">
+                      <ul className="space-y-1 text-xs text-q12-secondary list-disc list-inside">
                         {paper.instructions.slice(0, 2).map((line, i) => (
                           <li key={i}>{line}</li>
                         ))}
                       </ul>
                     </div>
 
-                    <div className="pt-4 border-t border-[#DDD6C7] dark:border-[#332E28] flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex items-center gap-2 text-xs text-[#787066] dark:text-[#9C9387] font-mono">
+                    <div className="pt-4 border-t border-q12-border flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-2 text-xs text-q12-muted font-mono">
                         <Clock className="w-3.5 h-3.5" strokeWidth={1.5} />
                         <span>{paper.questionIds.length} OMR Questions</span>
                       </div>
@@ -602,7 +604,7 @@ export function ExamHallSection({
                               canViewScheme: false,
                             })
                           }
-                          className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-[#1E1B18] dark:text-[#F5F2EB] hover:border-[#A64B33]/50 dark:hover:border-[#D4785E]/50 transition-colors"
+                          className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium q12-control-radius border border-q12-border bg-q12-subtle text-q12-ink hover:border-q12-accent/50 transition-colors"
                         >
                           <Download className="w-3.5 h-3.5" strokeWidth={1.5} />
                           <span>Main Sheet PDF</span>
@@ -611,47 +613,49 @@ export function ExamHallSection({
                         <button
                           type="button"
                           onClick={() => handleLaunchPaper(paper)}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-[#A64B33] hover:bg-[#8D3E29] text-[#FAF8F3] dark:bg-[#D4785E] dark:hover:bg-[#E38A71] dark:text-[#161412] transition-all active:scale-[0.98]"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold q12-control-radius bg-q12-accent hover:bg-q12-accent-hover text-q12-accent-ink transition-all active:scale-[0.98]"
                         >
                           <Play className="w-3.5 h-3.5" strokeWidth={1.5} />
                           <span>Start OMR Exam</span>
                         </button>
                       </div>
                     </div>
-                  </article>
+                    </article>
+                  </ScrollStaggerCard>
                 ))}
               </div>
 
               {/* Isolated Student Attempt History */}
-              <div className="bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-3xl p-6 space-y-4 shadow-[0_8px_30px_rgba(30,27,24,0.04)] dark:shadow-none">
+              <ScrollRevealBand>
+                <div className="bg-q12-surface border border-q12-border q12-card-radius p-6 space-y-4 apple-surface">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <History className="w-4 h-4 text-[#A64B33] dark:text-[#D4785E]" strokeWidth={1.5} />
-                    <h3 className="text-base font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
+                    <History className="w-4 h-4 text-q12-accent" strokeWidth={1.5} />
+                    <h3 className="text-base font-semibold text-q12-ink">
                       Submitted Attempts — {activeProfile.name}
                     </h3>
                   </div>
-                  <span className="text-xs font-mono text-[#787066] dark:text-[#9C9387] tabular-nums">
+                  <span className="text-xs font-mono text-q12-muted tabular-nums">
                     {studentAttempts.length} Stored Attempts (Isolated Profile)
                   </span>
                 </div>
 
                 {studentAttempts.length === 0 ? (
-                  <p className="text-xs sm:text-sm text-[#575048] dark:text-[#CBC3B6] py-3">
+                  <p className="text-xs sm:text-sm text-q12-secondary py-3">
                     No OMR exam attempts recorded under {activeProfile.name} yet. Start any approved paper above to save an immutable Practice Sheet snapshot and full breakdown.
                   </p>
                 ) : (
-                  <div className="divide-y divide-[#DDD6C7] dark:divide-[#332E28]">
+                  <div className="divide-y divide-q12-border">
                     {studentAttempts.map((att) => (
                       <div
                         key={att.attemptId}
                         className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                       >
                         <div>
-                          <p className="text-sm font-medium text-[#1E1B18] dark:text-[#F5F2EB]">
+                          <p className="text-sm font-medium text-q12-ink">
                             {att.paperTitle}
                           </p>
-                          <p className="text-xs font-mono text-[#787066] dark:text-[#9C9387] tabular-nums">
+                          <p className="text-xs font-mono text-q12-muted tabular-nums">
                             {new Date(att.submittedAt).toLocaleString()} · Score:{' '}
                             {att.totalScore}/{att.maxMarks} ({att.accuracyPercent}%) ·{' '}
                             {att.practiceSheet.snapshotId}
@@ -669,7 +673,7 @@ export function ExamHallSection({
                                 canViewScheme: true,
                               })
                             }
-                            className="px-3 py-1.5 text-xs font-medium rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-[#1E1B18] dark:text-[#F5F2EB]"
+                            className="px-3 py-1.5 text-xs font-medium q12-control-radius border border-q12-border bg-q12-subtle text-q12-ink"
                           >
                             Practice Sheet PDF
                           </button>
@@ -684,14 +688,14 @@ export function ExamHallSection({
                                 canViewScheme: true,
                               })
                             }
-                            className="px-3 py-1.5 text-xs font-medium rounded-xl border border-[#3D6B4F]/40 dark:border-[#6BA37F]/40 bg-[#EBF3EE] dark:bg-[#182920] text-[#2E543D] dark:text-[#7AB88F]"
+                            className="px-3 py-1.5 text-xs font-medium q12-control-radius border border-q12-success/40 bg-q12-success-soft text-q12-success"
                           >
                             Marking Scheme PDF
                           </button>
                           <button
                             type="button"
                             onClick={() => setViewingResult(att)}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-xl bg-[#A64B33] hover:bg-[#8D3E29] text-[#FAF8F3] dark:bg-[#D4785E] dark:hover:bg-[#E38A71] dark:text-[#161412]"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold q12-control-radius bg-q12-accent hover:bg-q12-accent-hover text-q12-accent-ink transition-colors"
                           >
                             <BookOpen className="w-3.5 h-3.5" strokeWidth={1.5} />
                             <span>Inspect Result</span>
@@ -702,6 +706,7 @@ export function ExamHallSection({
                   </div>
                 )}
               </div>
+              </ScrollRevealBand>
             </div>
           )}
         </>

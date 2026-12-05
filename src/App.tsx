@@ -3,6 +3,7 @@ import {
   AnimatePresence,
   MotionConfig,
   motion,
+  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
@@ -78,7 +79,6 @@ import {
   isUpdateBannerDismissed,
 } from './utils/appUpdater';
 import {ensureV2ToV3SafeMigration} from './utils/v3Storage';
-import {APP_VERSION} from './constants/version';
 import {ResilientImage} from './components/ResilientImage';
 import {BoardCountdownClock} from './components/BoardCountdownClock';
 import {
@@ -98,7 +98,11 @@ import {
   APPLE_EASE,
   APPLE_SPRING,
   AnimatedNumber,
+  ScrollHeadlineScrub,
+  ScrollParallaxBackdrop,
+  ScrollParallaxMedia,
   ScrollRevealBand,
+  ScrollStaggerCard,
 } from './components/FluidPrimitives';
 import {LabHubSection} from './components/lab/LabHubSection';
 import {LabWorkbench} from './components/lab/LabWorkbench';
@@ -288,18 +292,19 @@ function HeroPreviewQuadrant({
 }: {
   onSelectSubject: (subjectId: SubjectId) => void;
 }) {
+  const prefersReduced = useReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
   const {scrollYProgress} = useScroll({
     target: containerRef,
     offset: ['start end', 'end start'],
   });
   const smoothScroll = useSpring(scrollYProgress, {
-    stiffness: 140,
+    stiffness: 135,
     damping: 24,
     restDelta: 0.001,
   });
-  const colOneY = useTransform(smoothScroll, [0, 1], [0, -10]);
-  const colTwoY = useTransform(smoothScroll, [0, 1], [0, 10]);
+  const colOneY = useTransform(smoothScroll, [0, 1], [14, -22]);
+  const colTwoY = useTransform(smoothScroll, [0, 1], [-14, 22]);
 
   return (
     <div ref={containerRef} className="lg:col-span-5 grid grid-cols-2 gap-3.5">
@@ -309,16 +314,16 @@ function HeroPreviewQuadrant({
           type="button"
           onClick={() => onSelectSubject(subject.id)}
           initial={false}
-          style={{y: idx % 2 === 0 ? colOneY : colTwoY}}
+          style={prefersReduced ? undefined : {y: idx % 2 === 0 ? colOneY : colTwoY}}
           whileHover={{y: -4, scale: 1.02}}
           whileTap={{scale: 0.97}}
           transition={{
             scale: APPLE_SPRING,
             y: APPLE_SPRING,
           }}
-          className="text-left group overflow-hidden rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] apple-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A64B33]"
+          className="text-left group overflow-hidden q12-card-radius border border-q12-border bg-q12-surface apple-surface will-change-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-q12-accent"
         >
-          <div className="overflow-hidden border-b border-[#DDD6C7] dark:border-[#332E28]">
+          <div className="overflow-hidden border-b border-q12-border bg-q12-subtle">
             <ResilientImage
               src={subject.imageUrl}
               alt={subject.imageAlt}
@@ -328,12 +333,12 @@ function HeroPreviewQuadrant({
           </div>
           <div className="px-3 py-2 flex items-center justify-between gap-2">
             <span
-              className="text-xs font-semibold text-[#1E1B18] dark:text-[#F5F2EB] truncate"
+              className="text-xs font-semibold text-q12-ink truncate"
               style={{fontFamily: 'var(--font-display)'}}
             >
               {subject.name}
             </span>
-            <span className="text-[11px] font-mono tabular-nums text-[#787066] dark:text-[#9C9387]">
+            <span className="text-[11px] font-mono tabular-nums text-q12-muted">
               {String(idx + 1).padStart(2, '0')}
             </span>
           </div>
@@ -531,6 +536,10 @@ export default function App() {
   useEffect(() => {
     const isDark = theme === 'dark';
     document.documentElement.classList.toggle('dark', isDark);
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute('content', isDark ? '#161412' : '#FAF8F3');
+    }
     try {
       window.localStorage.setItem(STORAGE_THEME_KEY, theme);
     } catch {
@@ -1356,8 +1365,8 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-dvh flex flex-col bg-[#F5F2EB] dark:bg-[#161412] text-[#1E1B18] dark:text-[#F5F2EB] transition-colors duration-200 apple-hydrate-root">
-        <header className="sticky top-0 z-40 bg-[#FAF8F3] dark:bg-[#161412] supports-[backdrop-filter]:bg-[#FAF8F3]/96 dark:supports-[backdrop-filter]:bg-[#161412]/96 apple-glass-bar border-b border-[#DDD6C7] dark:border-[#332E28] transition-colors duration-300">
+      <div className="min-h-dvh flex flex-col bg-q12-canvas text-q12-ink transition-colors duration-200 apple-hydrate-root">
+        <header className="sticky top-0 z-40 apple-glass-bar transition-colors duration-300">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 sm:gap-6">
             {/* Zone 1: Brand icon + wordmark */}
             <motion.button
@@ -1366,7 +1375,7 @@ export default function App() {
               whileTap={{scale: 0.96}}
               transition={APPLE_SPRING}
               onClick={() => navigateTo('overview')}
-              className="inline-flex items-center gap-2.5 text-lg font-semibold tracking-tight text-[#1E1B18] dark:text-[#F5F2EB] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A64B33]"
+              className="inline-flex items-center gap-2.5 text-lg font-semibold tracking-tight text-q12-ink whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-q12-accent"
               style={{fontFamily: 'var(--font-display)'}}
             >
               <img
@@ -1377,12 +1386,9 @@ export default function App() {
                 loading="eager"
                 decoding="sync"
                 referrerPolicy="no-referrer"
-                className="w-8 h-8 rounded-lg object-cover border border-[#DDD6C7] dark:border-[#332E28] shrink-0 shadow-xs"
+                className="w-8 h-8 q12-control-radius object-cover border border-q12-border shrink-0 shadow-xs"
               />
               <span>Quadra 12</span>
-              <span className="hidden sm:inline-block text-[11px] font-mono font-normal text-[#787066] dark:text-[#9C9387]">
-                v{APP_VERSION}
-              </span>
             </motion.button>
 
             {/* Zone 2: Concise single-line nav links with gliding spring indicator */}
@@ -1400,10 +1406,10 @@ export default function App() {
                     type="button"
                     onClick={() => navigateTo(item.id)}
                     aria-current={isCurrent ? 'page' : undefined}
-                    className={`relative py-2 transition-colors duration-200 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A64B33] ${
+                    className={`relative py-2 transition-colors duration-200 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-q12-accent ${
                       isCurrent
-                        ? 'text-[#A64B33] dark:text-[#D4785E]'
-                        : 'text-[#575048] dark:text-[#CBC3B6] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB]'
+                        ? 'text-q12-accent'
+                        : 'text-q12-secondary hover:text-q12-ink'
                     }`}
                   >
                     {item.label}
@@ -1411,7 +1417,7 @@ export default function App() {
                       <motion.span
                         layoutId="primary-nav-indicator"
                         transition={APPLE_SPRING}
-                        className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#A64B33] dark:bg-[#D4785E]"
+                        className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-q12-accent"
                       />
                     )}
                   </button>
@@ -1435,16 +1441,16 @@ export default function App() {
                   playThemeSwitchSound(nextTheme === 'dark');
                   setTheme(nextTheme);
                 }}
-                className="inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#24201C] text-[#1E1B18] dark:text-[#F5F2EB] hover:bg-[#ECE6D9] dark:hover:bg-[#332E28] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A64B33]"
+                className="inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium q12-control-radius border border-q12-border bg-q12-surface text-q12-ink hover:bg-q12-elevated transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-q12-accent"
               >
                 {isDark ? (
                   <>
-                    <Sun className="w-4 h-4 text-[#E6B17A]" aria-hidden="true" />
+                    <Sun className="w-4 h-4 text-q12-amber" aria-hidden="true" />
                     <span className="hidden sm:inline">Light</span>
                   </>
                 ) : (
                   <>
-                    <Moon className="w-4 h-4 text-[#575048]" aria-hidden="true" />
+                    <Moon className="w-4 h-4 text-q12-secondary" aria-hidden="true" />
                     <span className="hidden sm:inline">Dark</span>
                   </>
                 )}
@@ -1464,16 +1470,16 @@ export default function App() {
                   const nextMuted = toggleSoundMuted();
                   setIsMuted(nextMuted);
                 }}
-                className="inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#24201C] text-[#1E1B18] dark:text-[#F5F2EB] hover:bg-[#ECE6D9] dark:hover:bg-[#332E28] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A64B33]"
+                className="inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium q12-control-radius border border-q12-border bg-q12-surface text-q12-ink hover:bg-q12-elevated transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-q12-accent"
               >
                 {isMuted ? (
                   <>
-                    <VolumeX className="w-4 h-4 text-[#787066] dark:text-[#9C9387]" aria-hidden="true" />
+                    <VolumeX className="w-4 h-4 text-q12-muted" aria-hidden="true" />
                     <span className="sr-only sm:not-sr-only text-[11px] font-mono">Muted</span>
                   </>
                 ) : (
                   <>
-                    <Volume2 className="w-4 h-4 text-[#A64B33] dark:text-[#D4785E]" aria-hidden="true" />
+                    <Volume2 className="w-4 h-4 text-q12-accent" aria-hidden="true" />
                     <span className="sr-only sm:not-sr-only text-[11px] font-mono">Sound</span>
                   </>
                 )}
@@ -1488,9 +1494,9 @@ export default function App() {
                 whileTap={{scale: 0.95}}
                 transition={{duration: 0.15}}
                 onClick={() => openSettings('sync')}
-                className="hidden md:inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#24201C] text-[#1E1B18] dark:text-[#F5F2EB] hover:bg-[#ECE6D9] dark:hover:bg-[#332E28] transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A64B33]"
+                className="hidden md:inline-flex items-center justify-center w-9 h-9 q12-control-radius border border-q12-border bg-q12-surface text-q12-ink hover:bg-q12-elevated transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-q12-accent"
               >
-                <Settings className="w-4 h-4 text-[#575048] dark:text-[#CBC3B6]" aria-hidden="true" />
+                <Settings className="w-4 h-4 text-q12-secondary" aria-hidden="true" />
               </motion.button>
 
               <motion.button
@@ -1499,7 +1505,7 @@ export default function App() {
                 whileTap={{scale: 0.97}}
                 transition={{duration: 0.15}}
                 onClick={() => navigateTo('exam-hall')}
-                className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-xs font-medium text-[#F5F2EB] dark:text-[#1E1B18] bg-[#1E1B18] hover:bg-[#332E28] dark:bg-[#F5F2EB] dark:hover:bg-[#E8E2D5] rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A64B33]"
+                className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-xs font-medium text-q12-btn-ink bg-q12-btn hover:bg-q12-btn-hover q12-control-radius transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-q12-accent"
               >
                 Enter Exam Hall
               </motion.button>
@@ -1509,7 +1515,7 @@ export default function App() {
                 aria-expanded={mobileMenuOpen}
                 aria-controls="mobile-glass-menu"
                 aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-                className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#24201C] text-[#1E1B18] dark:text-[#F5F2EB]"
+                className="md:hidden inline-flex items-center justify-center w-10 h-10 q12-control-radius border border-q12-border bg-q12-surface text-q12-ink"
               >
                 {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
@@ -1520,10 +1526,10 @@ export default function App() {
           <motion.div
             aria-hidden="true"
             style={{scaleX: scrollScaleX}}
-            className="h-[2px] w-full origin-left bg-[#A64B33] dark:bg-[#D4785E]"
+            className="h-[2px] w-full origin-left bg-q12-accent"
           />
 
-          {/* Floating Apple Frosted-Glass Mobile Menu (overlays content without expanding header downward) */}
+          {/* Floating Apple Frosted-Glass Mobile Menu */}
           <AnimatePresence>
             {mobileMenuOpen && (
               <motion.div
@@ -1535,29 +1541,29 @@ export default function App() {
                 animate={{opacity: 1, y: 0, scale: 1}}
                 exit={{opacity: 0, y: -6, scale: 0.97}}
                 transition={{duration: 0.2, ease: [0.22, 1, 0.36, 1]}}
-                className="md:hidden absolute left-3 right-3 top-[calc(100%+8px)] z-50 rounded-2xl border border-[#DDD6C7]/85 dark:border-[#3D3630]/85 apple-glass-menu p-2.5 space-y-1 origin-top"
+                className="md:hidden absolute left-3 right-3 top-[calc(100%+8px)] z-50 q12-card-radius border border-q12-border apple-glass-menu p-2.5 space-y-1 origin-top"
               >
                 {navItems.map((item) => (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => navigateTo(item.id)}
-                    className={`w-full text-left px-3.5 py-2.5 text-sm font-medium rounded-xl transition-colors ${
+                    className={`w-full text-left px-3.5 py-2.5 text-sm font-medium q12-control-radius transition-colors ${
                       activeView === item.id
-                        ? 'bg-[#A64B33]/12 dark:bg-[#D4785E]/18 text-[#A64B33] dark:text-[#D4785E]'
-                        : 'text-[#1E1B18] dark:text-[#F5F2EB] hover:bg-[#1E1B18]/6 dark:hover:bg-[#F5F2EB]/8'
+                        ? 'bg-q12-accent-soft text-q12-accent'
+                        : 'text-q12-ink hover:bg-q12-subtle'
                     }`}
                   >
                     {item.label}
                   </button>
                 ))}
-                <div className="pt-2 mt-1.5 border-t border-[#DDD6C7] dark:border-[#332E28] space-y-1">
+                <div className="pt-2 mt-1.5 border-t border-q12-border space-y-1">
                   <button
                     type="button"
                     onClick={() => openSettings('sync')}
-                    className="w-full text-left px-3.5 py-2.5 text-sm font-medium rounded-xl text-[#1E1B18] dark:text-[#F5F2EB] hover:bg-[#1E1B18]/6 dark:hover:bg-[#F5F2EB]/8 transition-colors flex items-center gap-2.5"
+                    className="w-full text-left px-3.5 py-2.5 text-sm font-medium q12-control-radius text-q12-ink hover:bg-q12-subtle transition-colors flex items-center gap-2.5"
                   >
-                    <Settings className="w-4 h-4 text-[#A64B33] dark:text-[#D4785E]" aria-hidden="true" />
+                    <Settings className="w-4 h-4 text-q12-accent" aria-hidden="true" />
                     <span>Settings</span>
                   </button>
                   <button
@@ -1566,9 +1572,9 @@ export default function App() {
                       setMobileMenuOpen(false);
                       openHelpDesk('about');
                     }}
-                    className="w-full text-left px-3.5 py-2.5 text-sm font-medium rounded-xl text-[#1E1B18] dark:text-[#F5F2EB] hover:bg-[#1E1B18]/6 dark:hover:bg-[#F5F2EB]/8 transition-colors flex items-center gap-2.5"
+                    className="w-full text-left px-3.5 py-2.5 text-sm font-medium q12-control-radius text-q12-ink hover:bg-q12-subtle transition-colors flex items-center gap-2.5"
                   >
-                    <ShieldCheck className="w-4 h-4 text-[#A64B33] dark:text-[#D4785E]" aria-hidden="true" />
+                    <ShieldCheck className="w-4 h-4 text-q12-accent" aria-hidden="true" />
                     <span>About the Creator</span>
                   </button>
                   <button
@@ -1577,9 +1583,9 @@ export default function App() {
                       setMobileMenuOpen(false);
                       openHelpDesk('guide');
                     }}
-                    className="w-full text-left px-3.5 py-2.5 text-sm font-medium rounded-xl text-[#575048] dark:text-[#CBC3B6] hover:bg-[#1E1B18]/6 dark:hover:bg-[#F5F2EB]/8 transition-colors flex items-center gap-2.5"
+                    className="w-full text-left px-3.5 py-2.5 text-sm font-medium q12-control-radius text-q12-secondary hover:bg-q12-subtle transition-colors flex items-center gap-2.5"
                   >
-                    <HelpCircle className="w-4 h-4 text-[#A64B33] dark:text-[#D4785E]" aria-hidden="true" />
+                    <HelpCircle className="w-4 h-4 text-q12-accent" aria-hidden="true" />
                     <span>Help Desk</span>
                   </button>
                 </div>
@@ -1598,7 +1604,7 @@ export default function App() {
               transition={{duration: 0.2, ease: [0.22, 1, 0.36, 1]}}
               onClick={() => setMobileMenuOpen(false)}
               aria-hidden="true"
-              className="md:hidden fixed inset-0 top-16 z-30 bg-[#F5F2EB]/40 dark:bg-[#12100E]/55 backdrop-blur-[6px] supports-[backdrop-filter]:bg-[#F5F2EB]/32 dark:supports-[backdrop-filter]:bg-[#12100E]/45"
+              className="md:hidden fixed inset-0 top-16 z-30 bg-q12-canvas/55 backdrop-blur-[6px]"
             />
           )}
         </AnimatePresence>
@@ -1614,45 +1620,44 @@ export default function App() {
                 transition={{duration: 0.3, ease: APPLE_EASE}}
                 className="space-y-10 sm:space-y-14"
               >
-                {/* Hero Workspace Overview — Warm Editorial Monograph with Ambient Motion */}
-                <section className="relative overflow-hidden bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-xl p-4 sm:p-8 lg:p-12 apple-surface">
-                  <div
-                    aria-hidden="true"
-                    className="apple-ambient-orb absolute -top-28 -right-24 w-80 h-80 rounded-full bg-[radial-gradient(circle,rgba(166,75,51,0.12)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(212,120,94,0.14)_0%,transparent_70%)]"
+                {/* Hero Workspace Overview */}
+                <section className="relative overflow-hidden bg-q12-surface border border-q12-border q12-card-radius p-4 sm:p-8 lg:p-12 apple-surface">
+                  <ScrollParallaxBackdrop
+                    strength={1.2}
+                    className="apple-ambient-orb pointer-events-none absolute -top-28 -right-24 w-80 h-80 rounded-full bg-[radial-gradient(circle,rgba(166,75,51,0.12)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(212,120,94,0.14)_0%,transparent_70%)]"
                   />
-                  <div
-                    aria-hidden="true"
-                    style={{animationDelay: '-7s'}}
-                    className="apple-ambient-orb absolute -bottom-32 -left-24 w-96 h-96 rounded-full bg-[radial-gradient(circle,rgba(61,107,79,0.08)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(122,184,143,0.1)_0%,transparent_70%)]"
+                  <ScrollParallaxBackdrop
+                    strength={-1.1}
+                    className="apple-ambient-orb pointer-events-none absolute -bottom-32 -left-24 w-96 h-96 rounded-full bg-[radial-gradient(circle,rgba(61,107,79,0.08)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(122,184,143,0.1)_0%,transparent_70%)]"
                   />
 
                   <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-10 items-stretch">
                     <div className="lg:col-span-7 flex flex-col justify-between">
                       <div>
-                        <div className="flex items-start gap-3 text-xs font-medium tracking-[0.1em] sm:tracking-[0.14em] leading-snug text-[#A64B33] dark:text-[#D4785E]">
+                        <div className="flex items-start gap-3 text-xs font-medium tracking-[0.1em] sm:tracking-[0.14em] leading-snug text-q12-accent">
                           <span
-                            className="w-6 h-px mt-[0.55em] bg-[#A64B33] dark:bg-[#D4785E] shrink-0"
+                            className="w-6 h-px mt-[0.55em] bg-q12-accent shrink-0"
                             aria-hidden="true"
                           />
                           <span>Quadra 12 · CBSE Class 12 PCMB · Created by AriYan Pal (Keśava Dāsa)</span>
                         </div>
 
                         <h1
-                          className="mt-3 sm:mt-4 font-semibold tracking-tight text-[#1E1B18] dark:text-[#F5F2EB] leading-[1.06]"
+                          className="mt-3 sm:mt-4 font-semibold tracking-tight text-q12-ink leading-[1.06]"
                           style={{
                             fontSize: 'clamp(2rem, 4.1vw, 3.5rem)',
                             textWrap: 'balance',
                           }}
                         >
                           Board mastery,{' '}
-                          <em className="italic font-medium text-[#A64B33] dark:text-[#D4785E]">
+                          <em className="italic font-medium text-q12-accent">
                             deliberately
                           </em>{' '}
                           paced.
                         </h1>
 
-                        <div className="mt-4 pt-4 sm:mt-6 sm:pt-6 border-t border-[#DDD6C7] dark:border-[#332E28]">
-                          <p className="text-[15px] sm:text-base leading-relaxed text-[#575048] dark:text-[#CBC3B6] max-w-[58ch]">
+                        <div className="mt-4 pt-4 sm:mt-6 sm:pt-6 border-t border-q12-border">
+                          <p className="text-[15px] sm:text-base leading-relaxed text-q12-secondary max-w-[58ch]">
                             Track every NCERT chapter across Physics, Chemistry, Biology,
                             and Mathematics with 4 Study Libraries, attempt human-approved
                             OMR papers &amp; 720 practice questions inside the Examination
@@ -1668,7 +1673,7 @@ export default function App() {
                           whileTap={{scale: 0.965}}
                           transition={APPLE_SPRING}
                           onClick={() => navigateTo('tracker')}
-                          className="inline-flex items-center gap-2.5 px-5 py-2.5 text-sm font-medium text-[#F5F2EB] dark:text-[#1E1B18] bg-[#1E1B18] hover:bg-[#332E28] dark:bg-[#F5F2EB] dark:hover:bg-[#E8E2D5] rounded-lg transition-colors whitespace-nowrap shrink-0 shadow-xs"
+                          className="inline-flex items-center gap-2.5 px-5 py-2.5 text-sm font-medium text-q12-btn-ink bg-q12-btn hover:bg-q12-btn-hover q12-control-radius transition-colors whitespace-nowrap shrink-0 shadow-xs"
                         >
                           <span>Open Subject Tracker</span>
                           <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -1680,10 +1685,10 @@ export default function App() {
                           whileTap={{scale: 0.97}}
                           transition={APPLE_SPRING}
                           onClick={scrollToSubjects}
-                          className="group inline-flex items-center gap-2 text-sm font-medium text-[#1E1B18] dark:text-[#F5F2EB] hover:text-[#A64B33] dark:hover:text-[#D4785E] transition-colors whitespace-nowrap shrink-0"
+                          className="group inline-flex items-center gap-2 text-sm font-medium text-q12-ink hover:text-q12-accent transition-colors whitespace-nowrap shrink-0"
                         >
                           <span>Explore subjects</span>
-                          <span className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-[#C9C1B2] dark:border-[#4A423A] transition-transform duration-300 group-hover:translate-y-0.5">
+                          <span className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-q12-border-strong transition-transform duration-300 group-hover:translate-y-0.5">
                             <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
                           </span>
                         </motion.button>
@@ -1699,88 +1704,84 @@ export default function App() {
                   </div>
 
                   {/* 4-Column PCMB Summary Metrics with Live Spring Counters */}
-                  <div className="relative z-10 mt-10 pt-8 border-t border-[#DDD6C7] dark:border-[#332E28] grid grid-cols-2 lg:grid-cols-4 gap-6">
+                  <div className="relative z-10 mt-10 pt-8 border-t border-q12-border grid grid-cols-2 lg:grid-cols-4 gap-6">
                     <div>
-                      <p className="text-xs text-[#787066] dark:text-[#9C9387]">Overall Syllabus</p>
-                      <p className="mt-1 text-2xl sm:text-3xl font-semibold text-[#1E1B18] dark:text-[#F5F2EB] font-mono tabular-nums">
+                      <p className="text-xs text-q12-muted">Overall Syllabus</p>
+                      <p className="mt-1 text-2xl sm:text-3xl font-semibold text-q12-ink font-mono tabular-nums">
                         <AnimatedNumber value={overallProgress} suffix="%" />
                       </p>
-                      <p className="mt-0.5 text-xs text-[#787066] dark:text-[#9C9387] font-mono tabular-nums">
+                      <p className="mt-0.5 text-xs text-q12-muted font-mono tabular-nums">
                         <AnimatedNumber value={doneChapters} />/{totalChapters} chapters
                       </p>
                     </div>
 
                     <div>
-                      <p className="text-xs text-[#787066] dark:text-[#9C9387]">Subjects Completed</p>
-                      <p className="mt-1 text-2xl sm:text-3xl font-semibold text-[#1E1B18] dark:text-[#F5F2EB] font-mono tabular-nums">
+                      <p className="text-xs text-q12-muted">Subjects Completed</p>
+                      <p className="mt-1 text-2xl sm:text-3xl font-semibold text-q12-ink font-mono tabular-nums">
                         <AnimatedNumber value={completedSubjects} /> / 4
                       </p>
-                      <p className="mt-0.5 text-xs text-[#787066] dark:text-[#9C9387]">
+                      <p className="mt-0.5 text-xs text-q12-muted">
                         Auto-completed at 100%
                       </p>
                     </div>
 
                     <div>
-                      <p className="text-xs text-[#787066] dark:text-[#9C9387]">Exam Hall Papers</p>
-                      <p className="mt-1 text-2xl sm:text-3xl font-semibold text-[#1E1B18] dark:text-[#F5F2EB] font-mono tabular-nums">
+                      <p className="text-xs text-q12-muted">Exam Hall Papers</p>
+                      <p className="mt-1 text-2xl sm:text-3xl font-semibold text-q12-ink font-mono tabular-nums">
                         <AnimatedNumber value={papersAttempted} /> / 4
                       </p>
-                      <p className="mt-0.5 text-xs text-[#787066] dark:text-[#9C9387]">
+                      <p className="mt-0.5 text-xs text-q12-muted">
                         Published OMR &amp; A4 PDFs
                       </p>
                     </div>
 
                     <div>
-                      <p className="text-xs text-[#787066] dark:text-[#9C9387]">12th Hackers Watched</p>
-                      <p className="mt-1 text-2xl sm:text-3xl font-semibold text-[#1E1B18] dark:text-[#F5F2EB] font-mono tabular-nums">
+                      <p className="text-xs text-q12-muted">12th Hackers Watched</p>
+                      <p className="mt-1 text-2xl sm:text-3xl font-semibold text-q12-ink font-mono tabular-nums">
                         <AnimatedNumber value={watchedLecturesCount} /> / {totalPlaylistVideos}
                       </p>
-                      <p className="mt-0.5 text-xs text-[#787066] dark:text-[#9C9387]">
+                      <p className="mt-0.5 text-xs text-q12-muted">
                         Auto-synced with Lecture done
                       </p>
                     </div>
                   </div>
                 </section>
 
-                {/* Live Apple StandBy–Inspired Board Exam Countdown Clock */}
-                <BoardCountdownClock
-                  remainingChapters={totalChapters - doneChapters}
-                  totalChapters={totalChapters}
-                  onOpenTracker={() => navigateTo('tracker')}
-                  onOpenExamHall={() => navigateTo('exam-hall')}
-                />
+                {/* Live StandBy–Inspired Board Exam Countdown Clock */}
+                <ScrollRevealBand>
+                  <BoardCountdownClock
+                    remainingChapters={totalChapters - doneChapters}
+                    totalChapters={totalChapters}
+                    onOpenTracker={() => navigateTo('tracker')}
+                    onOpenExamHall={() => navigateTo('exam-hall')}
+                  />
+                </ScrollRevealBand>
 
-                {/* Subject Progress Grid — Selected Subjects Editorial Catalogue */}
+                {/* Subject Progress Grid — Selected Subjects Catalogue */}
                 <section aria-labelledby="overview-subjects-heading" className="space-y-6">
-                  <motion.div
-                    initial={{opacity: 0, y: 14}}
-                    whileInView={{opacity: 1, y: 0}}
-                    viewport={{once: true, amount: 0.1}}
-                    transition={{duration: 0.28, ease: APPLE_EASE}}
-                    className="pb-5 border-b border-[#DDD6C7] dark:border-[#332E28] flex flex-wrap items-end justify-between gap-4"
-                  >
+                  <ScrollHeadlineScrub className="pb-5 border-b border-q12-border flex flex-wrap items-end justify-between gap-4">
                     <div>
-                      <p className="text-xs font-medium tracking-[0.14em] text-[#A64B33] dark:text-[#D4785E]">
+                      <p className="text-xs font-medium tracking-[0.14em] text-q12-accent">
                         A Closer Look
                       </p>
                       <h2
                         id="overview-subjects-heading"
-                        className="mt-1.5 text-2xl sm:text-3xl font-semibold tracking-tight text-[#1E1B18] dark:text-[#F5F2EB]"
+                        className="mt-1.5 text-2xl sm:text-3xl font-semibold tracking-tight text-q12-ink"
                       >
                         Subject progress by section
                       </h2>
-                      <p className="mt-1 text-sm text-[#575048] dark:text-[#CBC3B6]">
+                      <p className="mt-1 text-sm text-q12-secondary">
                         Complete every chapter in a subject to mark that section Completed.
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => navigateTo('tracker')}
-                      className="text-sm font-medium text-[#A64B33] dark:text-[#D4785E] hover:underline whitespace-nowrap"
+                      className="text-sm font-medium text-q12-accent hover:underline whitespace-nowrap"
                     >
                       Manage all chapters →
                     </button>
-                  </motion.div>
+                  </ScrollHeadlineScrub>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
                     {SUBJECTS.map((subject, idx) => {
@@ -1796,63 +1797,63 @@ export default function App() {
                       return (
                         <motion.article
                           key={subject.id}
-                          initial={{opacity: 0, y: 20}}
-                          whileInView={{opacity: 1, y: 0}}
-                          viewport={{once: true, amount: 0.06}}
+                          initial={{opacity: 0, y: 28, scale: 0.97}}
+                          whileInView={{opacity: 1, y: 0, scale: 1}}
+                          viewport={{once: true, amount: 0.08}}
                           whileHover={{y: -4}}
                           transition={{
-                            duration: 0.48,
+                            duration: 0.5,
                             delay: idx * 0.06,
                             ease: APPLE_EASE,
                             y: APPLE_SPRING,
                           }}
-                          className="group bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-xl overflow-hidden flex flex-col justify-between apple-surface"
+                          className="group bg-q12-surface border border-q12-border q12-card-radius overflow-hidden flex flex-col justify-between apple-surface will-change-transform"
                         >
                           <div>
-                            <div className="aspect-[16/9] border-b border-[#DDD6C7] dark:border-[#332E28] bg-[#ECE6D9] dark:bg-[#24201C] overflow-hidden">
+                            <ScrollParallaxMedia className="aspect-[16/9] border-b border-q12-border bg-q12-subtle">
                               <ResilientImage
                                 src={subject.imageUrl}
                                 alt={subject.imageAlt}
                                 fallbackTitle={subject.name}
                                 className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
                               />
-                            </div>
+                            </ScrollParallaxMedia>
 
                             <div className="p-6">
                               <div className="flex items-baseline justify-between gap-4">
-                                <h3 className="text-xl font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
+                                <h3 className="text-xl font-semibold text-q12-ink">
                                   {subject.name}
                                 </h3>
-                                <span className="text-xs font-mono tabular-nums text-[#787066] dark:text-[#9C9387]">
+                                <span className="text-xs font-mono tabular-nums text-q12-muted">
                                   {indexLabel}
                                 </span>
                               </div>
 
                               <div className="mt-1 flex items-center justify-between gap-3">
-                                <span className="text-xs tracking-wide text-[#787066] dark:text-[#9C9387] font-mono tabular-nums">
+                                <span className="text-xs tracking-wide text-q12-muted font-mono tabular-nums">
                                   Code {subject.code} · {done}/{total} Chapters
                                 </span>
                                 {isCompleted ? (
-                                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3D6B4F] dark:text-[#7AB88F]">
+                                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-q12-success">
                                     <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                                     <span>Completed</span>
                                   </span>
                                 ) : (
-                                  <span className="text-xs font-mono font-semibold text-[#A64B33] dark:text-[#D4785E] tabular-nums">
+                                  <span className="text-xs font-mono font-semibold text-q12-accent tabular-nums">
                                     <AnimatedNumber value={pct} suffix="%" />
                                   </span>
                                 )}
                               </div>
 
-                              <div className="mt-3.5 h-1.5 w-full bg-[#E5DFD2] dark:bg-[#2E2924] rounded-full overflow-hidden">
+                              <div className="mt-3.5 h-1.5 w-full bg-q12-elevated rounded-full overflow-hidden">
                                 <motion.div
                                   initial={false}
                                   animate={{scaleX: pct / 100}}
                                   transition={{type: 'spring', stiffness: 120, damping: 20}}
                                   className={`h-full w-full origin-left rounded-full ${
                                     isCompleted
-                                      ? 'bg-[#3D6B4F] dark:bg-[#7AB88F] progress-shimmer'
-                                      : 'bg-[#A64B33] dark:bg-[#D4785E]'
+                                      ? 'bg-q12-success progress-shimmer'
+                                      : 'bg-q12-accent'
                                   }`}
                                 />
                               </div>
@@ -1878,10 +1879,10 @@ export default function App() {
                                       onClick={() =>
                                         handleToggleSubjectStage(subject.id, stage.key)
                                       }
-                                      className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A64B33] ${
+                                      className={`flex items-center justify-between gap-2 px-2.5 py-2 q12-control-radius border text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-q12-accent ${
                                         allStageDone
-                                          ? 'bg-[#E8F0EA] dark:bg-[#1C2E22] border-[#3D6B4F] dark:border-[#7AB88F] text-[#23422F] dark:text-[#B6DFC3]'
-                                          : 'bg-[#F5F2EB] dark:bg-[#161412] border-[#DDD6C7] dark:border-[#332E28] text-[#1E1B18] dark:text-[#F5F2EB] hover:border-[#B8AF9F] dark:hover:border-[#4A423A]'
+                                          ? 'bg-q12-success-soft border-q12-success text-q12-success'
+                                          : 'bg-q12-subtle border-q12-border text-q12-ink hover:border-q12-border-strong'
                                       }`}
                                     >
                                       <span className="flex items-center gap-2 min-w-0">
@@ -1889,10 +1890,10 @@ export default function App() {
                                           aria-hidden="true"
                                           className={`w-4 h-4 rounded-[4px] border flex items-center justify-center shrink-0 transition-colors ${
                                             allStageDone
-                                              ? 'bg-[#3D6B4F] dark:bg-[#7AB88F] border-[#3D6B4F] dark:border-[#7AB88F] text-[#F5F2EB] dark:text-[#161412]'
+                                              ? 'bg-q12-success border-q12-success text-white'
                                               : partialStageDone
-                                                ? 'border-[#A64B33] dark:border-[#D4785E] bg-[#A64B33]/10 dark:bg-[#D4785E]/15'
-                                                : 'border-[#B8AF9F] dark:border-[#575048] bg-[#FAF8F3] dark:bg-[#1E1B18]'
+                                                ? 'border-q12-accent bg-q12-accent-soft'
+                                                : 'border-q12-border-strong bg-q12-surface'
                                           }`}
                                         >
                                           {allStageDone ? (
@@ -1904,14 +1905,14 @@ export default function App() {
                                               <Check className="w-3 h-3 stroke-[2.5]" />
                                             </motion.span>
                                           ) : partialStageDone ? (
-                                            <span className="w-2 h-0.5 bg-[#A64B33] dark:bg-[#D4785E] rounded-xs" />
+                                            <span className="w-2 h-0.5 bg-q12-accent rounded-xs" />
                                           ) : null}
                                         </span>
                                         <span className="text-xs font-medium truncate">
                                           {stage.doneLabel}
                                         </span>
                                       </span>
-                                      <span className="text-[11px] font-mono tabular-nums text-[#787066] dark:text-[#9C9387] shrink-0">
+                                      <span className="text-[11px] font-mono tabular-nums text-q12-muted shrink-0">
                                         {stageDone}/{total}
                                       </span>
                                     </motion.button>
@@ -1922,12 +1923,12 @@ export default function App() {
                           </div>
 
                           <div
-                            className={`px-6 py-4 border-t border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB]/60 dark:bg-[#24201C]/70 flex flex-wrap items-center ${
+                            className={`px-6 py-4 border-t border-q12-border bg-q12-subtle/70 flex flex-wrap items-center ${
                               best ? 'justify-between' : 'justify-end'
                             } gap-3`}
                           >
                             {best && (
-                              <span className="text-xs text-[#787066] dark:text-[#9C9387] font-mono tabular-nums">
+                              <span className="text-xs text-q12-muted font-mono tabular-nums">
                                 OMR Best: {best.score}/{best.totalMarks}
                               </span>
                             )}
@@ -1937,7 +1938,7 @@ export default function App() {
                                 type="button"
                                 whileTap={{scale: 0.96}}
                                 onClick={() => navigateTo('tracker')}
-                                className="px-3 py-1.5 text-xs font-medium text-[#1E1B18] dark:text-[#F5F2EB] bg-[#FAF8F3] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#3D362F] hover:bg-[#ECE6D9] dark:hover:bg-[#332E28] rounded-lg whitespace-nowrap"
+                                className="px-3 py-1.5 text-xs font-medium text-q12-ink bg-q12-surface border border-q12-border hover:bg-q12-elevated q12-control-radius whitespace-nowrap"
                               >
                                 Update Chapters
                               </motion.button>
@@ -1945,7 +1946,7 @@ export default function App() {
                                 type="button"
                                 whileTap={{scale: 0.96}}
                                 onClick={() => handleEnterExamForSubject(subject.id)}
-                                className="px-3 py-1.5 text-xs font-medium text-[#F5F2EB] dark:text-[#1E1B18] bg-[#1E1B18] hover:bg-[#332E28] dark:bg-[#F5F2EB] dark:hover:bg-[#E8E2D5] rounded-lg whitespace-nowrap"
+                                className="px-3 py-1.5 text-xs font-medium text-q12-btn-ink bg-q12-btn hover:bg-q12-btn-hover q12-control-radius whitespace-nowrap"
                               >
                                 Exam Hall
                               </motion.button>
@@ -1957,32 +1958,38 @@ export default function App() {
                   </div>
                 </section>
 
-                {/* Compact Milestones & Badges Trigger Card — Opens Full Achievements Interface on Tap */}
-                <AchievementsTriggerCard
-                  achievements={evaluatedAchievements}
-                  stats={achievementStats}
-                  onOpenModal={() => setAchievementsModalOpen(true)}
-                />
-
-                {/* Interactive Virtual Science & Maths Lab Entry Point (All 50 CBSE NCERT Chapters) */}
+                {/* Compact Milestones & Badges Trigger Card */}
                 <ScrollRevealBand>
-                  <section className="bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-xl p-6 sm:p-8 lg:p-10 apple-surface space-y-5">
-                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                      <div>
-                        <div className="flex items-center gap-3 text-xs font-medium tracking-[0.14em] text-[#3D6B4F] dark:text-[#7AB88F]">
-                          <span className="w-5 h-px bg-[#3D6B4F] dark:bg-[#7AB88F] shrink-0" aria-hidden="true" />
+                  <AchievementsTriggerCard
+                    achievements={evaluatedAchievements}
+                    stats={achievementStats}
+                    onOpenModal={() => setAchievementsModalOpen(true)}
+                  />
+                </ScrollRevealBand>
+
+                {/* Interactive Virtual Science & Maths Lab Entry Point */}
+                <ScrollRevealBand>
+                  <section className="relative overflow-hidden bg-q12-surface border border-q12-border q12-card-radius p-6 sm:p-8 lg:p-10 apple-surface space-y-5">
+                    <ScrollParallaxBackdrop
+                      strength={0.95}
+                      className="apple-ambient-orb pointer-events-none absolute -top-24 -right-20 w-72 h-72 rounded-full bg-[radial-gradient(circle,rgba(61,107,79,0.08)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(122,184,143,0.1)_0%,transparent_70%)]"
+                    />
+                    <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                      <ScrollHeadlineScrub>
+                        <div className="flex items-center gap-3 text-xs font-medium tracking-[0.14em] text-q12-success">
+                          <span className="w-5 h-px bg-q12-success shrink-0" aria-hidden="true" />
                           <span>50 NCERT Chapters · Live Visual Simulations &amp; Equations</span>
                         </div>
-                        <h2 className="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-[#1E1B18] dark:text-[#F5F2EB]">
+                        <h2 className="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-q12-ink">
                           Interactive PCMB{' '}
-                          <em className="italic font-medium text-[#A64B33] dark:text-[#D4785E]">
+                          <em className="italic font-medium text-q12-accent">
                             Virtual Lab.
                           </em>
                         </h2>
-                        <p className="mt-2 text-sm text-[#575048] dark:text-[#CBC3B6] max-w-[65ch]">
+                        <p className="mt-2 text-sm text-q12-secondary max-w-[65ch]">
                           Experiment directly with Faraday&apos;s Law, Young&apos;s Interference, Daniell Cells, Crystal Field Splitting, PCR Gel Electrophoresis, Punnett Squares, and 3D Calculus &amp; Vectors — 100% offline.
                         </p>
-                      </div>
+                      </ScrollHeadlineScrub>
 
                       <a
                         href={buildPublicHref(LAB_HUB_PATH)}
@@ -1990,67 +1997,74 @@ export default function App() {
                           e.preventDefault();
                           navigateByLabPath(LAB_HUB_PATH);
                         }}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium rounded-lg bg-[#3D6B4F] hover:bg-[#315940] text-[#FAF8F3] transition-colors whitespace-nowrap shrink-0 self-start lg:self-center"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium q12-control-radius bg-q12-accent hover:bg-q12-accent-hover text-q12-accent-ink transition-colors whitespace-nowrap shrink-0 self-start lg:self-center"
                       >
                         <FlaskConical className="w-4 h-4" aria-hidden="true" />
                         <span>Open Interactive Lab (50)</span>
                       </a>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-[#DDD6C7] dark:border-[#332E28]">
-                      {SUBJECT_LAB_HUBS.map((hub) => (
-                        <a
+                    <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-q12-border">
+                      {SUBJECT_LAB_HUBS.map((hub, idx) => (
+                        <ScrollStaggerCard
                           key={hub.subjectId}
-                          href={buildPublicHref(hub.path)}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            navigateByLabPath(hub.path);
-                          }}
-                          className="p-3.5 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#161412] hover:border-[#A64B33] dark:hover:border-[#D4785E] transition-colors flex items-center justify-between gap-2"
+                          delay={idx * 0.055}
+                          hoverLift
                         >
-                          <div>
-                            <p className="text-sm font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
-                              {hub.label.replace(' Interactive Lab', '')}
-                            </p>
-                            <p className="text-[11px] font-mono text-[#787066] dark:text-[#9C9387]">
-                              {hub.chapterCount} Simulations
-                            </p>
-                          </div>
-                          <ArrowRight className="w-4 h-4 text-[#A64B33] dark:text-[#D4785E] shrink-0" aria-hidden="true" />
-                        </a>
+                          <a
+                            href={buildPublicHref(hub.path)}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              navigateByLabPath(hub.path);
+                            }}
+                            className="p-3.5 q12-control-radius border border-q12-border bg-q12-subtle hover:border-q12-accent transition-colors flex items-center justify-between gap-2"
+                          >
+                            <div>
+                              <p className="text-sm font-semibold text-q12-ink">
+                                {hub.label.replace(' Interactive Lab', '')}
+                              </p>
+                              <p className="text-[11px] font-mono text-q12-muted">
+                                {hub.chapterCount} Simulations
+                              </p>
+                            </div>
+                            <ArrowRight className="w-4 h-4 text-q12-accent shrink-0" aria-hidden="true" />
+                          </a>
+                        </ScrollStaggerCard>
                       ))}
                     </div>
                   </section>
                 </ScrollRevealBand>
 
-                {/* Signature Dark Espresso Editorial Feature Band (Examination Hall) with Scroll Scale Reveal */}
+                {/* Signature Dark Spotlight Feature Band (Examination Hall) */}
                 <ScrollRevealBand>
-                  <section className="relative overflow-hidden bg-[#1E1B18] dark:bg-[#24201C] text-[#F5F2EB] border border-[#332E28] rounded-xl p-8 sm:p-10 lg:p-12 apple-surface">
-                    <div
-                      aria-hidden="true"
-                      className="apple-ambient-orb absolute -top-24 -right-16 w-80 h-80 rounded-full bg-[radial-gradient(circle,rgba(212,120,94,0.18)_0%,transparent_70%)]"
+                  <section className="relative overflow-hidden bg-q12-banner-bg text-q12-banner-ink border border-q12-banner-border q12-card-radius p-8 sm:p-10 lg:p-12 apple-surface">
+                    <ScrollParallaxBackdrop
+                      strength={1.35}
+                      className="apple-ambient-orb pointer-events-none absolute -top-24 -right-16 w-80 h-80 rounded-full bg-[radial-gradient(circle,rgba(212,120,94,0.18)_0%,transparent_70%)]"
                     />
                     <div className="relative z-10 max-w-2xl">
-                      <div className="flex items-center gap-3 text-xs font-medium tracking-[0.14em] text-[#CBC3B6]">
+                      <div className="flex items-center gap-3 text-xs font-medium tracking-[0.14em] text-q12-banner-muted">
                         <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-                          <span className="live-beacon-ring absolute inline-flex h-full w-full rounded-full bg-[#D4785E]" />
-                          <span className="relative inline-flex rounded-full h-2 w-2 bg-[#D4785E]" />
+                          <span className="live-beacon-ring absolute inline-flex h-full w-full rounded-full bg-q12-banner-accent" />
+                          <span className="relative inline-flex rounded-full h-2 w-2 bg-q12-banner-accent" />
                         </span>
                         <span>Verified PCMB OMR · 720-Q Practice &amp; SQP Archive</span>
                       </div>
 
-                      <h2
-                        className="mt-4 text-3xl sm:text-4xl font-semibold tracking-tight text-[#F5F2EB] leading-[1.1]"
-                        style={{textWrap: 'balance'}}
-                      >
-                        Inside the{' '}
-                        <em className="italic font-medium text-[#D4785E]">
-                          Examination Hall.
-                        </em>
-                      </h2>
+                      <ScrollHeadlineScrub>
+                        <h2
+                          className="mt-4 text-3xl sm:text-4xl font-semibold tracking-tight text-q12-banner-ink leading-[1.1]"
+                          style={{textWrap: 'balance'}}
+                        >
+                          Inside the{' '}
+                          <em className="italic font-medium text-q12-banner-accent">
+                            Examination Hall.
+                          </em>
+                        </h2>
+                      </ScrollHeadlineScrub>
 
-                      <div className="mt-6 pt-6 border-t border-[#332E28]">
-                        <p className="text-sm sm:text-base text-[#CBC3B6] leading-relaxed">
+                      <div className="mt-6 pt-6 border-t border-q12-banner-border">
+                        <p className="text-sm sm:text-base text-q12-banner-muted leading-relaxed">
                           Attempt human-approved Competitive (+4/−1) and Board Sprint (+1/0) OMR Main
                           Sheets, drill 720 verified PCMB questions in Practice Mode, or browse
                           the read-only 2026–27 CBSE SQP Archive — with Practice Sheets, Study
@@ -2065,7 +2079,7 @@ export default function App() {
                           whileTap={{scale: 0.965}}
                           transition={APPLE_SPRING}
                           onClick={() => navigateTo('exam-hall')}
-                          className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-[#1E1B18] bg-[#F5F2EB] hover:bg-[#E8E2D5] rounded-lg transition-colors whitespace-nowrap"
+                          className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-q12-banner-btn-ink bg-q12-banner-btn hover:bg-q12-banner-btn-hover q12-control-radius transition-colors whitespace-nowrap"
                         >
                           <FileCheck2 className="w-4 h-4" aria-hidden="true" />
                           <span>Open Examination Hall</span>
@@ -2076,35 +2090,36 @@ export default function App() {
                   </section>
                 </ScrollRevealBand>
 
-                {/* Closing Editorial Callout Band — 12th Hackers Playlist with Scroll Scale Reveal */}
+                {/* Closing Editorial Callout Band — 12th Hackers Playlist */}
                 <ScrollRevealBand>
-                  <section className="relative overflow-hidden bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-xl p-8 sm:p-10 lg:p-12 apple-surface">
-                    <div
-                      aria-hidden="true"
-                      style={{animationDelay: '-4s'}}
-                      className="apple-ambient-orb absolute -bottom-24 -right-16 w-72 h-72 rounded-full bg-[radial-gradient(circle,rgba(166,75,51,0.1)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(212,120,94,0.12)_0%,transparent_70%)]"
+                  <section className="relative overflow-hidden bg-q12-surface border border-q12-border q12-card-radius p-8 sm:p-10 lg:p-12 apple-surface">
+                    <ScrollParallaxBackdrop
+                      strength={-1.15}
+                      className="apple-ambient-orb pointer-events-none absolute -bottom-24 -right-16 w-72 h-72 rounded-full bg-[radial-gradient(circle,rgba(166,75,51,0.1)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(212,120,94,0.12)_0%,transparent_70%)]"
                     />
                     <div className="relative z-10 max-w-xl">
-                      <div className="flex items-center gap-3 text-xs font-medium tracking-[0.14em] text-[#A64B33] dark:text-[#D4785E]">
+                      <div className="flex items-center gap-3 text-xs font-medium tracking-[0.14em] text-q12-accent">
                         <span
-                          className="w-6 h-px bg-[#A64B33] dark:bg-[#D4785E] shrink-0"
+                          className="w-6 h-px bg-q12-accent shrink-0"
                           aria-hidden="true"
                         />
                         <span>Official YouTube Series · PCMB</span>
                       </div>
 
-                      <h2
-                        className="mt-4 text-3xl sm:text-4xl font-semibold tracking-tight text-[#1E1B18] dark:text-[#F5F2EB] leading-[1.1]"
-                        style={{textWrap: 'balance'}}
-                      >
-                        Ready for{' '}
-                        <em className="italic font-medium text-[#A64B33] dark:text-[#D4785E]">
-                          one-shot
-                        </em>{' '}
-                        revision?
-                      </h2>
+                      <ScrollHeadlineScrub>
+                        <h2
+                          className="mt-4 text-3xl sm:text-4xl font-semibold tracking-tight text-q12-ink leading-[1.1]"
+                          style={{textWrap: 'balance'}}
+                        >
+                          Ready for{' '}
+                          <em className="italic font-medium text-q12-accent">
+                            one-shot
+                          </em>{' '}
+                          revision?
+                        </h2>
+                      </ScrollHeadlineScrub>
 
-                      <p className="mt-4 text-sm sm:text-base text-[#575048] dark:text-[#CBC3B6] leading-relaxed">
+                      <p className="mt-4 text-sm sm:text-base text-q12-secondary leading-relaxed">
                         Stream the official 12th Hackers playlists for Physics, Chemistry,
                         Biology, and Mathematics with chapter formulas, timestamps, and
                         completion tracking.
@@ -2117,7 +2132,7 @@ export default function App() {
                           whileTap={{scale: 0.965}}
                           transition={APPLE_SPRING}
                           onClick={() => navigateTo('hackers')}
-                          className="w-full sm:w-auto min-w-[260px] inline-flex items-center justify-between gap-4 px-5 py-3 text-sm font-medium text-[#F5F2EB] dark:text-[#1E1B18] bg-[#1E1B18] hover:bg-[#332E28] dark:bg-[#F5F2EB] dark:hover:bg-[#E8E2D5] rounded-lg transition-colors whitespace-nowrap"
+                          className="w-full sm:w-auto min-w-[260px] inline-flex items-center justify-between gap-4 px-5 py-3 text-sm font-medium text-q12-btn-ink bg-q12-btn hover:bg-q12-btn-hover q12-control-radius transition-colors whitespace-nowrap"
                         >
                           <span className="inline-flex items-center gap-2">
                             <Play className="w-4 h-4" aria-hidden="true" />
@@ -2232,7 +2247,7 @@ export default function App() {
           </AnimatePresence>
         </main>
 
-        <footer className="border-t border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] py-8 mt-12 transition-colors duration-200">
+        <footer className="border-t border-q12-border bg-q12-surface py-8 mt-12 transition-colors duration-200">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
               <div className="space-y-3 max-w-2xl">
@@ -2242,16 +2257,16 @@ export default function App() {
                       src={`${import.meta.env.BASE_URL}src/assets/images/quadra_12_icon_1795347655892.jpg`}
                       alt="Quadra 12 emblem"
                       referrerPolicy="no-referrer"
-                      className="w-7 h-7 rounded-lg object-cover border border-[#DDD6C7] dark:border-[#332E28] shrink-0"
+                      className="w-7 h-7 q12-control-radius object-cover border border-q12-border shrink-0"
                     />
                     <p
-                      className="text-sm font-semibold text-[#1E1B18] dark:text-[#F5F2EB]"
+                      className="text-sm font-semibold text-q12-ink"
                       style={{fontFamily: 'var(--font-display)'}}
                     >
-                      Quadra 12 · <span className="font-mono text-xs font-medium text-[#787066] dark:text-[#9C9387]">v{APP_VERSION}</span>
+                      Quadra 12
                     </p>
                   </div>
-                  <p className="mt-1.5 text-xs text-[#787066] dark:text-[#9C9387]">
+                  <p className="mt-1.5 text-xs text-q12-muted">
                     Class 12 CBSE Syllabus Tracker · Interactive Lab · Examination Hall · 12th Hackers Playlist
                   </p>
                 </div>
@@ -2260,10 +2275,10 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => openHelpDesk('guide')}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C] text-[#1E1B18] dark:text-[#F5F2EB] hover:border-[#A64B33] transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium q12-control-radius border border-q12-border bg-q12-subtle text-q12-ink hover:border-q12-accent transition-colors"
                   >
                     <HelpCircle
-                      className="w-3.5 h-3.5 text-[#A64B33] dark:text-[#D4785E]"
+                      className="w-3.5 h-3.5 text-q12-accent"
                       aria-hidden="true"
                     />
                     <span>Help Desk</span>
@@ -2271,10 +2286,10 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => openHelpDesk('about')}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C] text-[#1E1B18] dark:text-[#F5F2EB] hover:border-[#A64B33] transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium q12-control-radius border border-q12-border bg-q12-subtle text-q12-ink hover:border-q12-accent transition-colors whitespace-nowrap"
                   >
                     <ShieldCheck
-                      className="w-3.5 h-3.5 text-[#A64B33] dark:text-[#D4785E]"
+                      className="w-3.5 h-3.5 text-q12-accent"
                       aria-hidden="true"
                     />
                     <span>About &amp; Disclaimers</span>
@@ -2282,7 +2297,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => openHelpDesk('suggest')}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#F5F2EB] dark:text-[#1E1B18] hover:opacity-90 transition-opacity whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium q12-control-radius bg-q12-btn text-q12-btn-ink hover:bg-q12-btn-hover transition-colors whitespace-nowrap"
                   >
                     <MessageSquarePlus className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Suggest Addition / Change</span>
@@ -2290,13 +2305,13 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-6 text-xs font-medium text-[#575048] dark:text-[#CBC3B6] shrink-0">
+              <div className="flex flex-wrap items-center gap-6 text-xs font-medium text-q12-secondary shrink-0">
                 {navItems.map((item) => (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => navigateTo(item.id)}
-                    className="hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] transition-colors"
+                    className="hover:text-q12-ink transition-colors"
                   >
                     {item.label}
                   </button>
@@ -2305,24 +2320,24 @@ export default function App() {
             </div>
 
             {/* Coming in 2027 Announcement Card */}
-            <div className="my-4 rounded-[12px] p-[14px_16px] bg-[#F2EDE2] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28] flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3.5 transition-colors">
-              <span className="inline-flex items-center justify-center bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#FAF8F3] dark:text-[#1E1B18] text-[11px] font-medium px-2.5 py-0.5 rounded-full shrink-0 self-start sm:self-center">
+            <div className="my-4 q12-card-radius p-[14px_16px] bg-q12-subtle border border-q12-border flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3.5 transition-colors">
+              <span className="inline-flex items-center justify-center bg-q12-btn text-q12-btn-ink text-[11px] font-medium px-2.5 py-0.5 rounded-full shrink-0 self-start sm:self-center">
                 New Subjects in 2027
               </span>
-              <p className="text-xs sm:text-[13px] text-[#575048] dark:text-[#CBC3B6] leading-relaxed">
+              <p className="text-xs sm:text-[13px] text-q12-secondary leading-relaxed">
                 Currently focused on 2026–27 Board Exams. English Core, Physical Education, Computer Science, Fine Arts &amp; more will be added right after exams!
               </p>
             </div>
 
-            <div className="pt-4 border-t border-[#DDD6C7]/70 dark:border-[#332E28] space-y-1.5 text-[11px] text-[#787066] dark:text-[#9C9387]">
-              <p className="font-medium text-[#1E1B18] dark:text-[#F5F2EB]">
-                © 2026 Quadra 12 v{APP_VERSION} · <span className="font-semibold text-[#A64B33] dark:text-[#D4785E]">Creator: AriYan Pal (Keśava Dāsa)</span>
+            <div className="pt-4 border-t border-q12-border space-y-1.5 text-[11px] text-q12-muted">
+              <p className="font-medium text-q12-ink">
+                © 2026 Quadra 12 · <span className="font-semibold text-q12-accent">Creator: AriYan Pal (Keśava Dāsa)</span>
               </p>
               <div className="flex flex-wrap items-center gap-4">
                 <button
                   type="button"
                   onClick={() => setTermsModalOpen(true)}
-                  className="font-mono text-[11px] text-[#787066] dark:text-[#9C9387] hover:text-[#A64B33] dark:hover:text-[#D4785E] underline underline-offset-2 transition-colors cursor-pointer text-left"
+                  className="font-mono text-[11px] text-q12-muted hover:text-q12-accent underline underline-offset-2 transition-colors cursor-pointer text-left"
                 >
                   Terms &amp; Conditions · 2026
                 </button>
@@ -2331,7 +2346,7 @@ export default function App() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="GitHub repository"
-                  className="group inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-[#1E1B18] dark:text-[#F5F2EB] hover:text-[#A64B33] dark:hover:text-[#D4785E] transition-colors"
+                  className="group inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-q12-ink hover:text-q12-accent transition-colors"
                 >
                   <img
                     src={`${import.meta.env.BASE_URL}assets/aistudio/Octicons-mark-github_12794390.svg`}
@@ -2405,7 +2420,7 @@ export default function App() {
               animate={{opacity: 1, y: 0, scale: 1}}
               exit={{opacity: 0, y: 14, scale: 0.96}}
               transition={APPLE_SPRING}
-              className="fixed bottom-4 left-4 z-50 w-[min(340px,calc(100vw-2rem))] rounded-xl border border-[#3D6B4F] bg-[#E8F0EA] dark:bg-[#1C2E22] text-[#23422F] dark:text-[#B6DFC3] p-3.5 shadow-lg flex items-center justify-between gap-3 text-xs font-medium"
+              className="fixed bottom-4 left-4 z-50 w-[min(340px,calc(100vw-2rem))] q12-card-radius border border-q12-success bg-q12-success-soft text-q12-success p-3.5 shadow-lg flex items-center justify-between gap-3 text-xs font-medium"
             >
               <span>{syncNoticeToast}</span>
               <button
@@ -2430,37 +2445,37 @@ export default function App() {
               animate={{opacity: 1, y: 0, scale: 1}}
               exit={{opacity: 0, y: 14, scale: 0.96}}
               transition={APPLE_SPRING}
-              className="fixed bottom-4 right-4 z-50 w-[min(360px,calc(100vw-2rem))] rounded-xl border border-[#C9C1B2] dark:border-[#4A423A] bg-[#FAF8F3] dark:bg-[#1E1B18] p-4 shadow-lg"
+              className="fixed bottom-4 right-4 z-50 w-[min(360px,calc(100vw-2rem))] q12-card-radius border border-q12-border-strong bg-q12-surface p-4 shadow-lg"
             >
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-full border border-[#B7791F] dark:border-[#E6B17A] bg-[#FBF3E4] dark:bg-[#2D2416] text-[#8C5A12] dark:text-[#E6B17A] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-full border border-q12-amber-border bg-q12-amber-soft text-q12-amber flex items-center justify-center shrink-0">
                   <Trophy className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-mono text-[#A64B33] dark:text-[#D4785E]">
+                  <p className="text-[11px] font-mono text-q12-accent">
                     Achievement Unlocked
                     {recentUnlockToast.extraCount > 0
                       ? ` · +${recentUnlockToast.extraCount} more`
                       : ''}
                   </p>
-                  <p className="mt-0.5 text-sm font-semibold text-[#1E1B18] dark:text-[#F5F2EB] truncate">
+                  <p className="mt-0.5 text-sm font-semibold text-q12-ink truncate">
                     {recentUnlockToast.title}
                   </p>
-                  <p className="mt-0.5 text-xs text-[#575048] dark:text-[#CBC3B6] line-clamp-2">
+                  <p className="mt-0.5 text-xs text-q12-secondary line-clamp-2">
                     {recentUnlockToast.detail}
                   </p>
                   <div className="mt-2.5 flex items-center gap-3">
                     <button
                       type="button"
                       onClick={handleOpenAchievementsModal}
-                      className="text-xs font-medium text-[#A64B33] dark:text-[#D4785E] hover:underline whitespace-nowrap"
+                      className="text-xs font-medium text-q12-accent hover:underline whitespace-nowrap"
                     >
                       View Badges →
                     </button>
                     <button
                       type="button"
                       onClick={() => setRecentUnlockToast(null)}
-                      className="text-xs text-[#787066] dark:text-[#9C9387] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] whitespace-nowrap"
+                      className="text-xs text-q12-muted hover:text-q12-ink whitespace-nowrap"
                     >
                       Dismiss
                     </button>
@@ -2470,7 +2485,7 @@ export default function App() {
                   type="button"
                   onClick={() => setRecentUnlockToast(null)}
                   aria-label="Dismiss achievement notification"
-                  className="text-[#787066] dark:text-[#9C9387] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] p-1 rounded-md shrink-0"
+                  className="text-q12-muted hover:text-q12-ink p-1 rounded-md shrink-0"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -2489,20 +2504,20 @@ export default function App() {
               animate={{opacity: 1, y: 0, scale: 1}}
               exit={{opacity: 0, y: 14, scale: 0.96}}
               transition={APPLE_SPRING}
-              className="fixed bottom-4 left-4 z-50 w-[min(360px,calc(100vw-2rem))] rounded-xl border border-[#3D6B4F] dark:border-[#7AB88F] bg-[#FAF8F3] dark:bg-[#1E1B18] p-4 shadow-xl"
+              className="fixed bottom-4 left-4 z-50 w-[min(360px,calc(100vw-2rem))] q12-card-radius border border-q12-success bg-q12-surface p-4 shadow-xl"
             >
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-full border border-[#3D6B4F] dark:border-[#7AB88F] bg-[#E8F0EA] dark:bg-[#1C2E22] text-[#23422F] dark:text-[#B6DFC3] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-full border border-q12-success bg-q12-success-soft text-q12-success flex items-center justify-center shrink-0">
                   <Download className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-mono text-[#3D6B4F] dark:text-[#7AB88F] font-semibold">
+                  <p className="text-[11px] font-mono text-q12-success font-semibold">
                     Update Available · {availableUpdate.tagName}
                   </p>
-                  <p className="mt-0.5 text-sm font-semibold text-[#1E1B18] dark:text-[#F5F2EB] truncate">
+                  <p className="mt-0.5 text-sm font-semibold text-q12-ink truncate">
                     {availableUpdate.releaseTitle}
                   </p>
-                  <p className="mt-0.5 text-xs text-[#575048] dark:text-[#CBC3B6]">
+                  <p className="mt-0.5 text-xs text-q12-secondary">
                     Installed: v{availableUpdate.installed.versionName} → Latest: v{availableUpdate.latestVersion}
                   </p>
                   <div className="mt-2.5 flex items-center gap-3">
@@ -2512,7 +2527,7 @@ export default function App() {
                         setShowUpdateNotification(false);
                         openSettings('about');
                       }}
-                      className="text-xs font-semibold text-[#3D6B4F] dark:text-[#7AB88F] hover:underline whitespace-nowrap"
+                      className="text-xs font-semibold text-q12-success hover:underline whitespace-nowrap"
                     >
                       View &amp; Download →
                     </button>
@@ -2522,7 +2537,7 @@ export default function App() {
                         dismissUpdateBannerForSession(availableUpdate.latestVersion);
                         setShowUpdateNotification(false);
                       }}
-                      className="text-xs text-[#787066] dark:text-[#9C9387] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] whitespace-nowrap"
+                      className="text-xs text-q12-muted hover:text-q12-ink whitespace-nowrap"
                     >
                       Later
                     </button>
@@ -2535,7 +2550,7 @@ export default function App() {
                     setShowUpdateNotification(false);
                   }}
                   aria-label="Dismiss update notification"
-                  className="text-[#787066] dark:text-[#9C9387] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] p-1 rounded-md shrink-0"
+                  className="text-q12-muted hover:text-q12-ink p-1 rounded-md shrink-0"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -2553,17 +2568,17 @@ export default function App() {
               animate={{opacity: 1, y: 0, scale: 1}}
               exit={{opacity: 0, y: 14, scale: 0.96}}
               transition={APPLE_SPRING}
-              className="fixed bottom-4 left-4 z-50 w-[min(360px,calc(100vw-2rem))] rounded-xl border border-[#A64B33] dark:border-[#D4785E] bg-[#FAF8F3] dark:bg-[#1E1B18] p-4 shadow-xl"
+              className="fixed bottom-4 left-4 z-50 w-[min(360px,calc(100vw-2rem))] q12-card-radius border border-q12-accent bg-q12-surface p-4 shadow-xl"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-mono text-[#A64B33] dark:text-[#D4785E] font-semibold">
+                  <p className="text-[11px] font-mono text-q12-accent font-semibold">
                     Offline App Update Ready
                   </p>
-                  <p className="mt-0.5 text-sm font-semibold text-[#1E1B18] dark:text-[#F5F2EB]">
+                  <p className="mt-0.5 text-sm font-semibold text-q12-ink">
                     New Quadra 12 assets cached
                   </p>
-                  <p className="mt-0.5 text-xs text-[#575048] dark:text-[#CBC3B6]">
+                  <p className="mt-0.5 text-xs text-q12-secondary">
                     Reload now to switch to the updated offline build without losing progress.
                   </p>
                   <div className="mt-2.5 flex items-center gap-3">
@@ -2574,14 +2589,14 @@ export default function App() {
                         setSwWaitingReg(null);
                         window.location.reload();
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#F5F2EB] dark:text-[#1E1B18] text-xs font-semibold hover:opacity-90"
+                      className="px-3 py-1.5 q12-control-radius bg-q12-btn text-q12-btn-ink text-xs font-semibold hover:opacity-90"
                     >
                       Reload App
                     </button>
                     <button
                       type="button"
                       onClick={() => setSwWaitingReg(null)}
-                      className="text-xs text-[#787066] dark:text-[#9C9387] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB]"
+                      className="text-xs text-q12-muted hover:text-q12-ink"
                     >
                       Later
                     </button>
@@ -2591,7 +2606,7 @@ export default function App() {
                   type="button"
                   onClick={() => setSwWaitingReg(null)}
                   aria-label="Dismiss offline update prompt"
-                  className="text-[#787066] dark:text-[#9C9387] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] p-1 rounded-md shrink-0"
+                  className="text-q12-muted hover:text-q12-ink p-1 rounded-md shrink-0"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -2609,7 +2624,7 @@ export default function App() {
               animate={{opacity: 1, y: 0, scale: 1}}
               exit={{opacity: 0, y: 12, scale: 0.96}}
               transition={APPLE_SPRING}
-              className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] rounded-xl border border-[#332E28] bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#F5F2EB] dark:text-[#1E1B18] px-4 py-2.5 shadow-xl text-xs font-medium whitespace-nowrap"
+              className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] q12-control-radius border border-q12-border bg-q12-btn text-q12-btn-ink px-4 py-2.5 shadow-xl text-xs font-medium whitespace-nowrap"
             >
               Press back again to exit
             </motion.aside>

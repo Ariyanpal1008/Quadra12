@@ -61,17 +61,17 @@ export function SimDataChart({points, xLabel, yLabel, y2Label}: SimDataChartProp
   const xTicks = [xMin, (xMin + xMax) / 2, xMax];
 
   return (
-    <div className="rounded-3xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] p-4 sm:p-5 shadow-[0_8px_30px_rgba(30,27,24,0.04)]">
+    <div className="q12-card-radius border border-q12-border bg-q12-surface p-4 sm:p-5 apple-surface">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2 px-1">
-        <span className="text-[11px] font-mono font-semibold text-[#575048] dark:text-[#CBC3B6]">
+        <span className="text-[11px] font-mono font-semibold text-q12-secondary">
           Response Curve · {yLabel} vs {xLabel}
         </span>
         {hasY2 && y2Label && (
           <div className="flex items-center gap-3 text-[10px] font-mono">
-            <span className="inline-flex items-center gap-1 text-[#A64B33] dark:text-[#D4785E]">
+            <span className="inline-flex items-center gap-1 text-q12-accent">
               <span className="w-2.5 h-0.5 bg-current inline-block" /> {yLabel}
             </span>
-            <span className="inline-flex items-center gap-1 text-[#3D6B4F] dark:text-[#7AB88F]">
+            <span className="inline-flex items-center gap-1 text-q12-success">
               <span className="w-2.5 h-0.5 bg-current inline-block" /> {y2Label}
             </span>
           </div>
@@ -94,14 +94,14 @@ export function SimDataChart({points, xLabel, yLabel, y2Label}: SimDataChartProp
                 x2={padL + plotW}
                 y2={py}
                 stroke="currentColor"
-                className="text-[#DDD6C7] dark:text-[#332E28]"
+                className="text-q12-border"
                 strokeDasharray="3 3"
               />
               <text
                 x={padL - 6}
                 y={py + 3}
                 textAnchor="end"
-                className="fill-[#787066] dark:fill-[#9C9387] text-[10px] font-mono tabular-nums"
+                className="fill-q12-muted text-[10px] font-mono tabular-nums"
               >
                 {formatNum(yt, 1)}
               </text>
@@ -116,7 +116,7 @@ export function SimDataChart({points, xLabel, yLabel, y2Label}: SimDataChartProp
           x2={padL}
           y2={padT + plotH}
           stroke="currentColor"
-          className="text-[#C9C0AE] dark:text-[#4A433B]"
+          className="text-q12-border-strong"
         />
         <line
           x1={padL}
@@ -124,7 +124,7 @@ export function SimDataChart({points, xLabel, yLabel, y2Label}: SimDataChartProp
           x2={padL + plotW}
           y2={padT + plotH}
           stroke="currentColor"
-          className="text-[#C9C0AE] dark:text-[#4A433B]"
+          className="text-q12-border-strong"
         />
 
         {xTicks.map((xt, idx) => {
@@ -135,7 +135,7 @@ export function SimDataChart({points, xLabel, yLabel, y2Label}: SimDataChartProp
               x={px}
               y={padT + plotH + 14}
               textAnchor={idx === 0 ? 'start' : idx === 2 ? 'end' : 'middle'}
-              className="fill-[#787066] dark:fill-[#9C9387] text-[10px] font-mono tabular-nums"
+              className="fill-q12-muted text-[10px] font-mono tabular-nums"
             >
               {formatNum(xt, 1)}
             </text>
@@ -146,19 +146,19 @@ export function SimDataChart({points, xLabel, yLabel, y2Label}: SimDataChartProp
           x={padL + plotW / 2}
           y={height - 4}
           textAnchor="middle"
-          className="fill-[#575048] dark:fill-[#CBC3B6] text-[10px] font-medium"
+          className="fill-q12-secondary text-[10px] font-medium"
         >
           {xLabel}
         </text>
 
         {/* Subtle area fill */}
-        <path d={areaPath} className="fill-[#A64B33] dark:fill-[#D4785E]" fillOpacity={0.11} />
+        <path d={areaPath} className="fill-q12-accent" fillOpacity={0.11} />
 
         {/* Series 1 */}
         <path
           d={path1}
           fill="none"
-          className="stroke-[#A64B33] dark:stroke-[#D4785E]"
+          className="stroke-q12-accent"
           strokeWidth={2.5}
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -169,7 +169,7 @@ export function SimDataChart({points, xLabel, yLabel, y2Label}: SimDataChartProp
           <path
             d={path2}
             fill="none"
-            className="stroke-[#3D6B4F] dark:stroke-[#7AB88F]"
+            className="stroke-q12-success"
             strokeWidth={2.2}
             strokeDasharray="5 3"
             strokeLinecap="round"
@@ -184,7 +184,7 @@ export function SimDataChart({points, xLabel, yLabel, y2Label}: SimDataChartProp
               cx={mapX(p.x)}
               cy={mapY(p.y)}
               r={2.5}
-              className="fill-[#A64B33] dark:fill-[#D4785E]"
+              className="fill-q12-accent"
             />
           ))}
       </svg>

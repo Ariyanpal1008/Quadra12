@@ -31,16 +31,21 @@ export function LivingSpaceBackground() {
     };
     window.addEventListener('resize', handleResize);
 
+    const HERITAGE_PALETTE = ['#D4785E', '#7AB88F', '#E8BA62', '#CBC3B6', '#A64B33'];
+
     // Particle nodes representing scientific starlight, molecules, and mathematical points
-    const particles = Array.from({length: 70}, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.4,
-      vy: (Math.random() - 0.5) * 0.4,
-      radius: Math.random() * 2.2 + 1,
-      alpha: Math.random() * 0.5 + 0.25,
-      color: ['#D4785E', '#7AB88F', '#E8BA62', '#CBC3B6', '#A64B33'][Math.floor(Math.random() * 5)],
-    }));
+    const particles = Array.from({length: 70}, () => {
+      const idx = Math.floor(Math.random() * 5);
+      return {
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.4,
+        radius: Math.random() * 2.2 + 1,
+        alpha: Math.random() * 0.5 + 0.25,
+        paletteIdx: idx,
+      };
+    });
 
     let mouseX = width / 2;
     let mouseY = height / 2;
@@ -65,7 +70,7 @@ export function LivingSpaceBackground() {
         radius: 5,
         maxRadius: 160,
         alpha: 0.8,
-        color: ['#D4785E', '#7AB88F', '#E8BA62', '#CBC3B6'][Math.floor(Math.random() * 4)],
+        color: HERITAGE_PALETTE[Math.floor(Math.random() * 4)],
       });
     };
 
@@ -89,7 +94,9 @@ export function LivingSpaceBackground() {
       t += 0.012;
       ctx.clearRect(0, 0, width, height);
 
-      // Warm Espresso heritage gradient background
+      const activePalette = HERITAGE_PALETTE;
+
+      // Background radial gradient in Warm Heritage deep espresso
       const bgGrad = ctx.createRadialGradient(
         width * 0.5,
         height * 0.3,
@@ -104,7 +111,7 @@ export function LivingSpaceBackground() {
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, width, height);
 
-      // Draw atmospheric warm terracotta-amber nebula glow
+      // Draw atmospheric nebula glow
       const nebula = ctx.createRadialGradient(
         width * 0.7 + Math.sin(t * 0.5) * 120,
         height * 0.4 + Math.cos(t * 0.3) * 90,
@@ -140,6 +147,7 @@ export function LivingSpaceBackground() {
       // Update & draw particles and connecting constellation lines
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
+        const color = activePalette[p.paletteIdx];
         p.x += p.vx + Math.sin(t + i) * 0.15;
         p.y += p.vy + Math.cos(t + i) * 0.15;
 
@@ -152,17 +160,17 @@ export function LivingSpaceBackground() {
         const dx = mouseX - p.x;
         const dy = mouseY - p.y;
         const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 200) {
+        if (dist < 200 && dist > 0.001) {
           p.x += (dx / dist) * 0.8;
           p.y += (dy / dist) * 0.8;
         }
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = p.color;
+        ctx.fillStyle = color;
         ctx.globalAlpha = p.alpha;
         ctx.shadowBlur = 10;
-        ctx.shadowColor = p.color;
+        ctx.shadowColor = color;
         ctx.fill();
         ctx.shadowBlur = 0;
 
@@ -174,7 +182,7 @@ export function LivingSpaceBackground() {
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(p2.x, p2.y);
-            ctx.strokeStyle = p.color;
+            ctx.strokeStyle = color;
             ctx.globalAlpha = (1 - d2 / 120) * 0.18;
             ctx.lineWidth = 0.9;
             ctx.stroke();

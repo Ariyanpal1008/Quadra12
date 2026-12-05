@@ -10,7 +10,7 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react';
-import {APPLE_EASE, APPLE_SPRING} from './FluidPrimitives';
+import {APPLE_EASE, APPLE_SPRING, ScrollParallaxBackdrop} from './FluidPrimitives';
 import {
   CBSE_2027_DATE_SHEET,
   evaluateCbse2027Schedule,
@@ -159,16 +159,16 @@ export function RollingClockTile({
   const staticTopValue = showAnimatedFlip ? curr : value;
   const staticBottomValue = showAnimatedFlip ? prev : value;
 
-  const topLeafSurface = urgent
-    ? 'bg-gradient-to-b from-[#3B211A] to-[#2B1712]'
-    : 'bg-gradient-to-b from-[#2A2520] to-[#1E1B18] dark:from-[#24201C] dark:to-[#181613]';
-  const bottomLeafSurface = urgent
-    ? 'bg-gradient-to-b from-[#281510] to-[#1C0E0A]'
-    : 'bg-gradient-to-b from-[#1B1815] to-[#141210] dark:from-[#161412] dark:to-[#100E0C]';
+  const topLeafGradient = urgent
+    ? 'linear-gradient(to bottom, var(--q12-tile-urgent-top-a), var(--q12-tile-urgent-top-b))'
+    : 'linear-gradient(to bottom, var(--q12-tile-top-a), var(--q12-tile-top-b))';
+  const bottomLeafGradient = urgent
+    ? 'linear-gradient(to bottom, var(--q12-tile-urgent-bot-a), var(--q12-tile-urgent-bot-b))'
+    : 'linear-gradient(to bottom, var(--q12-tile-bot-a), var(--q12-tile-bot-b))';
 
   const digitClass = compact
-    ? 'font-mono text-lg sm:text-2xl font-semibold tracking-tight text-[#FAF8F3] tabular-nums leading-none select-none'
-    : 'font-mono text-2xl sm:text-4xl font-semibold tracking-tight text-[#FAF8F3] tabular-nums leading-none select-none';
+    ? 'font-mono text-lg sm:text-2xl font-semibold tracking-tight tabular-nums leading-none select-none'
+    : 'font-mono text-2xl sm:text-4xl font-semibold tracking-tight tabular-nums leading-none select-none';
 
   return (
     <div className="flex flex-col items-center w-full">
@@ -176,26 +176,36 @@ export function RollingClockTile({
         {/* Stacked Paper Deck Depth Base */}
         <div
           aria-hidden="true"
-          className={`absolute inset-x-1.5 -bottom-[3px] h-3 rounded-b-xl border ${
-            urgent
-              ? 'bg-[#1D110D] border-[#D4785E]/50'
-              : 'bg-[#12100E] border-[#F5F2EB]/[0.1]'
-          }`}
+          className="absolute inset-x-1.5 -bottom-[3px] h-3 rounded-b-xl border"
+          style={{
+            backgroundColor: urgent
+              ? 'var(--q12-tile-urgent-deck)'
+              : 'var(--q12-tile-deck)',
+            borderColor: urgent
+              ? 'var(--q12-tile-urgent-border)'
+              : 'var(--q12-tile-border)',
+          }}
         />
 
         {/* 3D Split-Flap Frame */}
         <div
           className={`split-flap-stage relative w-full ${
-            compact ? 'h-14 sm:h-16 rounded-xl' : 'h-18 sm:h-22 rounded-2xl'
-          } overflow-hidden border shadow-[0_8px_20px_-6px_rgba(30,27,24,0.45)] ${
-            urgent
-              ? 'bg-[#281510] border-[#D4785E]/70'
-              : 'bg-[#1A1714] border-[#F5F2EB]/[0.12]'
-          }`}
+            compact ? 'h-14 sm:h-16 q12-control-radius' : 'h-18 sm:h-22 q12-card-radius'
+          } overflow-hidden border shadow-[0_8px_20px_-6px_rgba(0,0,0,0.32)]`}
+          style={{
+            backgroundColor: urgent
+              ? 'var(--q12-tile-urgent-frame)'
+              : 'var(--q12-tile-frame)',
+            borderColor: urgent
+              ? 'var(--q12-tile-urgent-border)'
+              : 'var(--q12-tile-border)',
+            color: 'var(--q12-tile-ink)',
+          }}
         >
           {/* 1. Static Top Half (New Digit revealed as old top leaf folds forward) */}
           <div
-            className={`absolute inset-x-0 top-0 h-1/2 overflow-hidden ${topLeafSurface}`}
+            className="absolute inset-x-0 top-0 h-1/2 overflow-hidden"
+            style={{background: topLeafGradient}}
           >
             <div className="absolute inset-x-0 top-0 h-[200%] flex items-center justify-center">
               <span className={digitClass}>{staticTopValue}</span>
@@ -215,7 +225,8 @@ export function RollingClockTile({
 
           {/* 2. Static Bottom Half (Old Digit waiting beneath incoming bottom leaf) */}
           <div
-            className={`absolute inset-x-0 bottom-0 h-1/2 overflow-hidden ${bottomLeafSurface}`}
+            className="absolute inset-x-0 bottom-0 h-1/2 overflow-hidden"
+            style={{background: bottomLeafGradient}}
           >
             <div className="absolute inset-x-0 -top-full h-[200%] flex items-center justify-center">
               <span className={digitClass}>{staticBottomValue}</span>
@@ -238,7 +249,8 @@ export function RollingClockTile({
             <div
               key={`top-${flipSeq}`}
               aria-hidden="true"
-              className={`split-flap-leaf split-flap-anim-top absolute inset-x-0 top-0 h-1/2 overflow-hidden z-10 border-b border-black/25 ${topLeafSurface}`}
+              className="split-flap-leaf split-flap-anim-top absolute inset-x-0 top-0 h-1/2 overflow-hidden z-10 border-b border-black/25"
+              style={{background: topLeafGradient}}
             >
               <div className="absolute inset-x-0 top-0 h-[200%] flex items-center justify-center">
                 <span className={digitClass}>{prev}</span>
@@ -253,7 +265,8 @@ export function RollingClockTile({
             <div
               key={`bot-${flipSeq}`}
               aria-hidden="true"
-              className={`split-flap-leaf split-flap-anim-bottom absolute inset-x-0 bottom-0 h-1/2 overflow-hidden z-10 ${bottomLeafSurface}`}
+              className="split-flap-leaf split-flap-anim-bottom absolute inset-x-0 bottom-0 h-1/2 overflow-hidden z-10"
+              style={{background: bottomLeafGradient}}
             >
               <div className="absolute inset-x-0 -top-full h-[200%] flex items-center justify-center">
                 <span className={digitClass}>{curr}</span>
@@ -270,19 +283,27 @@ export function RollingClockTile({
           />
           <span
             aria-hidden="true"
-            className={`pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 w-[3.5px] h-2 rounded-r-xs border-y border-r z-30 ${
-              urgent
-                ? 'bg-[#D4785E] border-[#D4785E]/60'
-                : 'bg-[#332E28] border-[#F5F2EB]/[0.12]'
-            }`}
+            className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 w-[3.5px] h-2 rounded-r-xs border-y border-r z-30"
+            style={{
+              backgroundColor: urgent
+                ? 'var(--q12-tile-urgent-hinge)'
+                : 'var(--q12-tile-hinge)',
+              borderColor: urgent
+                ? 'var(--q12-tile-urgent-border)'
+                : 'var(--q12-tile-border)',
+            }}
           />
           <span
             aria-hidden="true"
-            className={`pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 w-[3.5px] h-2 rounded-l-xs border-y border-l z-30 ${
-              urgent
-                ? 'bg-[#D4785E] border-[#D4785E]/60'
-                : 'bg-[#332E28] border-[#F5F2EB]/[0.12]'
-            }`}
+            className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 w-[3.5px] h-2 rounded-l-xs border-y border-l z-30"
+            style={{
+              backgroundColor: urgent
+                ? 'var(--q12-tile-urgent-hinge)'
+                : 'var(--q12-tile-hinge)',
+              borderColor: urgent
+                ? 'var(--q12-tile-urgent-border)'
+                : 'var(--q12-tile-border)',
+            }}
           />
         </div>
       </div>
@@ -290,8 +311,8 @@ export function RollingClockTile({
       <span
         className={
           compact
-            ? 'mt-1.5 text-[10px] font-mono font-medium tracking-[0.1em] uppercase text-[#787066] dark:text-[#9C9387]'
-            : 'mt-2 text-[11px] font-mono tracking-[0.12em] uppercase text-[#787066] dark:text-[#9C9387]'
+            ? 'mt-1.5 text-[10px] font-mono font-medium tracking-[0.1em] uppercase text-q12-muted'
+            : 'mt-2 text-[11px] font-mono tracking-[0.12em] uppercase text-q12-muted'
         }
       >
         {label}
@@ -461,12 +482,12 @@ export function BoardCountdownClock({
       aria-labelledby="board-countdown-heading"
       aria-hidden={isScheduleHidden || undefined}
       style={isScheduleHidden ? {display: 'none'} : undefined}
-      className="relative overflow-hidden bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-3xl p-6 sm:p-8 shadow-[0_8px_30px_rgba(30,27,24,0.04)] apple-surface"
+      className="relative overflow-hidden bg-q12-surface border border-q12-border q12-card-radius p-6 sm:p-8 apple-surface"
     >
       {/* Subtle Ambient Urgency Glow */}
-      <div
-        aria-hidden="true"
-        className={`apple-ambient-orb absolute -top-24 -left-20 w-72 h-72 rounded-full ${
+      <ScrollParallaxBackdrop
+        strength={0.9}
+        className={`apple-ambient-orb pointer-events-none absolute -top-24 -left-20 w-72 h-72 rounded-full ${
           isCritical
             ? 'bg-[radial-gradient(circle,rgba(166,75,51,0.14)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(212,120,94,0.16)_0%,transparent_70%)]'
             : 'bg-[radial-gradient(circle,rgba(166,75,51,0.08)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(212,120,94,0.1)_0%,transparent_70%)]'
@@ -475,28 +496,28 @@ export function BoardCountdownClock({
 
       <div className="relative z-10 flex flex-col gap-6">
         {/* Top Metadata & Action Row */}
-        <div className="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-[#DDD6C7] dark:border-[#332E28]">
+        <div className="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-q12-border">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#A64B33] dark:text-[#D4785E]">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-q12-accent">
               <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-                <span className="live-beacon-ring absolute inline-flex h-full w-full rounded-full bg-[#A64B33] dark:bg-[#D4785E]" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#A64B33] dark:bg-[#D4785E] animate-pulse" />
+                <span className="live-beacon-ring absolute inline-flex h-full w-full rounded-full bg-q12-accent" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-q12-accent animate-pulse" />
               </span>
               <span className="tracking-[0.08em]">
                 Official CBSE Class XII Date Sheet 2027
               </span>
-              <span aria-hidden="true" className="text-[#787066] dark:text-[#9C9387]">
+              <span aria-hidden="true" className="text-q12-muted">
                 ·
               </span>
-              <span className="font-mono tabular-nums text-[#575048] dark:text-[#CBC3B6]">
+              <span className="font-mono tabular-nums text-q12-secondary">
                 {targetInfo.formattedDate} · {targetInfo.timeWindowLabel}
               </span>
               {!targetInfo.isCustom && (
                 <>
-                  <span aria-hidden="true" className="text-[#787066] dark:text-[#9C9387]">
+                  <span aria-hidden="true" className="text-q12-muted">
                     ·
                   </span>
-                  <span className="font-mono tabular-nums text-[#3D6B4F] dark:text-[#7AB88F]">
+                  <span className="font-mono tabular-nums text-q12-success">
                     {scheduleState.completedCount}/8 Completed
                   </span>
                 </>
@@ -505,7 +526,7 @@ export function BoardCountdownClock({
 
             <h2
               id="board-countdown-heading"
-              className="mt-2 text-xl sm:text-2xl font-semibold tracking-tight text-[#1E1B18] dark:text-[#F5F2EB]"
+              className="mt-2 text-xl sm:text-2xl font-semibold tracking-tight text-q12-ink"
               style={{textWrap: 'balance'}}
             >
               {headingText}
@@ -516,7 +537,7 @@ export function BoardCountdownClock({
             <button
               type="button"
               onClick={() => setDateSheetOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-[#A64B33] hover:bg-[#8D3E29] dark:bg-[#D4785E] dark:hover:bg-[#E38A71] text-[#FAF8F3] dark:text-[#161412] transition-colors whitespace-nowrap shadow-xs active:scale-[0.98]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold q12-control-radius bg-q12-accent hover:bg-q12-accent-hover text-q12-accent-ink transition-colors whitespace-nowrap active:scale-[0.98]"
             >
               <Calendar className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
               <span>View 2027 Date Sheet</span>
@@ -526,10 +547,10 @@ export function BoardCountdownClock({
               type="button"
               onClick={() => setShowDateEditor((prev) => !prev)}
               aria-expanded={showDateEditor}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-[#1E1B18] dark:text-[#F5F2EB] hover:border-[#A64B33] dark:hover:border-[#D4785E] transition-colors whitespace-nowrap active:scale-[0.98]"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium q12-control-radius border border-q12-border bg-q12-subtle text-q12-ink hover:border-q12-accent transition-colors whitespace-nowrap active:scale-[0.98]"
             >
               <SlidersHorizontal
-                className="w-3.5 h-3.5 text-[#A64B33] dark:text-[#D4785E]"
+                className="w-3.5 h-3.5 text-q12-accent"
                 strokeWidth={1.5}
                 aria-hidden="true"
               />
@@ -546,18 +567,18 @@ export function BoardCountdownClock({
               animate={{opacity: 1, y: 0}}
               exit={{opacity: 0, y: -6}}
               transition={{duration: 0.18, ease: APPLE_EASE}}
-              className="p-4 rounded-2xl bg-[#F2EDE2] dark:bg-[#24201C] border border-[#DDD6C7] dark:border-[#332E28] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              className="p-4 q12-card-radius bg-q12-subtle border border-q12-border flex flex-col sm:flex-row sm:items-center justify-between gap-4"
             >
               <div className="space-y-1">
-                <p className="text-xs font-semibold text-[#1E1B18] dark:text-[#F5F2EB] flex items-center gap-1.5">
+                <p className="text-xs font-semibold text-q12-ink flex items-center gap-1.5">
                   <Calendar
-                    className="w-3.5 h-3.5 text-[#A64B33] dark:text-[#D4785E]"
+                    className="w-3.5 h-3.5 text-q12-accent"
                     strokeWidth={1.5}
                     aria-hidden="true"
                   />
                   <span>Countdown Schedule Mode</span>
                 </p>
-                <p className="text-xs text-[#575048] dark:text-[#CBC3B6]">
+                <p className="text-xs text-q12-secondary">
                   Official CBSE 2027 mode automatically advances from Physics (16 Feb) through Web Application (9 Apr) in IST. Set a custom override date if needed.
                 </p>
               </div>
@@ -568,12 +589,12 @@ export function BoardCountdownClock({
                   value={draftDate}
                   aria-label="Custom board exam target date"
                   onChange={(e) => setDraftDate(e.target.value)}
-                  className="px-3 py-1.5 text-xs font-mono rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] text-[#1E1B18] dark:text-[#F5F2EB]"
+                  className="px-3 py-1.5 text-xs font-mono q12-control-radius border border-q12-border bg-q12-surface text-q12-ink"
                 />
                 <button
                   type="button"
                   onClick={() => saveCustomDate(draftDate)}
-                  className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#FAF8F3] dark:text-[#1E1B18] hover:opacity-90 whitespace-nowrap"
+                  className="px-3 py-1.5 text-xs font-semibold q12-control-radius bg-q12-btn hover:bg-q12-btn-hover text-q12-btn-ink whitespace-nowrap transition-colors"
                 >
                   Apply Date
                 </button>
@@ -581,7 +602,7 @@ export function BoardCountdownClock({
                   <button
                     type="button"
                     onClick={resetToOfficial2027DateSheet}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-xl border border-[#DDD6C7] dark:border-[#332E28] text-[#A64B33] dark:text-[#D4785E] hover:bg-[#A64B33]/10 dark:hover:bg-[#D4785E]/15 whitespace-nowrap"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium q12-control-radius border border-q12-border text-q12-accent hover:bg-q12-accent-soft whitespace-nowrap transition-colors"
                   >
                     <RotateCcw className="w-3 h-3" aria-hidden="true" />
                     <span>Official 2027 Date Sheet</span>
@@ -618,7 +639,7 @@ export function BoardCountdownClock({
                       y2={y2}
                       stroke="currentColor"
                       strokeWidth={idx % 3 === 0 ? '2' : '1'}
-                      className="text-[#C9C0AE] dark:text-[#4A433B]"
+                      className="text-q12-border-strong"
                     />
                   );
                 })}
@@ -629,7 +650,7 @@ export function BoardCountdownClock({
                   r={dialRadius}
                   fill="none"
                   strokeWidth="6"
-                  className="stroke-[#EAE4D7] dark:stroke-[#2A2520]"
+                  className="stroke-q12-elevated"
                 />
 
                 <circle
@@ -641,7 +662,7 @@ export function BoardCountdownClock({
                   strokeLinecap="round"
                   strokeDasharray={dialCircumference}
                   strokeDashoffset={dialOffset}
-                  className="stroke-[#A64B33] dark:stroke-[#D4785E] transition-all duration-500"
+                  className="stroke-q12-accent transition-all duration-500"
                 />
 
                 {!prefersReduced && (
@@ -650,7 +671,7 @@ export function BoardCountdownClock({
                       cx={64 + dialRadius}
                       cy="64"
                       r="3.2"
-                      className="fill-[#1E1B18] dark:fill-[#F5F2EB]"
+                      className="fill-q12-ink"
                     />
                   </g>
                 )}
@@ -661,7 +682,7 @@ export function BoardCountdownClock({
                 style={{perspective: 420}}
               >
                 {prefersReduced ? (
-                  <span className="font-mono text-2xl sm:text-3xl font-semibold tracking-tight text-[#1E1B18] dark:text-[#F5F2EB] tabular-nums leading-none">
+                  <span className="font-mono text-2xl sm:text-3xl font-semibold tracking-tight text-q12-ink tabular-nums leading-none">
                     {days}
                   </span>
                 ) : (
@@ -672,13 +693,13 @@ export function BoardCountdownClock({
                       animate={{rotateX: 0, y: 0, opacity: 1}}
                       exit={{rotateX: -70, y: 4, opacity: 0}}
                       transition={{duration: 0.34, ease: APPLE_EASE}}
-                      className="font-mono text-2xl sm:text-3xl font-semibold tracking-tight text-[#1E1B18] dark:text-[#F5F2EB] tabular-nums leading-none inline-block"
+                      className="font-mono text-2xl sm:text-3xl font-semibold tracking-tight text-q12-ink tabular-nums leading-none inline-block"
                     >
                       {days}
                     </motion.span>
                   </AnimatePresence>
                 )}
-                <span className="mt-1 text-[10px] font-mono tracking-[0.12em] uppercase text-[#787066] dark:text-[#9C9387]">
+                <span className="mt-1 text-[10px] font-mono tracking-[0.12em] uppercase text-q12-muted">
                   Days Left
                 </span>
               </div>
@@ -689,44 +710,44 @@ export function BoardCountdownClock({
                 {activeExamToday ? (
                   <>
                     <AlertTriangle
-                      className="w-4 h-4 text-[#A64B33] dark:text-[#D4785E] shrink-0"
+                      className="w-4 h-4 text-q12-accent shrink-0"
                       strokeWidth={1.5}
                       aria-hidden="true"
                     />
-                    <span className="text-[#A64B33] dark:text-[#D4785E]">
+                    <span className="text-q12-accent">
                       {activeExamRunning ? 'Exam In Progress' : 'Exam Today'}
                     </span>
                   </>
                 ) : isCritical ? (
                   <>
                     <AlertTriangle
-                      className="w-4 h-4 text-[#A64B33] dark:text-[#D4785E] shrink-0"
+                      className="w-4 h-4 text-q12-accent shrink-0"
                       strokeWidth={1.5}
                       aria-hidden="true"
                     />
-                    <span className="text-[#A64B33] dark:text-[#D4785E]">
+                    <span className="text-q12-accent">
                       Final {urgencyDays}-Day Alert
                     </span>
                   </>
                 ) : isCrunch ? (
                   <>
                     <Flame
-                      className="w-4 h-4 text-[#A64B33] dark:text-[#D4785E] shrink-0"
+                      className="w-4 h-4 text-q12-accent shrink-0"
                       strokeWidth={1.5}
                       aria-hidden="true"
                     />
-                    <span className="text-[#A64B33] dark:text-[#D4785E]">
+                    <span className="text-q12-accent">
                       Crunch Window Active
                     </span>
                   </>
                 ) : (
                   <>
                     <Clock
-                      className="w-4 h-4 text-[#3D6B4F] dark:text-[#7AB88F] shrink-0"
+                      className="w-4 h-4 text-q12-success shrink-0"
                       strokeWidth={1.5}
                       aria-hidden="true"
                     />
-                    <span className="text-[#3D6B4F] dark:text-[#7AB88F]">
+                    <span className="text-q12-success">
                       Long-Run Preparation
                     </span>
                   </>
@@ -734,12 +755,12 @@ export function BoardCountdownClock({
               </div>
 
               {showPaceHint && (
-                <p className="text-xs text-[#575048] dark:text-[#CBC3B6] leading-relaxed">
+                <p className="text-xs text-q12-secondary leading-relaxed">
                   {paceHint}
                 </p>
               )}
 
-              <p className="text-[11px] font-mono tabular-nums text-[#787066] dark:text-[#9C9387]">
+              <p className="text-[11px] font-mono tabular-nums text-q12-muted">
                 {targetInfo.isCustom
                   ? `${elapsedPercent}% of custom span · Custom date active`
                   : `Auto-advances across all 8 CBSE 2027 dates in IST`}
@@ -773,8 +794,8 @@ export function BoardCountdownClock({
         </div>
 
         {/* Bottom Urgency Strip with Direct Actions */}
-        <div className="pt-4 border-t border-[#DDD6C7] dark:border-[#332E28] flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-[#787066] dark:text-[#9C9387]">
+        <div className="pt-4 border-t border-q12-border flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs text-q12-muted">
             {customReached
               ? 'Custom exam date reached.'
               : 'Synced to Indian Standard Time (IST / UTC+5:30) · Auto-expires after 9 Apr 2027'}
@@ -785,7 +806,7 @@ export function BoardCountdownClock({
               <button
                 type="button"
                 onClick={resetToOfficial2027DateSheet}
-                className="px-3 py-1.5 text-xs font-semibold rounded-xl bg-[#A64B33] hover:bg-[#8D3E29] dark:bg-[#D4785E] dark:hover:bg-[#E38A71] text-[#FAF8F3] dark:text-[#161412] whitespace-nowrap"
+                className="px-3 py-1.5 text-xs font-semibold q12-control-radius bg-q12-accent hover:bg-q12-accent-hover text-q12-accent-ink whitespace-nowrap"
               >
                 Reset to 2027 Date Sheet
               </button>
@@ -795,7 +816,7 @@ export function BoardCountdownClock({
               whileTap={{scale: 0.96}}
               transition={APPLE_SPRING}
               onClick={onOpenTracker}
-              className="px-3.5 py-2 text-xs font-medium rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C] text-[#1E1B18] dark:text-[#F5F2EB] hover:border-[#A64B33] dark:hover:border-[#D4785E] transition-colors whitespace-nowrap"
+              className="px-3.5 py-2 text-xs font-medium q12-control-radius border border-q12-border bg-q12-subtle text-q12-ink hover:border-q12-accent transition-colors whitespace-nowrap"
             >
               Finish Remaining Chapters
             </motion.button>
@@ -804,7 +825,7 @@ export function BoardCountdownClock({
               whileTap={{scale: 0.96}}
               transition={APPLE_SPRING}
               onClick={onOpenExamHall}
-              className="px-3.5 py-2 text-xs font-semibold rounded-xl bg-[#1E1B18] hover:bg-[#332E28] dark:bg-[#F5F2EB] dark:hover:bg-[#EAE4D7] text-[#FAF8F3] dark:text-[#1E1B18] transition-colors whitespace-nowrap"
+              className="px-3.5 py-2 text-xs font-semibold q12-control-radius bg-q12-btn hover:bg-q12-btn-hover text-q12-btn-ink transition-colors whitespace-nowrap"
             >
               Test Yourself in Exam Hall
             </motion.button>
@@ -827,7 +848,7 @@ export function BoardCountdownClock({
               exit={{opacity: 0}}
               transition={{duration: 0.18}}
               onClick={() => setDateSheetOpen(false)}
-              className="fixed inset-0 bg-[#161412]/75 backdrop-blur-xs"
+              className="fixed inset-0 bg-q12-overlay backdrop-blur-xs"
               aria-hidden="true"
             />
 
@@ -837,21 +858,21 @@ export function BoardCountdownClock({
               exit={{opacity: 0, y: 12, scale: 0.97}}
               transition={APPLE_SPRING}
               onClick={(e) => e.stopPropagation()}
-              className="relative z-10 w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden rounded-3xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3] dark:bg-[#1E1B18] shadow-2xl"
+              className="relative z-10 w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden q12-card-radius border border-q12-border bg-q12-surface shadow-2xl"
             >
               {/* Modal Header */}
-              <div className="px-5 sm:px-6 py-4 border-b border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#161412] flex items-start justify-between gap-4 shrink-0">
+              <div className="px-5 sm:px-6 py-4 border-b border-q12-border bg-q12-subtle flex items-start justify-between gap-4 shrink-0">
                 <div>
-                  <p className="text-[11px] font-mono tracking-[0.1em] uppercase text-[#A64B33] dark:text-[#D4785E]">
+                  <p className="text-[11px] font-mono tracking-[0.1em] uppercase text-q12-accent">
                     CBSE Class 12 Board Schedule · IST (UTC+5:30)
                   </p>
                   <h3
                     id="cbse-datesheet-modal-title"
-                    className="mt-1 text-base sm:text-lg font-semibold text-[#1E1B18] dark:text-[#F5F2EB]"
+                    className="mt-1 text-base sm:text-lg font-semibold text-q12-ink"
                   >
                     Official CBSE 2027 Date Sheet
                   </h3>
-                  <p className="mt-0.5 text-xs text-[#575048] dark:text-[#CBC3B6]">
+                  <p className="mt-0.5 text-xs text-q12-secondary">
                     {scheduleState.completedCount} of {scheduleState.exams.length} exams completed · Updates automatically in real time
                   </p>
                 </div>
@@ -860,7 +881,7 @@ export function BoardCountdownClock({
                   type="button"
                   onClick={() => setDateSheetOpen(false)}
                   aria-label="Close 2027 Date Sheet"
-                  className="p-2 rounded-xl text-[#787066] dark:text-[#9C9387] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] hover:bg-[#1E1B18]/6 dark:hover:bg-[#F5F2EB]/10"
+                  className="p-2 q12-control-radius text-q12-muted hover:text-q12-ink hover:bg-q12-elevated transition-colors"
                 >
                   <X className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
                 </button>
@@ -875,24 +896,24 @@ export function BoardCountdownClock({
                   return (
                     <div
                       key={exam.id}
-                      className={`rounded-2xl border p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${
+                      className={`q12-card-radius border p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${
                         isToday
-                          ? 'border-[#A64B33] dark:border-[#D4785E] bg-[#F9ECE8] dark:bg-[#D4785E]/15 shadow-xs'
+                          ? 'border-q12-accent bg-q12-accent-soft'
                           : isCompleted
-                            ? 'border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2]/60 dark:bg-[#24201C]/50 opacity-65'
+                            ? 'border-q12-border bg-q12-subtle/60 opacity-65'
                             : exam.isNextUp
-                              ? 'border-[#3D6B4F]/50 dark:border-[#6BA37F]/50 bg-[#F2EDE2] dark:bg-[#24201C]'
-                              : 'border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#24201C]'
+                              ? 'border-q12-success/50 bg-q12-subtle'
+                              : 'border-q12-border bg-q12-subtle'
                       }`}
                     >
                       <div className="flex items-start gap-3 min-w-0">
                         <span
-                          className={`mt-0.5 w-6 h-6 rounded-lg font-mono text-[11px] font-semibold flex items-center justify-center shrink-0 ${
+                          className={`mt-0.5 w-6 h-6 q12-control-radius font-mono text-[11px] font-semibold flex items-center justify-center shrink-0 ${
                             isCompleted
-                              ? 'bg-[#EBF3EE] dark:bg-[#182920] text-[#3D6B4F] dark:text-[#7AB88F]'
+                              ? 'bg-q12-success-soft text-q12-success'
                               : isToday
-                                ? 'bg-[#A64B33] dark:bg-[#D4785E] text-[#FAF8F3] dark:text-[#161412]'
-                                : 'bg-[#FAF8F3] dark:bg-[#1E1B18] text-[#575048] dark:text-[#CBC3B6]'
+                                ? 'bg-q12-accent text-q12-accent-ink'
+                                : 'bg-q12-surface text-q12-secondary'
                           }`}
                         >
                           {String(idx + 1).padStart(2, '0')}
@@ -901,18 +922,18 @@ export function BoardCountdownClock({
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
                             <p
-                              className={`text-sm font-semibold text-[#1E1B18] dark:text-[#F5F2EB] ${
+                              className={`text-sm font-semibold text-q12-ink ${
                                 isCompleted ? 'line-through' : ''
                               }`}
                             >
                               {exam.subject}
                             </p>
-                            <span className="text-[11px] font-mono text-[#787066] dark:text-[#9C9387]">
+                            <span className="text-[11px] font-mono text-q12-muted">
                               Code {exam.code}
                             </span>
                           </div>
                           <p
-                            className={`mt-0.5 text-xs font-mono tabular-nums text-[#575048] dark:text-[#CBC3B6] ${
+                            className={`mt-0.5 text-xs font-mono tabular-nums text-q12-secondary ${
                               isCompleted ? 'line-through' : ''
                             }`}
                           >
@@ -923,18 +944,18 @@ export function BoardCountdownClock({
 
                       <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
                         {isCompleted ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EBF3EE] dark:bg-[#182920] border border-[#3D6B4F]/40 dark:border-[#6BA37F]/40 text-xs font-semibold text-[#2E543D] dark:text-[#7AB88F] whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 q12-control-radius bg-q12-success-soft border border-q12-success/40 text-xs font-semibold text-q12-success whitespace-nowrap">
                             <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
                             <span>✓ Completed</span>
                           </span>
                         ) : isToday ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#A64B33] dark:bg-[#D4785E] text-xs font-semibold text-[#FAF8F3] dark:text-[#161412] whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 q12-control-radius bg-q12-accent text-xs font-semibold text-q12-accent-ink whitespace-nowrap">
                             <span>{exam.isInProgress ? 'Exam Today · Live' : 'Exam Today'}</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] text-xs font-mono font-medium text-[#575048] dark:text-[#CBC3B6] whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 q12-control-radius bg-q12-surface border border-q12-border text-xs font-mono font-medium text-q12-secondary whitespace-nowrap">
                             {exam.isNextUp && (
-                              <span className="text-[#A64B33] dark:text-[#D4785E] font-sans font-semibold">
+                              <span className="text-q12-accent font-sans font-semibold">
                                 Next ·
                               </span>
                             )}
@@ -950,14 +971,14 @@ export function BoardCountdownClock({
               </div>
 
               {/* Modal Footer */}
-              <div className="px-5 sm:px-6 py-3.5 border-t border-[#DDD6C7] dark:border-[#332E28] bg-[#F2EDE2] dark:bg-[#161412] flex flex-wrap items-center justify-between gap-3 shrink-0">
-                <span className="text-[11px] text-[#787066] dark:text-[#9C9387]">
+              <div className="px-5 sm:px-6 py-3.5 border-t border-q12-border bg-q12-subtle flex flex-wrap items-center justify-between gap-3 shrink-0">
+                <span className="text-[11px] text-q12-muted">
                   Verify official circulars anytime on <span className="font-mono">cbse.gov.in</span>
                 </span>
                 <button
                   type="button"
                   onClick={() => setDateSheetOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold rounded-xl bg-[#1E1B18] dark:bg-[#F5F2EB] text-[#FAF8F3] dark:text-[#1E1B18] hover:opacity-90"
+                  className="px-4 py-2 text-xs font-semibold q12-control-radius bg-q12-btn hover:bg-q12-btn-hover text-q12-btn-ink transition-colors"
                 >
                   Close Date Sheet
                 </button>

@@ -1807,7 +1807,7 @@ export function ThreeLabModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 w-full h-full overflow-hidden bg-[#F5F2EB] dark:bg-[#161412]"
+      className="fixed inset-0 z-50 w-full h-full overflow-hidden bg-q12-canvas"
       role="dialog"
       aria-modal="true"
       aria-label="Quadra 12 3D Study Studio"
@@ -1819,8 +1819,8 @@ export function ThreeLabModal({
       />
 
       {contextLost && (
-        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[#161412]/80">
-          <div className="rounded-xl border border-[#332E28] bg-[#1E1B18] px-5 py-3 text-xs font-mono text-[#F5F2EB]">
+        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-q12-overlay">
+          <div className="q12-control-radius border border-q12-border bg-q12-surface px-5 py-3 text-xs font-mono text-q12-ink">
             Restoring 3D WebGL Context...
           </div>
         </div>
@@ -1828,15 +1828,15 @@ export function ThreeLabModal({
 
       {/* Top-Left Compact Telemetry/Inspection Header + Top-Right Exit */}
       <div className="pointer-events-none absolute top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-4 z-10 flex items-start justify-between gap-3">
-        <div className="pointer-events-auto rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3]/95 dark:bg-[#1E1B18]/95 px-3.5 py-2.5 sm:px-4 shadow-md max-w-[min(460px,calc(100vw-112px))]">
-          <div className="flex items-center gap-2 text-[11px] font-mono tracking-[0.12em] uppercase text-[#A64B33] dark:text-[#D4785E]">
+        <div className="pointer-events-auto q12-card-radius border border-q12-border bg-q12-surface/95 px-3.5 py-2.5 sm:px-4 shadow-md max-w-[min(460px,calc(100vw-112px))]">
+          <div className="flex items-center gap-2 text-[11px] font-mono tracking-[0.12em] uppercase text-q12-accent">
             {getSceneIcon(activeScene)}
             <span>Quadra 12 · 3D Studio</span>
           </div>
-          <h2 className="mt-0.5 text-sm sm:text-base font-semibold text-[#1E1B18] dark:text-[#F5F2EB] leading-snug">
+          <h2 className="mt-0.5 text-sm sm:text-base font-semibold text-q12-ink leading-snug">
             {inspectedPart ? inspectedPart.name : activeMeta.subtitle}
           </h2>
-          <p className="text-[11px] font-mono text-[#787066] dark:text-[#9C9387] truncate">
+          <p className="text-[11px] font-mono text-q12-muted truncate">
             {inspectedPart ? inspectedPart.note : activeMeta.formula}
           </p>
         </div>
@@ -1848,7 +1848,7 @@ export function ThreeLabModal({
             onClose();
           }}
           aria-label="Exit 3D Studio"
-          className="pointer-events-auto inline-flex items-center gap-1.5 px-3 py-2 sm:px-3.5 rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3]/95 dark:bg-[#1E1B18]/95 text-xs font-medium text-[#1E1B18] dark:text-[#F5F2EB] hover:bg-[#ECE6D9] dark:hover:bg-[#2C2722] shadow-md transition-colors shrink-0 touch-manipulation"
+          className="pointer-events-auto inline-flex items-center gap-1.5 px-3 py-2 sm:px-3.5 q12-control-radius border border-q12-border bg-q12-surface/95 text-xs font-medium text-q12-ink hover:bg-q12-elevated shadow-md transition-colors shrink-0 touch-manipulation"
         >
           <X className="w-4 h-4" />
           <span className="hidden sm:inline">Exit 3D</span>
@@ -1870,7 +1870,7 @@ export function ThreeLabModal({
             playOmrBubbleSound();
             setDockCollapsed((prev) => !prev);
           }}
-          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-t-lg border border-b-0 border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3]/96 dark:bg-[#1E1B18]/96 text-[11px] font-mono text-[#575048] dark:text-[#CBC3B6] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] touch-manipulation"
+          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-t-lg border border-b-0 border-q12-border bg-q12-surface/95 text-[11px] font-mono text-q12-secondary hover:text-q12-ink touch-manipulation"
         >
           {dockCollapsed ? (
             <>
@@ -1885,12 +1885,12 @@ export function ThreeLabModal({
           )}
         </button>
 
-        <div className="w-full rounded-xl border border-[#DDD6C7] dark:border-[#332E28] bg-[#FAF8F3]/96 dark:bg-[#1E1B18]/96 px-3 sm:px-4 py-2.5 shadow-xl space-y-2.5">
+        <div className="w-full q12-card-radius border border-q12-border bg-q12-surface/95 px-3 sm:px-4 py-2.5 shadow-xl space-y-2.5">
           {/* Row 1: Consolidated 5-Model Segmented Switcher */}
           <div
             role="tablist"
             aria-label="3D Models"
-            className="grid grid-cols-5 gap-1.5 pb-2 border-b border-[#DDD6C7]/70 dark:border-[#332E28]"
+            className="grid grid-cols-5 gap-1.5 pb-2 border-b border-q12-border"
           >
             {SCENE_CATALOG.map((item) => {
               const selected = item.id === activeScene;
@@ -1902,10 +1902,10 @@ export function ThreeLabModal({
                   aria-selected={selected}
                   onClick={() => handleSelectScene(item.id)}
                   title={`${item.label} — ${item.modelName}`}
-                  className={`flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg border text-[11px] font-medium transition-all touch-manipulation active:scale-[0.97] ${
+                  className={`flex items-center justify-center gap-1.5 px-2 py-1.5 q12-control-radius border text-[11px] font-medium transition-all touch-manipulation active:scale-[0.97] ${
                     selected
-                      ? 'bg-[#1E1B18] dark:bg-[#F5F2EB] border-[#1E1B18] dark:border-[#F5F2EB] text-[#F5F2EB] dark:text-[#1E1B18] shadow-xs'
-                      : 'bg-[#F5F2EB] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#575048] dark:text-[#CBC3B6] hover:border-[#A64B33] dark:hover:border-[#D4785E]'
+                      ? 'bg-q12-btn border-q12-btn text-q12-btn-ink'
+                      : 'bg-q12-subtle border-q12-border text-q12-secondary hover:border-q12-accent'
                   }`}
                 >
                   {getSceneIcon(item.id)}
@@ -1917,7 +1917,7 @@ export function ThreeLabModal({
 
           {/* Row 2: Camera Presets & Orbit Controls */}
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[11px] font-mono text-[#787066] dark:text-[#9C9387]">
+            <span className="text-[11px] font-mono text-q12-muted">
               Drag to orbit · Tap part to inspect · Double-click to reset
             </span>
 
@@ -1930,7 +1930,7 @@ export function ThreeLabModal({
                     playOmrBubbleSound();
                     cameraPresetRequestRef.current = preset;
                   }}
-                  className="px-2 py-1 rounded-md text-[11px] font-mono border border-[#DDD6C7] dark:border-[#332E28] bg-[#F5F2EB] dark:bg-[#24201C] text-[#575048] dark:text-[#CBC3B6] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] capitalize touch-manipulation"
+                  className="px-2 py-1 q12-control-radius text-[11px] font-mono border border-q12-border bg-q12-subtle text-q12-secondary hover:text-q12-ink capitalize touch-manipulation"
                 >
                   {preset === 'hero' ? (
                     <span className="inline-flex items-center gap-1">
@@ -1949,10 +1949,10 @@ export function ThreeLabModal({
                   setAutoRotate((r) => !r);
                 }}
                 aria-pressed={autoRotate}
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-mono border transition-colors touch-manipulation ${
+                className={`inline-flex items-center gap-1 px-2.5 py-1 q12-control-radius text-[11px] font-mono border transition-colors touch-manipulation ${
                   autoRotate
-                    ? 'bg-[#F7EBE7] dark:bg-[#2F1D19] border-[#A64B33] dark:border-[#D4785E] text-[#A64B33] dark:text-[#D4785E]'
-                    : 'bg-[#F5F2EB] dark:bg-[#24201C] border-[#DDD6C7] dark:border-[#332E28] text-[#787066]'
+                    ? 'bg-q12-accent-soft border-q12-accent text-q12-accent'
+                    : 'bg-q12-subtle border-q12-border text-q12-muted'
                 }`}
               >
                 <RotateCw className="w-3 h-3" />
@@ -1962,10 +1962,10 @@ export function ThreeLabModal({
           </div>
 
           {/* Row 3: Explode Model Slider */}
-          <div className="flex items-center gap-3 pt-1 border-t border-[#DDD6C7]/70 dark:border-[#332E28]">
+          <div className="flex items-center gap-3 pt-1 border-t border-q12-border">
             <label
               htmlFor="three-explode-slider"
-              className="text-[11px] font-mono text-[#575048] dark:text-[#CBC3B6] whitespace-nowrap"
+              className="text-[11px] font-mono text-q12-secondary whitespace-nowrap"
             >
               Explode Model
             </label>
@@ -1977,9 +1977,9 @@ export function ThreeLabModal({
               step={0.01}
               value={explodeFactor}
               onChange={(e) => setExplodeFactor(parseFloat(e.target.value))}
-              className="flex-1 accent-[#A64B33] dark:accent-[#D4785E] h-1.5 rounded-lg cursor-pointer"
+              className="flex-1 accent-q12-accent h-1.5 rounded-lg cursor-pointer"
             />
-            <span className="text-[11px] font-mono tabular-nums text-[#787066] dark:text-[#9C9387] w-10 text-right">
+            <span className="text-[11px] font-mono tabular-nums text-q12-muted w-10 text-right">
               {Math.round(explodeFactor * 100)}%
             </span>
             {explodeFactor > 0 && (
@@ -1990,7 +1990,7 @@ export function ThreeLabModal({
                   setExplodeFactor(0);
                 }}
                 aria-label="Assemble model"
-                className="p-1 text-[#787066] hover:text-[#1E1B18] dark:hover:text-[#F5F2EB] touch-manipulation"
+                className="p-1 text-q12-muted hover:text-q12-ink touch-manipulation"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>

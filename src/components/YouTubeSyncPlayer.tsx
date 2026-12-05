@@ -314,7 +314,7 @@ export function YouTubeSyncPlayer({
           ? 'fixed inset-0 z-[9999] bg-black overflow-hidden'
           : isFullscreen
             ? 'relative w-full h-full bg-black overflow-hidden'
-            : 'relative w-full h-full bg-[#161412]'
+            : 'relative w-full h-full bg-[#111113]'
       }
     >
       <div
@@ -349,7 +349,7 @@ export function YouTubeSyncPlayer({
             type="button"
             onClick={() => void handleExitFullscreen()}
             aria-label="Exit Landscape Full Screen"
-            className="absolute top-3 right-3 z-30 inline-flex items-center gap-1.5 rounded-lg bg-[#231f1e]/85 text-[#f8f5f0] border border-[#f8f5f0]/20 px-2.5 py-1.5 text-xs font-medium shadow-md backdrop-blur-xs hover:bg-[#231f1e] active:scale-95 transition"
+            className="absolute top-3 right-3 z-30 inline-flex items-center gap-1.5 q12-control-radius bg-black/80 text-white border border-white/20 px-2.5 py-1.5 text-xs font-medium shadow-md backdrop-blur-xs hover:bg-black active:scale-95 transition"
           >
             <Minimize2 className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Exit</span>
@@ -362,7 +362,7 @@ export function YouTubeSyncPlayer({
           type="button"
           onClick={() => void handleEnterLandscapeFullscreen()}
           aria-label="Enter Full Screen in Landscape"
-          className="absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 rounded-lg bg-[#231f1e] text-[#f8f5f0] border border-[#f8f5f0]/15 px-3 py-1.5 text-xs font-medium shadow-md hover:opacity-95 active:scale-95 transition"
+          className="absolute bottom-3 right-3 z-20 inline-flex items-center gap-1.5 q12-control-radius bg-black/85 text-white border border-white/15 px-3 py-1.5 text-xs font-medium shadow-md hover:opacity-95 active:scale-95 transition"
         >
           <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Full Screen</span>

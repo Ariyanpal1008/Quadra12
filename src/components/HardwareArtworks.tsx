@@ -8,8 +8,7 @@ interface HardwareArtworkProps {
 }
 
 /**
- * Quadra 12 v3.2 — Warm Studio Hardware Subject Schematics
- * Warm espresso #181613 micro-dot grid, cream vector geometry, Terracotta #D4785E energy.
+ * Quadra 12 — Studio Hardware Subject Schematics (Warm Heritage Espresso / Terracotta)
  */
 export function HardwareArtwork({
   subjectId,
@@ -18,10 +17,20 @@ export function HardwareArtwork({
 }: HardwareArtworkProps) {
   const prefersReduced = useReducedMotion();
   const uid = `hw-${subjectId}-${compact ? 'sm' : 'lg'}`;
+  const bgColor = '#181613';
+  const inkColor = '#F5F2EB';
+  const inkSoft = 'rgba(245,242,235,0.45)';
+  const inkFaint = 'rgba(245,242,235,0.22)';
+  const mutedColor = '#9C9387';
+  const accent = '#D4785E';
+  const accentLight = '#E38A71';
+  const accentGlow =
+    'radial-gradient(circle, rgba(212,120,94,0.22) 0%, rgba(212,120,94,0) 70%)';
 
   return (
     <div
-      className={`relative overflow-hidden bg-[#181613] text-[#F5F2EB] select-none ${className}`}
+      className={`relative overflow-hidden select-none ${className}`}
+      style={{backgroundColor: bgColor, color: inkColor}}
       aria-hidden="true"
     >
       {/* Micro-dot precision grid */}
@@ -33,13 +42,10 @@ export function HardwareArtwork({
           backgroundSize: compact ? '12px 12px' : '16px 16px',
         }}
       />
-      {/* Subtle Terracotta ambient corner glow */}
+      {/* Subtle accent ambient corner glow */}
       <div
         className="absolute -bottom-8 -right-8 w-36 h-36 rounded-full pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(circle, rgba(212,120,94,0.22) 0%, rgba(212,120,94,0) 70%)',
-        }}
+        style={{background: accentGlow}}
       />
 
       {subjectId === 'physics' && (
@@ -51,9 +57,9 @@ export function HardwareArtwork({
         >
           <defs>
             <linearGradient id={`${uid}-beam`} x1="16" y1="92" x2="265" y2="58" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#D4785E" stopOpacity="0.15" />
-              <stop offset="45%" stopColor="#D4785E" stopOpacity="1" />
-              <stop offset="100%" stopColor="#E38A71" stopOpacity="0.95" />
+              <stop offset="0%" stopColor={accent} stopOpacity="0.15" />
+              <stop offset="45%" stopColor={accent} stopOpacity="1" />
+              <stop offset="100%" stopColor={accentLight} stopOpacity="0.95" />
             </linearGradient>
             <filter id={`${uid}-glow`} x="-20%" y="-20%" width="140%" height="140%">
               <feGaussianBlur stdDeviation="2.8" result="blur" />
@@ -70,7 +76,7 @@ export function HardwareArtwork({
             <line key={x} x1={x} y1="129" x2={x} y2="135" stroke="rgba(255,255,255,0.28)" strokeWidth="1" />
           ))}
 
-          {/* Incident Terracotta laser beam */}
+          {/* Incident laser beam */}
           <line
             x1="16"
             y1="96"
@@ -81,40 +87,40 @@ export function HardwareArtwork({
             filter={`url(#${uid}-glow)`}
           />
           {!prefersReduced && (
-            <circle r="2.6" fill="#D4785E" filter={`url(#${uid}-glow)`}>
+            <circle r="2.6" fill={accent} filter={`url(#${uid}-glow)`}>
               <animateMotion dur="2.2s" repeatCount="indefinite" path="M 16 96 L 112 82 L 166 76 L 260 52" />
             </circle>
           )}
 
           {/* Dispersed beams inside & exiting prism */}
-          <line x1="112" y1="82" x2="165" y2="75" stroke="#E38A71" strokeWidth="1.8" strokeOpacity="0.9" />
-          <line x1="165" y1="75" x2="262" y2="48" stroke="#D4785E" strokeWidth="2.4" filter={`url(#${uid}-glow)`} />
-          <line x1="165" y1="75" x2="262" y2="70" stroke="#E38A71" strokeWidth="1.6" strokeOpacity="0.85" />
-          <line x1="165" y1="75" x2="262" y2="92" stroke="#F5F2EB" strokeWidth="1.2" strokeOpacity="0.65" />
-          <line x1="165" y1="75" x2="262" y2="114" stroke="#9C9387" strokeWidth="1" strokeOpacity="0.4" />
+          <line x1="112" y1="82" x2="165" y2="75" stroke={accentLight} strokeWidth="1.8" strokeOpacity="0.9" />
+          <line x1="165" y1="75" x2="262" y2="48" stroke={accent} strokeWidth="2.4" filter={`url(#${uid}-glow)`} />
+          <line x1="165" y1="75" x2="262" y2="70" stroke={accentLight} strokeWidth="1.6" strokeOpacity="0.85" />
+          <line x1="165" y1="75" x2="262" y2="92" stroke={inkColor} strokeWidth="1.2" strokeOpacity="0.65" />
+          <line x1="165" y1="75" x2="262" y2="114" stroke={mutedColor} strokeWidth="1" strokeOpacity="0.4" />
 
           {/* Isometric Optical Prism */}
           <polygon
             points="140,26 88,118 192,118"
-            fill="rgba(245,242,235,0.04)"
-            stroke="#F5F2EB"
+            fill="rgba(255,255,255,0.04)"
+            stroke={inkColor}
             strokeWidth="1.6"
             strokeLinejoin="round"
           />
           <polygon
             points="140,26 192,118 206,108 154,18"
-            fill="rgba(245,242,235,0.03)"
-            stroke="rgba(245,242,235,0.45)"
+            fill="rgba(255,255,255,0.03)"
+            stroke={inkSoft}
             strokeWidth="1.1"
             strokeLinejoin="round"
           />
-          <line x1="140" y1="26" x2="154" y2="18" stroke="rgba(245,242,235,0.55)" strokeWidth="1.1" />
-          <circle cx="112" cy="82" r="3" fill="#D4785E" />
-          <circle cx="165" cy="75" r="3" fill="#D4785E" />
+          <line x1="140" y1="26" x2="154" y2="18" stroke={inkSoft} strokeWidth="1.1" />
+          <circle cx="112" cy="82" r="3" fill={accent} />
+          <circle cx="165" cy="75" r="3" fill={accent} />
 
           {/* Angle marker & HUD label */}
-          <path d="M 102 84 A 14 14 0 0 1 107 72" stroke="rgba(245,242,235,0.5)" strokeWidth="1" strokeDasharray="2 2" />
-          <text x="20" y="26" fill="#D4785E" fontSize="9" fontFamily="IBM Plex Mono, monospace" letterSpacing="1.6">
+          <path d="M 102 84 A 14 14 0 0 1 107 72" stroke={inkSoft} strokeWidth="1" strokeDasharray="2 2" />
+          <text x="20" y="26" fill={accent} fontSize="9" fontFamily="IBM Plex Mono, monospace" letterSpacing="1.6">
             01 // OPTICS_EM
           </text>
           <text x="20" y="148" fill="rgba(255,255,255,0.55)" fontSize="8.5" fontFamily="IBM Plex Mono, monospace">
@@ -148,19 +154,20 @@ export function HardwareArtwork({
               rx="64"
               ry="24"
               transform="rotate(24)"
-              stroke="rgba(212,120,94,0.65)"
+              stroke={accent}
+              strokeOpacity="0.65"
               strokeWidth="1.3"
             />
             {!prefersReduced && (
               <g transform="rotate(24)">
-                <circle r="3.2" fill="#D4785E">
+                <circle r="3.2" fill={accent}>
                   <animateMotion dur="3.6s" repeatCount="indefinite" path="M -64 0 A 64 24 0 1 0 64 0 A 64 24 0 1 0 -64 0" />
                 </circle>
               </g>
             )}
             {!prefersReduced && (
               <g transform="rotate(-24)">
-                <circle r="2.6" fill="#F5F2EB">
+                <circle r="2.6" fill={inkColor}>
                   <animateMotion dur="4.4s" repeatCount="indefinite" path="M 64 0 A 64 24 0 1 0 -64 0 A 64 24 0 1 0 64 0" />
                 </circle>
               </g>
@@ -169,18 +176,18 @@ export function HardwareArtwork({
             {/* Octahedral [ML6] wireframe crystal */}
             <polygon
               points="0,-44 42,-10 0,44 -42,10"
-              stroke="#F5F2EB"
+              stroke={inkColor}
               strokeWidth="1.5"
-              fill="rgba(245,242,235,0.03)"
+              fill="rgba(255,255,255,0.03)"
             />
             <polygon
               points="0,-44 26,18 -26,-18"
-              stroke="rgba(245,242,235,0.45)"
+              stroke={inkSoft}
               strokeWidth="1"
               strokeDasharray="2 2"
             />
-            <line x1="-42" y1="10" x2="42" y2="-10" stroke="rgba(245,242,235,0.4)" strokeWidth="1" />
-            <line x1="0" y1="-44" x2="0" y2="44" stroke="rgba(245,242,235,0.4)" strokeWidth="1" />
+            <line x1="-42" y1="10" x2="42" y2="-10" stroke={inkSoft} strokeWidth="1" />
+            <line x1="0" y1="-44" x2="0" y2="44" stroke={inkSoft} strokeWidth="1" />
 
             {/* Ligand vertices */}
             {[
@@ -196,18 +203,18 @@ export function HardwareArtwork({
                 cx={cx}
                 cy={cy}
                 r="4"
-                fill="#181613"
-                stroke="#F5F2EB"
+                fill={bgColor}
+                stroke={inkColor}
                 strokeWidth="1.5"
               />
             ))}
 
-            {/* Glowing Terracotta Central Metal Ion */}
-            <circle cx="0" cy="0" r="11" fill="rgba(212,120,94,0.22)" />
-            <circle cx="0" cy="0" r="6" fill="#D4785E" />
+            {/* Glowing Central Metal Ion */}
+            <circle cx="0" cy="0" r="11" fill={accent} fillOpacity="0.22" />
+            <circle cx="0" cy="0" r="6" fill={accent} />
           </g>
 
-          <text x="20" y="26" fill="#D4785E" fontSize="9" fontFamily="IBM Plex Mono, monospace" letterSpacing="1.6">
+          <text x="20" y="26" fill={accent} fontSize="9" fontFamily="IBM Plex Mono, monospace" letterSpacing="1.6">
             02 // LATTICE_[ML6]
           </text>
           <text x="20" y="148" fill="rgba(255,255,255,0.55)" fontSize="8.5" fontFamily="IBM Plex Mono, monospace">
@@ -238,7 +245,7 @@ export function HardwareArtwork({
                     y1={y1}
                     x2={x}
                     y2={y2}
-                    stroke={isAccent ? '#D4785E' : 'rgba(245,242,235,0.45)'}
+                    stroke={isAccent ? accent : inkSoft}
                     strokeWidth={isAccent ? '2' : '1.3'}
                     strokeOpacity={isAccent ? '0.92' : '0.7'}
                   >
@@ -251,8 +258,8 @@ export function HardwareArtwork({
                       />
                     )}
                   </line>
-                  <circle cx={x} cy={y1} r="3.4" fill="#F5F2EB" />
-                  <circle cx={x} cy={y2} r="3.4" fill={isAccent ? '#D4785E' : '#9C9387'} />
+                  <circle cx={x} cy={y1} r="3.4" fill={inkColor} />
+                  <circle cx={x} cy={y2} r="3.4" fill={isAccent ? accent : mutedColor} />
                 </g>
               );
             })}
@@ -260,19 +267,19 @@ export function HardwareArtwork({
             {/* Continuous helical backbones */}
             <path
               d="M 36 80 Q 64 38, 92 80 T 148 80 T 204 80 T 260 80"
-              stroke="#F5F2EB"
+              stroke={inkColor}
               strokeWidth="2.1"
               strokeLinecap="round"
             />
             <path
               d="M 36 80 Q 64 122, 92 80 T 148 80 T 204 80 T 260 80"
-              stroke="#D4785E"
+              stroke={accent}
               strokeWidth="2.1"
               strokeLinecap="round"
             />
           </g>
 
-          <text x="20" y="26" fill="#D4785E" fontSize="9" fontFamily="IBM Plex Mono, monospace" letterSpacing="1.6">
+          <text x="20" y="26" fill={accent} fontSize="9" fontFamily="IBM Plex Mono, monospace" letterSpacing="1.6">
             03 // HELIX_5′→3′
           </text>
           <text x="20" y="148" fill="rgba(255,255,255,0.55)" fontSize="8.5" fontFamily="IBM Plex Mono, monospace">
@@ -302,7 +309,7 @@ export function HardwareArtwork({
               <path
                 key={row}
                 d={`M ${58 + dx} ${96 + dy} Q ${104 + dx} ${50 + dy}, ${142 + dx} ${78 + dy} T ${224 + dx * 0.4} ${68 + dy}`}
-                stroke={isActive ? '#D4785E' : 'rgba(245,242,235,0.42)'}
+                stroke={isActive ? accent : inkSoft}
                 strokeWidth={row === 0 ? '2.4' : '1.3'}
               >
                 {!prefersReduced && row === 0 && (
@@ -325,16 +332,16 @@ export function HardwareArtwork({
               y1={82 - (idx % 2) * 8}
               x2={x + 16}
               y2={106 - (idx % 2) * 6}
-              stroke="rgba(245,242,235,0.22)"
+              stroke={inkFaint}
               strokeWidth="1"
             />
           ))}
 
           {/* Tangent / Saddle peak dot */}
-          <circle cx="142" cy="78" r="4" fill="#D4785E" />
-          <circle cx="142" cy="78" r="9" stroke="#D4785E" strokeOpacity="0.45" strokeWidth="1.2" />
+          <circle cx="142" cy="78" r="4" fill={accent} />
+          <circle cx="142" cy="78" r="9" stroke={accent} strokeOpacity="0.45" strokeWidth="1.2" />
 
-          <text x="20" y="26" fill="#D4785E" fontSize="9" fontFamily="IBM Plex Mono, monospace" letterSpacing="1.6">
+          <text x="20" y="26" fill={accent} fontSize="9" fontFamily="IBM Plex Mono, monospace" letterSpacing="1.6">
             04 // SURFACE_∫f(x)
           </text>
           <text x="20" y="148" fill="rgba(255,255,255,0.55)" fontSize="8.5" fontFamily="IBM Plex Mono, monospace">

@@ -32,22 +32,22 @@ export class ErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#F5F2EB] dark:bg-[#161412] text-[#1E1B18] dark:text-[#F5F2EB] flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-[#FAF8F3] dark:bg-[#1E1B18] border border-[#DDD6C7] dark:border-[#332E28] rounded-3xl p-6 sm:p-7 space-y-4 shadow-[0_8px_30px_rgba(30,27,24,0.06)] dark:shadow-none">
+        <div className="min-h-screen bg-q12-canvas text-q12-ink flex items-center justify-center p-6">
+          <div className="max-w-md w-full bg-q12-surface border border-q12-border q12-card-radius p-6 sm:p-7 space-y-4 apple-surface">
             <h1
               className="text-lg font-bold"
               style={{fontFamily: 'var(--font-display)'}}
             >
               Something went wrong in Quadra 12
             </h1>
-            <p className="text-sm text-[#575048] dark:text-[#CBC3B6]">
+            <p className="text-sm text-q12-secondary">
               Your study tracker progress is safely preserved in your browser.
               Reload the page to resume cleanly.
             </p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="px-4 py-2.5 text-xs font-semibold rounded-xl bg-[#A64B33] hover:bg-[#8D3E29] text-[#FAF8F3] dark:bg-[#D4785E] dark:hover:bg-[#E38A71] dark:text-[#161412] transition-colors"
+              className="px-4 py-2.5 text-xs font-semibold q12-control-radius bg-q12-accent hover:bg-q12-accent-hover text-q12-accent-ink transition-colors"
             >
               Reload Quadra 12
             </button>

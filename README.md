@@ -1,18 +1,18 @@
-# Quadra 12 (v3.2.1)
+# Quadra 12 (v3.3)
 
-[![Release](https://img.shields.io/badge/Release-v3.2.1-A64B33.svg?style=flat-square)](https://github.com/Ariyanpal1008/Quadra12/releases/tag/v3.2.1)
+[![Release](https://img.shields.io/badge/Release-v3.3-A64B33.svg?style=flat-square)](https://github.com/Ariyanpal1008/Quadra12/releases/tag/v3.3)
 [![Platforms](https://img.shields.io/badge/Platforms-Web%20%7C%20Offline%20PWA%20%7C%20Android%20APK%20(Free)-A64B33.svg?style=flat-square)](#installable-offline-pwa--signed-android-apk-0)
 [![Interactive Lab](https://img.shields.io/badge/Virtual%20Lab-50%20Interactive%20PCMB%20Simulations-3D6B4F.svg?style=flat-square)](https://ariyanpal1008.github.io/Quadra12/lab/)
 [![Framework](https://img.shields.io/badge/Stack-React%2019%20%7C%20Vite%208%20%7C%20Tailwind%20v4-emerald.svg?style=flat-square)](#tech-stack)
 
-> **Quadra 12 v3.2.1 Patch Release:** Introduces universal browser & Android Capacitor back-navigation (`useNavigationHistory`) with nested URL hash sync across every tab, simulation, video player, exam sheet, drawer, and modal plus double-back-to-exit on Overview — alongside unified Warm Heritage parchment & espresso theming, seamless edge-to-edge subject plates, **50 Interactive 3D PCMB Virtual Lab Simulations**, **CBSE 2027 Date Sheet Chronometer**, **12th Hackers Forced Landscape Player**, **4 Study Libraries**, **720 Verified Questions**, **Deterministic OMR Examination Hall**, **Offline PWA (`quadra12-v3.2.1`)**, and **Signed Android `.apk` (`Quadra12-v3.2.1-Android.apk`)**.
+> **Quadra 12 v3.3 Release:** Brings smooth scroll-driven motion & depth parallax across the Warm Heritage workspace (`ScrollRevealBand`, `ScrollParallaxBackdrop`, `ScrollParallaxMedia`, `ScrollHeadlineScrub`, `ScrollStaggerCard`), cleaner version presentation across the UI, and unified **v3.3** upgrades across Web, Offline PWA (`quadra12-v3.3`), and Signed Android APK (`Quadra12-v3.3-Android.apk`) — alongside universal back-navigation (`useNavigationHistory`), **50 Interactive 3D PCMB Virtual Lab Simulations**, **CBSE 2027 Date Sheet Chronometer**, **12th Hackers Forced Landscape Player**, **4 Study Libraries**, **720 Verified Questions**, and **Deterministic OMR Examination Hall**.
 
-- **Current Version:** `v3.2.1`
+- **Current Version:** `v3.3`
 - **Live Web & PWA App:** [https://ariyanpal1008.github.io/Quadra12/](https://ariyanpal1008.github.io/Quadra12/) *(Installable offline on Android, iOS/iPadOS, Windows & macOS)*
 - **Interactive Virtual Lab Directory:** [https://ariyanpal1008.github.io/Quadra12/lab/](https://ariyanpal1008.github.io/Quadra12/lab/) *(50 free offline 3D PCMB simulations)*
-- **Free Signed Android `.apk` Download:** [GitHub Releases (`Quadra12-v3.2.1-Android.apk`)](https://github.com/Ariyanpal1008/Quadra12/releases/tag/v3.2.1) *(100% Free — `$0`)*
+- **Free Signed Android `.apk` Download:** [GitHub Releases (`Quadra12-v3.3-Android.apk`)](https://github.com/Ariyanpal1008/Quadra12/releases/tag/v3.3) *(100% Free — `$0`)*
 - **GitHub Repository:** [https://github.com/Ariyanpal1008/Quadra12](https://github.com/Ariyanpal1008/Quadra12)
-- **Release Notes:** [`RELEASE_NOTES_v3.2.1.md`](RELEASE_NOTES_v3.2.1.md) *(Earlier: [`RELEASE_NOTES_v3.2.md`](RELEASE_NOTES_v3.2.md), [`RELEASE_NOTES_v3.1.md`](RELEASE_NOTES_v3.1.md), [`RELEASE_NOTES_v2.6.2.md`](RELEASE_NOTES_v2.6.2.md))*
+- **Release Notes:** [`RELEASE_NOTES_v3.3.md`](RELEASE_NOTES_v3.3.md) *(Earlier: [`RELEASE_NOTES_v3.2.1.md`](RELEASE_NOTES_v3.2.1.md), [`RELEASE_NOTES_v3.2.md`](RELEASE_NOTES_v3.2.md), [`RELEASE_NOTES_v3.1.md`](RELEASE_NOTES_v3.1.md), [`RELEASE_NOTES_v2.6.2.md`](RELEASE_NOTES_v2.6.2.md))*
 - **Creator:** AriYan Pal (Keśava Dāsa) · `ariyanpal090@gmail.com`
 - **Copyright:** © 2026 Quadra 12 · Creator: AriYan Pal (Keśava Dāsa)
 
@@ -49,30 +49,34 @@ The **Overview** countdown clock (`BoardCountdownClock.tsx` backed by `src/data/
 
 ---
 
-## What's New in Quadra 12 v3.2.1 (and v3.2)
+## What's New in Quadra 12 v3.3
 
-### 1. Universal Navigation History & Android Hardware Back Control (`v3.2.1`)
+### 1. Scroll-Driven Motion & Cleaner Interface (`v3.3`)
+- **Scroll-Linked Animations (`src/components/FluidPrimitives.tsx`):** Added `ScrollParallaxBackdrop`, `ScrollParallaxMedia`, `ScrollHeadlineScrub`, `ScrollStaggerCard`, and upgraded `ScrollRevealBand` using `useScroll` + `useSpring` + `useTransform` with automatic `useReducedMotion` accessibility fallback across Overview, Interactive Lab, and Examination Hall.
+- **Quiet Version Presentation:** Cleaned repetitive version strings out of headers, footers, modals, and A4 PDFs while keeping unified Installed vs. Latest Release comparison in **Settings → About & Updates**.
+
+### 2. Universal Navigation History & Android Hardware Back Control (`v3.2.1`)
 - **Hash-Synchronized Navigation (`src/hooks/useNavigationHistory.ts`):** Maps `Overview`, `Subject Tracker`, `Interactive Lab`, `Examination Hall`, and `12th Hackers` to `#overview`, `#tracker`, `#lab`, `#exam`, and `#hackers` with nested hashes for simulations (`#lab/<id>`), tracker subjects/drawers (`#tracker/<subject>`), exams/results (`#exam/<id>`), video players (`#hackers/<id>`), and modals.
 - **Strict Back-Navigation Priority Order:** Browser Back (`popstate`) and Android hardware Back (`@capacitor/app`) first close any open modal/drawer/video player/active simulation, then step back from inner tabs to `#overview`, and require pressing Back twice within 2 seconds (`"Press back again to exit"`) on `Overview` before calling `CapacitorApp.exitApp()`.
-- **Visual Consistency & Polish:** Full-site Warm Heritage parchment & espresso surface parity, seamless edge-to-edge Mathematics plate, and clean instant heading typography.
+- **Visual Consistency & Polish:** Full-site Warm Heritage parchment & espresso surface parity, seamless edge-to-edge subject plates, and clean instant heading typography.
 
-### 2. Interactive 3D WebGL Science & Mathematics Virtual Lab (All 50 NCERT Chapters)
+### 3. Interactive 3D WebGL Science & Mathematics Virtual Lab (All 50 NCERT Chapters)
 - **Complete Class 12 PCMB Coverage (`src/data/simulations/`):** 14 Physics, 10 Chemistry, 13 Biology, and 13 Mathematics interactive 3D simulations mapped 1:1 to every chapter in `SubjectTrackerSection`.
 - **Three.js 3D Simulation Engines + Live Curves (`Quadra3DCanvas.tsx` + `LabWorkbench.tsx` + `SimDataChart.tsx`):** High-polish WebGL engines (`PhysicsLabCanvas`, `ChemistryLabCanvas`, `BiologyLabCanvas`, `MathsLabCanvas`) with 4-point PBR studio lighting, damped `OrbitControls`, expandable full-viewport inspection, HiDPI HUD labels, and automatic WebGL context recovery paired with smooth range sliders, manual decimal `<input type="text">` controls preserving raw keystrokes, domain/zero/negative guards, live formula substitution, repeatable trial logging, guided steps, and 3-question concept quizzes (`quadra12_v3_lab_progress_v1`).
 - **Refined Explore Hub & 3D Models Studio (`LabHubSection.tsx` + `ThreeLabModal.tsx`):** Instant tap-and-scroll Explore Hub filtering with active subject cards, direct `"Open 3D Models Studio"` launcher, unified collapsible dock, raycast tap-to-inspect 3D parts (Galvanometer, `[ML₆]` Octahedral Complex, DNA Helix, 3D Skew Lines & Conic Section, Emerald Mastery Trophy), explode slider, and keyboard shortcuts (`1–5`, `H`, `R`, `Space`, `Esc`).
 - **Search-Engine-Indexed Static Pages (`scripts/generate-seo-pages.ts`):** Pre-renders `dist/lab/index.html`, `/physics/`, `/chemistry/`, `/biology/`, `/mathematics/`, and all 50 `/<subject>/<chapter>/<simulation>/` URLs with Schema.org `LearningResource` + `BreadcrumbList` JSON-LD, depth-prefixed relative assets, and 58-URL `sitemap.xml` coverage.
 
-### 3. Synced CBSE 2027 Date Sheet Countdown, Examination Hall & Study Libraries
+### 4. Synced CBSE 2027 Date Sheet Countdown, Examination Hall & Study Libraries
 - Real-time IST (`UTC+05:30`) countdown synced to all 8 CBSE Class 12 Board Exam dates (`BoardCountdownClock.tsx`), animated on 3D mechanical split-flap tiles (`RollingClockTile`) with automatic rollover and expiry on **9 April 2027 at 01:30 PM IST**.
 - Forced Landscape Full-Screen playback in **12th Hackers** (`fs=0` + custom `Full Screen` button using `requestFullscreen()` and `screen.orientation.lock('landscape')` with 90° CSS fallback).
-- **8 Published Single-Choice OMR Papers** (`+4/−1` & `+1/0`), **Human-Approved Gatekeeper (`canPublishExamPaper`)**, live answer-key stripping, **Unconditional 0-Mark Result Access**, **Offline Local A4 PDFs (`jsPDF`)**, **50 Chapter Study Libraries** (**94 SVG diagrams**), **720 Verified MCQs**, multi-student profile isolation (`v3Storage.ts`), and zero external AI dependencies (`server.ts` `/api/health` returns `version: '3.2.1'`).
+- **8 Published Single-Choice OMR Papers** (`+4/−1` & `+1/0`), **Human-Approved Gatekeeper (`canPublishExamPaper`)**, live answer-key stripping, **Unconditional 0-Mark Result Access**, **Offline Local A4 PDFs (`jsPDF`)**, **50 Chapter Study Libraries** (**94 SVG diagrams**), **720 Verified MCQs**, multi-student profile isolation (`v3Storage.ts`), and zero external AI dependencies (`server.ts` `/api/health` returns `version: '3.3'`).
 
 ---
 
 ## Installable Offline PWA & Signed Android `.apk` (`$0`)
 
-- **Web & Offline PWA:** Managed via `vite-plugin-pwa` (`injectManifest` via `src/sw.js` cache `quadra12-v3.2.1-*`), delivering instant asset precaching and an in-app `"Offline App Update Ready · Reload App"` prompt.
-- **Signed Android `.apk` (`Quadra12-v3.2.1-Android.apk`):** Built in `.github/workflows/android-release.yml` via Capacitor 8 + Gradle (`scripts/configure-android.mjs` with monotonic `versionCode = 3201 + GITHUB_RUN_NUMBER`) and verified with `apksigner` against Quadra 12's permanent release keystore.
+- **Web & Offline PWA:** Managed via `vite-plugin-pwa` (`injectManifest` via `src/sw.js` cache `quadra12-v3.3-*`), delivering instant asset precaching and an in-app `"Offline App Update Ready · Reload App"` prompt.
+- **Signed Android `.apk` (`Quadra12-v3.3-Android.apk`):** Built in `.github/workflows/android-release.yml` via Capacitor 8 + Gradle (`scripts/configure-android.mjs` with monotonic `versionCode = 3300 + GITHUB_RUN_NUMBER`) and verified with `apksigner` against Quadra 12's permanent release keystore.
 
 ---
 
@@ -113,4 +117,4 @@ curl http://localhost:3000/api/health
 
 ---
 
-© 2026 Quadra 12 · v3.2.1 · Creator: AriYan Pal (Keśava Dāsa) · `ariyanpal090@gmail.com`
+© 2026 Quadra 12 · v3.3 · Creator: AriYan Pal (Keśava Dāsa) · `ariyanpal090@gmail.com`

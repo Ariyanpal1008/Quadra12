@@ -105,15 +105,15 @@ export function createLabelSprite(
     canvas.height = h;
 
     ctx.font = `600 ${fontSize}px "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace`;
-    ctx.fillStyle = options.bg ?? 'rgba(24, 21, 18, 0.90)';
+    ctx.fillStyle = options.bg ?? 'rgba(22, 22, 23, 0.90)';
     roundRect(ctx, 3, 3, w - 6, h - 6, 18);
     ctx.fill();
 
     ctx.lineWidth = 2.5;
-    ctx.strokeStyle = options.border ?? 'rgba(221, 214, 199, 0.5)';
+    ctx.strokeStyle = options.border ?? 'rgba(229, 231, 235, 0.45)';
     ctx.stroke();
 
-    ctx.fillStyle = options.fg ?? '#FAF8F3';
+    ctx.fillStyle = options.fg ?? '#FFFFFF';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(text, w / 2, h / 2 + 1);
