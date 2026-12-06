@@ -113,10 +113,13 @@ function rasterizeDomFast(
     return st.position === 'fixed' || st.position === 'sticky' ? 1 : 0;
   };
 
-  const paintNode = (el: Element, parentOpacity: number) => {
+  const isFullscreenRaster = visW * visH > 800_000;
+
+  const paintNode = (el: Element, parentOpacity: number, depth = 0) => {
     if (el instanceof HTMLElement && el.dataset.dustIgnore === 'true') return;
     const style = window.getComputedStyle(el);
     if (style.display === 'none' || style.visibility === 'hidden') return;
+    if (isFullscreenRaster && depth > 5) return;
 
     const localOpacity = parseFloat(style.opacity || '1');
     const alpha = parentOpacity * (Number.isFinite(localOpacity) ? localOpacity : 1);
@@ -256,7 +259,7 @@ function rasterizeDomFast(
 
     for (let i = 0; i < childNodes.length; i++) {
       const node = childNodes[i];
-      if (node.nodeType === Node.TEXT_NODE) {
+      if (node.nodeType === Node.TEXT_NODE && !isFullscreenRaster) {
         const rawText = node.textContent;
         if (!rawText || !rawText.trim()) continue;
         try {
@@ -313,13 +316,13 @@ function rasterizeDomFast(
       elementChildren.sort((a, b) => (a.z !== b.z ? a.z - b.z : a.idx - b.idx));
     }
     for (let i = 0; i < elementChildren.length; i++) {
-      paintNode(elementChildren[i].el, alpha);
+      paintNode(elementChildren[i].el, alpha, depth + 1);
     }
 
     ctx.restore();
   };
 
-  paintNode(root, 1);
+  paintNode(root, 1, 0);
   return canvas;
 }
 

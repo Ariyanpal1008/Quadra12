@@ -78,19 +78,19 @@ function createMemoryStorage(initial: Record<string, string> = {}): StorageLike 
   };
 }
 
-describe('Quadra 12 v4.0 — Release Hygiene & Zero Gemini Dependencies', () => {
-  it('sets version 4.0 consistently across package.json, version.ts, sw.js, and Android config', () => {
+describe('Quadra 12 v4.1 — Release Hygiene & Zero Gemini Dependencies', () => {
+  it('sets version 4.1 consistently across package.json, version.ts, sw.js, and Android config', () => {
     const root = process.cwd();
     const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-    assert.equal(pkg.version, '4.0');
-    assert.equal(APP_VERSION, '4.0');
+    assert.equal(pkg.version, '4.1');
+    assert.equal(APP_VERSION, '4.1');
     assert.equal(pkg.dependencies['@google/genai'], undefined);
 
     const swSource = fs.readFileSync(path.join(root, 'src/sw.js'), 'utf8');
-    assert.match(swSource, /quadra12-v4\.0/);
+    assert.match(swSource, /quadra12-v4\.1/);
 
     const androidCfg = fs.readFileSync(path.join(root, 'scripts/configure-android.mjs'), 'utf8');
-    assert.match(androidCfg, /'4\.0'/);
+    assert.match(androidCfg, /'4\.1'/);
     assert.match(androidCfg, /4000 \+ runNumber/);
     assert.match(androidCfg, /SCREEN_ORIENTATION_SENSOR_LANDSCAPE/);
     assert.match(androidCfg, /SCREEN_ORIENTATION_UNSPECIFIED/);

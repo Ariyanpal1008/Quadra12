@@ -681,7 +681,9 @@ export function StudentProfileMenu({
               seed={activeProfile.name}
               size="xs"
             />
-            <span className="max-w-[68px] sm:max-w-[120px] truncate">{activeProfile.name}</span>
+            <span className="max-w-[72px] sm:max-w-[120px] truncate">
+              {activeProfile.name.trim().split(' ')[0] || activeProfile.name}
+            </span>
           </motion.button>
         )}
       </AnimatePresence>
