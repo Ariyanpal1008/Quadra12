@@ -3,6 +3,7 @@ import type {
   ChapterStudyStatus,
   ExamAttemptRecord,
   PracticeQuestionAttempt,
+  StudentAvatarId,
   StudentProfile,
   VerifiedExamPaper,
   VerifiedMarkingScheme,
@@ -19,7 +20,10 @@ export const V3_STORAGE_KEYS = {
   authorDraftPapers: 'quadra12_v3_author_draft_papers_v1',
   authorDraftSchemes: 'quadra12_v3_author_draft_schemes_v1',
   labProgress: 'quadra12_v3_lab_progress_v1',
+  onboardingMode: 'quadra12_v4_onboarding_mode_v1',
 } as const;
+
+export type OnboardingMode = 'student' | 'guest';
 
 export const LEGACY_V2_KEYS = [
   'pcmb_desk_completed_chapters_v1',
@@ -44,6 +48,7 @@ export const LEGACY_V2_KEYS = [
 export const DEFAULT_STUDENT_PROFILE: StudentProfile = {
   id: 'student-default',
   name: 'Primary Student',
+  avatarId: 'owl',
   createdAt: '2026-11-27T00:00:00.000Z',
 };
 
@@ -145,18 +150,77 @@ export function loadStudentProfiles(storage?: StorageLike): StudentProfile[] {
 export function createStudentProfile(
   name: string,
   storage?: StorageLike,
+  goal?: string,
+  avatarId?: StudentAvatarId,
 ): StudentProfile {
   const cleanName = name.trim().slice(0, 48) || 'Student Profile';
+  const cleanGoal = goal?.trim().slice(0, 120) || undefined;
   const existing = loadStudentProfiles(storage);
   const newProfile: StudentProfile = {
     id: `student-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
     name: cleanName,
+    ...(cleanGoal ? {goal: cleanGoal} : {}),
+    ...(avatarId ? {avatarId} : {}),
     createdAt: new Date().toISOString(),
   };
   const updated = [...existing, newProfile];
   writeJson(V3_STORAGE_KEYS.profiles, updated, storage);
   setActiveStudentProfileId(newProfile.id, storage);
   return newProfile;
+}
+
+export function updateStudentProfile(
+  profileId: string,
+  patch: {name?: string; goal?: string; avatarId?: StudentAvatarId},
+  storage?: StorageLike,
+): StudentProfile | null {
+  const existing = loadStudentProfiles(storage);
+  const idx = existing.findIndex((p) => p.id === profileId);
+  if (idx === -1) return null;
+
+  const current = existing[idx];
+  const nextName =
+    patch.name !== undefined
+      ? patch.name.trim().slice(0, 48) || current.name
+      : current.name;
+  const rawGoal =
+    patch.goal !== undefined ? patch.goal.trim().slice(0, 120) : current.goal;
+  const nextAvatarId =
+    patch.avatarId !== undefined ? patch.avatarId : current.avatarId;
+
+  const updatedProfile: StudentProfile = {
+    ...current,
+    name: nextName,
+    ...(rawGoal ? {goal: rawGoal} : {}),
+    ...(nextAvatarId ? {avatarId: nextAvatarId} : {}),
+  };
+  if (patch.goal !== undefined && !rawGoal) {
+    delete updatedProfile.goal;
+  }
+
+  const nextList = [...existing];
+  nextList[idx] = updatedProfile;
+  writeJson(V3_STORAGE_KEYS.profiles, nextList, storage);
+  return updatedProfile;
+}
+
+export function deleteStudentProfile(
+  profileId: string,
+  storage?: StorageLike,
+): {profiles: StudentProfile[]; activeProfileId: string} {
+  const existing = loadStudentProfiles(storage);
+  const remaining = existing.filter((p) => p.id !== profileId);
+  const nextProfiles =
+    remaining.length > 0 ? remaining : [{...DEFAULT_STUDENT_PROFILE}];
+  writeJson(V3_STORAGE_KEYS.profiles, nextProfiles, storage);
+
+  const activeId = getActiveStudentProfileId(storage);
+  const nextActiveId =
+    activeId === profileId || !nextProfiles.some((p) => p.id === activeId)
+      ? nextProfiles[0].id
+      : activeId;
+  setActiveStudentProfileId(nextActiveId, storage);
+  return {profiles: nextProfiles, activeProfileId: nextActiveId};
 }
 
 export function getActiveStudentProfileId(storage?: StorageLike): string {
@@ -170,6 +234,12 @@ export function getActiveStudentProfileId(storage?: StorageLike): string {
   return profiles[0]?.id ?? DEFAULT_STUDENT_PROFILE.id;
 }
 
+export function getActiveStudentProfile(storage?: StorageLike): StudentProfile {
+  const profiles = loadStudentProfiles(storage);
+  const activeId = getActiveStudentProfileId(storage);
+  return profiles.find((p) => p.id === activeId) ?? profiles[0] ?? DEFAULT_STUDENT_PROFILE;
+}
+
 export function setActiveStudentProfileId(
   profileId: string,
   storage?: StorageLike,
@@ -177,6 +247,26 @@ export function setActiveStudentProfileId(
   const store = getSafeStorage(storage);
   if (!store) return;
   store.setItem(V3_STORAGE_KEYS.activeProfileId, profileId);
+}
+
+export function getOnboardingMode(storage?: StorageLike): OnboardingMode | null {
+  const store = getSafeStorage(storage);
+  if (!store) return null;
+  const val = store.getItem(V3_STORAGE_KEYS.onboardingMode);
+  return val === 'student' || val === 'guest' ? val : null;
+}
+
+export function setOnboardingMode(
+  mode: OnboardingMode | null,
+  storage?: StorageLike,
+): void {
+  const store = getSafeStorage(storage);
+  if (!store) return;
+  if (mode === null) {
+    store.removeItem?.(V3_STORAGE_KEYS.onboardingMode);
+  } else {
+    store.setItem(V3_STORAGE_KEYS.onboardingMode, mode);
+  }
 }
 
 /**

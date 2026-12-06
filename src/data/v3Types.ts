@@ -237,9 +237,23 @@ export interface ExamAttemptRecord {
   relatedStudySheetIds: string[];
 }
 
+export type StudentAvatarId =
+  | 'atom'
+  | 'prism'
+  | 'helix'
+  | 'benzene'
+  | 'compass'
+  | 'phoenix'
+  | 'astronaut'
+  | 'owl'
+  | 'rocket'
+  | 'lotus';
+
 export interface StudentProfile {
   id: string;
   name: string;
+  goal?: string;
+  avatarId?: StudentAvatarId;
   createdAt: string;
 }
 

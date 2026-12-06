@@ -19,7 +19,7 @@
 - `allow get` requires knowing a valid 6-digit `syncCode`.
 - All arrays (`completedChapterIds <= 60`, `watchedLectureIds <= 60`) and maps (`chapterTasks <= 60`, `bestScores <= 6`, `dailyChapterLog <= 400`) are strictly bounded in size to prevent resource exhaustion / Denial of Wallet.
 - `createdAt` is immutable and validated against `request.time`; `updatedAt` must equal `request.time`.
-- No PII (`email`, `name`, `phone`, `address`) is permitted in `syncSessions`.
+- Optional `studentName` (`<= 48` chars) and `studentGoal` (`<= 120` chars) display labels are strictly length-bounded; no sensitive PII (`email`, `phone`, `address`) is permitted in `syncSessions`.
 
 ## 2. Dirty Dozen Attack Payloads (Expected: PERMISSION_DENIED)
 1. **Unauthenticated Create (`changeRequests`):** `auth: null` -> create `/changeRequests/req_1`

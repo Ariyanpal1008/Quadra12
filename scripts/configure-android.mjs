@@ -14,11 +14,11 @@ const capConfig = JSON.parse(fs.readFileSync(path.join(rootDir, 'capacitor.confi
 
 const appId = capConfig.appId || 'io.github.ariyanpal1008.quadra12';
 const appName = capConfig.appName || 'Quadra 12';
-const rawVersionName = process.env.QUADRA_VERSION_NAME || pkgJson.version || '3.3';
-const versionName = rawVersionName.replace(/^v/i, '').trim() || '3.3';
+const rawVersionName = process.env.QUADRA_VERSION_NAME || pkgJson.version || '4.0';
+const versionName = rawVersionName.replace(/^v/i, '').trim() || '4.0';
 const runNumber = parseInt(process.env.GITHUB_RUN_NUMBER || '1', 10) || 1;
 const explicitCode = parseInt(process.env.QUADRA_VERSION_CODE || '', 10);
-const versionCode = Number.isFinite(explicitCode) && explicitCode > 0 ? explicitCode : 3300 + runNumber;
+const versionCode = Number.isFinite(explicitCode) && explicitCode > 0 ? explicitCode : 4000 + runNumber;
 const enableReleaseSigning = process.env.QUADRA_ENABLE_RELEASE_SIGNING === 'true';
 
 // 1. Configure android/app/build.gradle (applicationId, versionCode, versionName, release signingConfig)
@@ -135,6 +135,33 @@ if (injection) {
   manifest = manifest.replace('</manifest>', `${injection}</manifest>`);
 }
 
+// Ensure MainActivity handles orientation/screenSize configChanges without reloading WebView and is not locked to portrait
+const requiredConfigChanges =
+  'orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation';
+manifest = manifest.replace(/<activity\b([^>]*?)>/g, (fullMatch, attrs) => {
+  if (!/MainActivity/.test(attrs)) {
+    return fullMatch;
+  }
+  let nextAttrs = attrs;
+  if (/android:configChanges="[^"]*"/.test(nextAttrs)) {
+    nextAttrs = nextAttrs.replace(
+      /android:configChanges="[^"]*"/,
+      `android:configChanges="${requiredConfigChanges}"`,
+    );
+  } else {
+    nextAttrs += `\n            android:configChanges="${requiredConfigChanges}"`;
+  }
+  if (/android:screenOrientation="[^"]*"/.test(nextAttrs)) {
+    nextAttrs = nextAttrs.replace(
+      /android:screenOrientation="[^"]*"/,
+      'android:screenOrientation="unspecified"',
+    );
+  } else {
+    nextAttrs += '\n            android:screenOrientation="unspecified"';
+  }
+  return `<activity${nextAttrs}>`;
+});
+
 fs.writeFileSync(manifestPath, manifest, 'utf8');
 
 // 4. Configure file_paths.xml for external files / Downloads
@@ -163,9 +190,11 @@ import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
+import android.graphics.Color;
 import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Build;
@@ -174,13 +203,23 @@ import android.os.Environment;
 import android.provider.MediaStore;
 import android.provider.Settings;
 import android.util.Base64;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
+import android.widget.FrameLayout;
 import android.widget.Toast;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.BridgeWebChromeClient;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
@@ -190,6 +229,10 @@ import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
     private static final int REQ_PERMISSIONS = 1001;
+    private View customFullscreenView = null;
+    private WebChromeClient.CustomViewCallback customFullscreenCallback = null;
+    private boolean isImmersiveFullscreen = false;
+    private QuadraWebChromeClient quadraWebChromeClient = null;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -200,6 +243,8 @@ public class MainActivity extends BridgeActivity {
             settings.setJavaScriptEnabled(true);
             settings.setMediaPlaybackRequiresUserGesture(false);
             settings.setAllowFileAccess(true);
+            quadraWebChromeClient = new QuadraWebChromeClient(getBridge());
+            getBridge().getWebView().setWebChromeClient(quadraWebChromeClient);
             getBridge().getWebView().addJavascriptInterface(
                 new QuadraAndroidBridge(),
                 "QuadraAndroid"
@@ -207,6 +252,100 @@ public class MainActivity extends BridgeActivity {
         }
 
         requestStartupPermissions();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus && isImmersiveFullscreen) {
+            applyImmersiveSystemBars(true);
+        }
+    }
+
+    private void applyImmersiveSystemBars(boolean immersive) {
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), !immersive);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.layoutInDisplayCutoutMode = immersive
+                ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT;
+            getWindow().setAttributes(lp);
+        }
+        WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(
+            getWindow(),
+            getWindow().getDecorView()
+        );
+        if (controller != null) {
+            if (immersive) {
+                controller.setSystemBarsBehavior(
+                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                );
+                controller.hide(WindowInsetsCompat.Type.systemBars());
+            } else {
+                controller.show(WindowInsetsCompat.Type.systemBars());
+            }
+        }
+        if (immersive) {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        } else {
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        }
+    }
+
+    private void enterFullscreenLandscapeInternal() {
+        isImmersiveFullscreen = true;
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+        applyImmersiveSystemBars(true);
+    }
+
+    private void exitFullscreenLandscapeInternal() {
+        isImmersiveFullscreen = false;
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+        applyImmersiveSystemBars(false);
+    }
+
+    private class QuadraWebChromeClient extends BridgeWebChromeClient {
+        QuadraWebChromeClient(Bridge bridge) {
+            super(bridge);
+        }
+
+        @Override
+        public void onShowCustomView(View view, CustomViewCallback callback) {
+            if (customFullscreenView != null) {
+                if (callback != null) {
+                    callback.onCustomViewHidden();
+                }
+                return;
+            }
+            customFullscreenView = view;
+            customFullscreenCallback = callback;
+            if (customFullscreenView != null) {
+                customFullscreenView.setBackgroundColor(Color.BLACK);
+                ViewGroup decorView = (ViewGroup) getWindow().getDecorView();
+                decorView.addView(
+                    customFullscreenView,
+                    new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT
+                    )
+                );
+            }
+            enterFullscreenLandscapeInternal();
+        }
+
+        @Override
+        public void onHideCustomView() {
+            if (customFullscreenView != null) {
+                ViewGroup decorView = (ViewGroup) getWindow().getDecorView();
+                decorView.removeView(customFullscreenView);
+                customFullscreenView = null;
+            }
+            if (customFullscreenCallback != null) {
+                customFullscreenCallback.onCustomViewHidden();
+                customFullscreenCallback = null;
+            }
+            exitFullscreenLandscapeInternal();
+        }
     }
 
     private void requestStartupPermissions() {
@@ -241,6 +380,22 @@ public class MainActivity extends BridgeActivity {
     }
 
     public class QuadraAndroidBridge {
+        @JavascriptInterface
+        public void enterFullscreenLandscape() {
+            runOnUiThread(() -> enterFullscreenLandscapeInternal());
+        }
+
+        @JavascriptInterface
+        public void exitFullscreenLandscape() {
+            runOnUiThread(() -> {
+                if (customFullscreenView != null && quadraWebChromeClient != null) {
+                    quadraWebChromeClient.onHideCustomView();
+                } else {
+                    exitFullscreenLandscapeInternal();
+                }
+            });
+        }
+
         @JavascriptInterface
         public String getInstalledVersion() {
             try {

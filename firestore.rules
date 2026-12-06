@@ -91,6 +91,8 @@ service cloud.firestore {
         'customBoardDate',
         'theme',
         'soundMuted',
+        'studentName',
+        'studentGoal',
         'createdAt',
         'updatedAt'
       ])
@@ -110,6 +112,8 @@ service cloud.firestore {
       && data.customBoardDate is string && data.customBoardDate.size() <= 20
       && data.theme in ['light', 'dark']
       && data.soundMuted is bool
+      && (!('studentName' in data) || (data.studentName is string && data.studentName.size() <= 48))
+      && (!('studentGoal' in data) || (data.studentGoal is string && data.studentGoal.size() <= 120))
       && data.createdAt is timestamp
       && data.updatedAt is timestamp;
     }
@@ -182,6 +186,8 @@ service cloud.firestore {
           'customBoardDate',
           'theme',
           'soundMuted',
+          'studentName',
+          'studentGoal',
           'updatedAt'
         ]);
 

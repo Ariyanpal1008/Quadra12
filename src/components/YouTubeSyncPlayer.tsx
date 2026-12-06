@@ -17,6 +17,23 @@ type LockableOrientation = ScreenOrientation & {
   unlock?: () => void;
 };
 
+type QuadraAndroidFullscreenWindow = Window & {
+  QuadraAndroid?: {
+    enterFullscreenLandscape?: () => void;
+    exitFullscreenLandscape?: () => void;
+  };
+};
+
+function notifyAndroidFullscreen(active: boolean) {
+  if (typeof window === 'undefined') return;
+  const androidBridge = (window as QuadraAndroidFullscreenWindow).QuadraAndroid;
+  if (active) {
+    androidBridge?.enterFullscreenLandscape?.();
+  } else {
+    androidBridge?.exitFullscreenLandscape?.();
+  }
+}
+
 export function buildHackersYouTubeEmbedUrl(
   videoId: string,
   embedMode: EmbedPlayerMode = 'standard',
@@ -106,7 +123,9 @@ export function YouTubeSyncPlayer({
       if (!active) {
         setFallbackFullscreen(false);
         unlockOrientation();
+        notifyAndroidFullscreen(false);
       } else {
+        notifyAndroidFullscreen(true);
         window.requestAnimationFrame(syncStageDimensions);
       }
     };
@@ -118,6 +137,7 @@ export function YouTubeSyncPlayer({
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
       document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
       unlockOrientation();
+      notifyAndroidFullscreen(false);
     };
   }, [syncStageDimensions, unlockOrientation]);
 
@@ -141,6 +161,7 @@ export function YouTubeSyncPlayer({
       if (event.key === 'Escape' && fallbackFullscreen) {
         setFallbackFullscreen(false);
         unlockOrientation();
+        notifyAndroidFullscreen(false);
       }
     };
     window.addEventListener('keydown', handleEscKey);
@@ -243,9 +264,11 @@ export function YouTubeSyncPlayer({
     }
   };
 
-  const handleEnterLandscapeFullscreen = async () => {
+  const handleEnterLandscapeFullscreen = useCallback(async () => {
     const container = wrapperRef.current as FullscreenContainer | null;
     if (!container) return;
+
+    notifyAndroidFullscreen(true);
 
     let enteredNative = false;
     try {
@@ -271,14 +294,14 @@ export function YouTubeSyncPlayer({
       }
     } catch {
       // If screen.orientation.lock is unsupported or blocked (e.g. Auto-Rotate OFF / iframe),
-      // CSS 90-degree landscape rotation below keeps the player horizontal edge-to-edge.
+      // native Android SENSOR_LANDSCAPE + CSS 90-degree fallback keep the player horizontal edge-to-edge.
     }
 
     window.requestAnimationFrame(syncStageDimensions);
     window.setTimeout(syncStageDimensions, 150);
-  };
+  }, [syncStageDimensions]);
 
-  const handleExitFullscreen = async () => {
+  const handleExitFullscreen = useCallback(async () => {
     const doc = document as FullscreenDocument;
     try {
       if (doc.fullscreenElement && typeof doc.exitFullscreen === 'function') {
@@ -295,7 +318,19 @@ export function YouTubeSyncPlayer({
     setNativeFullscreen(false);
     setFallbackFullscreen(false);
     unlockOrientation();
-  };
+    notifyAndroidFullscreen(false);
+  }, [unlockOrientation]);
+
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const handleHardwareBackExit = () => {
+      void handleExitFullscreen();
+    };
+    window.addEventListener('quadra12-exit-video-fullscreen', handleHardwareBackExit);
+    return () => {
+      window.removeEventListener('quadra12-exit-video-fullscreen', handleHardwareBackExit);
+    };
+  }, [handleExitFullscreen, isFullscreen]);
 
   const src = videoId
     ? buildHackersYouTubeEmbedUrl(videoId, embedMode)
@@ -309,6 +344,7 @@ export function YouTubeSyncPlayer({
   return (
     <div
       ref={wrapperRef}
+      data-quadra-fullscreen={isFullscreen ? 'true' : 'false'}
       className={
         fallbackFullscreen && !nativeFullscreen
           ? 'fixed inset-0 z-[9999] bg-black overflow-hidden'

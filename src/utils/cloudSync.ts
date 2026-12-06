@@ -31,6 +31,8 @@ export interface SyncableWorkspaceState {
   customBoardDate: string;
   theme: 'light' | 'dark';
   soundMuted: boolean;
+  studentName?: string;
+  studentGoal?: string;
 }
 
 export interface SyncSessionDocument {
@@ -43,6 +45,8 @@ export interface SyncSessionDocument {
   customBoardDate: string;
   theme: 'light' | 'dark';
   soundMuted: boolean;
+  studentName?: string;
+  studentGoal?: string;
   createdAt?: Timestamp | unknown;
   updatedAt?: Timestamp | unknown;
 }
@@ -178,6 +182,8 @@ function sanitizeStateForCloud(
     customBoardDate: (state.customBoardDate || '').slice(0, 20),
     theme: state.theme === 'dark' ? 'dark' : 'light',
     soundMuted: Boolean(state.soundMuted),
+    studentName: (state.studentName || '').trim().slice(0, 48),
+    studentGoal: (state.studentGoal || '').trim().slice(0, 120),
   };
 }
 
@@ -204,6 +210,8 @@ export async function pushSyncSession(
         customBoardDate: cleanPayload.customBoardDate,
         theme: cleanPayload.theme,
         soundMuted: cleanPayload.soundMuted,
+        studentName: cleanPayload.studentName ?? '',
+        studentGoal: cleanPayload.studentGoal ?? '',
         updatedAt: serverTimestamp(),
       });
     } else {
@@ -271,6 +279,14 @@ export async function pullSyncSession(syncCode: string): Promise<{
           typeof data.customBoardDate === 'string' ? data.customBoardDate : '',
         theme: data.theme === 'dark' ? 'dark' : 'light',
         soundMuted: Boolean(data.soundMuted),
+        studentName:
+          typeof data.studentName === 'string'
+            ? data.studentName.trim().slice(0, 48)
+            : undefined,
+        studentGoal:
+          typeof data.studentGoal === 'string'
+            ? data.studentGoal.trim().slice(0, 120)
+            : undefined,
       },
       updatedAtIso,
     };
@@ -354,6 +370,14 @@ export function parseOfflineBackupPayload(
           : '',
       theme: payload.theme === 'dark' ? 'dark' : 'light',
       soundMuted: Boolean(payload.soundMuted),
+      studentName:
+        typeof payload.studentName === 'string'
+          ? payload.studentName.trim().slice(0, 48)
+          : undefined,
+      studentGoal:
+        typeof payload.studentGoal === 'string'
+          ? payload.studentGoal.trim().slice(0, 120)
+          : undefined,
     };
   } catch {
     return null;

@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useState} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import {AnimatePresence, motion} from 'motion/react';
 import {
   ArrowRight,
@@ -49,6 +49,7 @@ import {
   KineticScrambleText,
 } from './FluidPrimitives';
 import {useRegisterBackLayer} from '../hooks/useNavigationHistory';
+import {triggerDustDisintegration} from './DustDisintegration';
 
 interface SubjectTrackerSectionProps {
   selectedSubjectId?: SubjectId;
@@ -125,10 +126,24 @@ export function SubjectTrackerSection({
     'all' | 'formulas' | 'derivations' | 'diagrams'
   >('all');
   const [showSolutionMap, setShowSolutionMap] = useState<Record<string, boolean>>({});
-  const [activeProfileId] = useState<string>(() => getActiveStudentProfileId());
+  const [activeProfileId, setActiveProfileId] = useState<string>(() =>
+    getActiveStudentProfileId(),
+  );
   const [studyStatusMap, setStudyStatusMap] = useState<Record<string, ChapterStudyStatus>>(
     () => loadChapterStudyStatusMap(getActiveStudentProfileId()),
   );
+  const [isDustResetting, setIsDustResetting] = useState(false);
+  const checklistCardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const syncProfile = () => {
+      const nextId = getActiveStudentProfileId();
+      setActiveProfileId(nextId);
+      setStudyStatusMap(loadChapterStudyStatusMap(nextId));
+    };
+    window.addEventListener('quadra12-profile-updated', syncProfile);
+    return () => window.removeEventListener('quadra12-profile-updated', syncProfile);
+  }, []);
 
   useEffect(() => {
     if (selectedSubjectId) {
@@ -364,16 +379,32 @@ export function SubjectTrackerSection({
                   >
                     {subject.name}
                   </span>
-                  {stats.isCompleted ? (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-q12-success">
-                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span>Completed</span>
-                    </span>
-                  ) : (
-                    <span className="text-xs font-mono text-q12-muted tabular-nums">
-                      {stats.done}/{stats.total}
-                    </span>
-                  )}
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    {stats.isCompleted ? (
+                      <motion.span
+                        key={`${subject.id}-completed`}
+                        initial={{opacity: 0, scale: 0.85, y: 4, filter: 'blur(2px)'}}
+                        animate={{opacity: 1, scale: 1, y: 0, filter: 'blur(0px)'}}
+                        exit={{opacity: 0, scale: 0.85, y: -4, filter: 'blur(2px)'}}
+                        transition={{duration: 0.26, ease: APPLE_EASE}}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-q12-success"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>Completed</span>
+                      </motion.span>
+                    ) : (
+                      <motion.span
+                        key={`${subject.id}-progress`}
+                        initial={{opacity: 0, scale: 0.85, y: 4, filter: 'blur(2px)'}}
+                        animate={{opacity: 1, scale: 1, y: 0, filter: 'blur(0px)'}}
+                        exit={{opacity: 0, scale: 0.85, y: -4, filter: 'blur(2px)'}}
+                        transition={{duration: 0.26, ease: APPLE_EASE}}
+                        className="text-xs font-mono text-q12-muted tabular-nums"
+                      >
+                        {stats.done}/{stats.total}
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
                 </div>
 
                 <p className="mt-1 text-xs text-q12-muted font-mono tabular-nums">
@@ -429,14 +460,31 @@ export function SubjectTrackerSection({
                   {activeSubject.practicalMarks}M
                 </span>
                 <span aria-hidden="true">·</span>
-                {activeStats.isCompleted ? (
-                  <span className="inline-flex items-center gap-1 font-semibold text-q12-success">
-                    <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Section Completed</span>
-                  </span>
-                ) : (
-                  <span>In Progress</span>
-                )}
+                <AnimatePresence mode="popLayout" initial={false}>
+                  {activeStats.isCompleted ? (
+                    <motion.span
+                      key="section-completed"
+                      initial={{opacity: 0, y: 3, filter: 'blur(2px)'}}
+                      animate={{opacity: 1, y: 0, filter: 'blur(0px)'}}
+                      exit={{opacity: 0, y: -3, filter: 'blur(2px)'}}
+                      transition={{duration: 0.24, ease: APPLE_EASE}}
+                      className="inline-flex items-center gap-1 font-semibold text-q12-success"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Section Completed</span>
+                    </motion.span>
+                  ) : (
+                    <motion.span
+                      key="section-in-progress"
+                      initial={{opacity: 0, y: 3, filter: 'blur(2px)'}}
+                      animate={{opacity: 1, y: 0, filter: 'blur(0px)'}}
+                      exit={{opacity: 0, y: -3, filter: 'blur(2px)'}}
+                      transition={{duration: 0.24, ease: APPLE_EASE}}
+                    >
+                      In Progress
+                    </motion.span>
+                  )}
+                </AnimatePresence>
               </div>
 
               <h2
@@ -504,7 +552,7 @@ export function SubjectTrackerSection({
                       onClick={() =>
                         onToggleSubjectStage(activeSubject.id, stage.key)
                       }
-                      className={`flex flex-col justify-between gap-1.5 p-3 q12-card-radius border text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-q12-accent ${
+                      className={`flex flex-col justify-between gap-1.5 p-3 q12-card-radius border text-left transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-q12-accent ${
                         allStageDone
                           ? 'bg-q12-success-soft border-q12-success text-q12-success'
                           : 'bg-q12-subtle border-q12-border text-q12-ink hover:border-q12-accent/50'
@@ -513,7 +561,7 @@ export function SubjectTrackerSection({
                       <div className="flex items-center justify-between gap-2 w-full">
                         <span
                           aria-hidden="true"
-                          className={`w-4 h-4 rounded-[4px] border flex items-center justify-center shrink-0 transition-colors ${
+                          className={`w-4 h-4 rounded-[4px] border flex items-center justify-center shrink-0 transition-all duration-300 ${
                             allStageDone
                               ? 'bg-q12-success border-q12-success text-q12-accent-ink'
                               : partialStageDone
@@ -521,11 +569,29 @@ export function SubjectTrackerSection({
                                 : 'border-q12-border-strong bg-q12-surface'
                           }`}
                         >
-                          {allStageDone ? (
-                            <Check className="w-3 h-3 stroke-[2.5]" />
-                          ) : partialStageDone ? (
-                            <span className="w-2 h-0.5 bg-q12-accent rounded-xs" />
-                          ) : null}
+                          <AnimatePresence mode="popLayout" initial={false}>
+                            {allStageDone ? (
+                              <motion.span
+                                key="checked"
+                                initial={{scale: 0.35, opacity: 0, rotate: -18}}
+                                animate={{scale: 1, opacity: 1, rotate: 0}}
+                                exit={{scale: 0.35, opacity: 0}}
+                                transition={{duration: 0.22, ease: APPLE_EASE}}
+                                className="inline-flex items-center justify-center"
+                              >
+                                <Check className="w-3 h-3 stroke-[2.5]" />
+                              </motion.span>
+                            ) : partialStageDone ? (
+                              <motion.span
+                                key="partial"
+                                initial={{scaleX: 0.2, opacity: 0}}
+                                animate={{scaleX: 1, opacity: 1}}
+                                exit={{scaleX: 0.2, opacity: 0}}
+                                transition={{duration: 0.18, ease: APPLE_EASE}}
+                                className="w-2 h-0.5 bg-q12-accent rounded-xs"
+                              />
+                            ) : null}
+                          </AnimatePresence>
                         </span>
                         <span className="text-[11px] font-mono tabular-nums text-q12-muted">
                           {stageDoneCount}/{activeStats.total}
@@ -538,38 +604,41 @@ export function SubjectTrackerSection({
               </div>
             </div>
 
-            <AnimatePresence>
+            <AnimatePresence initial={false}>
               {activeStats.isCompleted && (
                 <motion.div
-                  initial={{opacity: 0, y: -8, scale: 0.98}}
-                  animate={{opacity: 1, y: 0, scale: 1}}
-                  exit={{opacity: 0, y: -6, scale: 0.98}}
-                  transition={{duration: 0.24, ease: [0.16, 1, 0.3, 1]}}
-                  className="p-4 q12-card-radius bg-q12-success-soft border border-q12-success/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  key={`completed-banner-${activeSubject.id}`}
+                  initial={{opacity: 0, height: 0, y: -6, filter: 'blur(4px)'}}
+                  animate={{opacity: 1, height: 'auto', y: 0, filter: 'blur(0px)'}}
+                  exit={{opacity: 0, height: 0, y: -6, filter: 'blur(4px)'}}
+                  transition={{duration: 0.36, ease: APPLE_EASE}}
+                  className="overflow-hidden"
                 >
-                  <div className="flex items-start gap-3">
-                    <CheckCircle2
-                      className="w-5 h-5 text-q12-success shrink-0 mt-0.5"
-                      aria-hidden="true"
-                    />
-                    <div>
-                      <p className="text-sm font-semibold text-q12-success">
-                        {activeSubject.name} Progress Completed (100%)
-                      </p>
-                      <p className="text-xs text-q12-success/90 mt-0.5">
-                        All {activeStats.total} chapters finished. Launch a timed OMR mock paper in Examination Hall.
-                      </p>
+                  <div className="p-4 q12-card-radius bg-q12-success-soft border border-q12-success/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-start gap-3">
+                      <CheckCircle2
+                        className="w-5 h-5 text-q12-success shrink-0 mt-0.5"
+                        aria-hidden="true"
+                      />
+                      <div>
+                        <p className="text-sm font-semibold text-q12-success">
+                          {activeSubject.name} Progress Completed (100%)
+                        </p>
+                        <p className="text-xs text-q12-success/90 mt-0.5">
+                          All {activeStats.total} chapters finished. Launch a timed OMR mock paper in Examination Hall.
+                        </p>
+                      </div>
                     </div>
+                    <motion.button
+                      type="button"
+                      whileTap={{scale: 0.97}}
+                      onClick={() => onEnterExamHallForSubject(activeSubject.id)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-q12-accent-ink bg-q12-success hover:opacity-90 q12-control-radius transition-colors whitespace-nowrap shrink-0"
+                    >
+                      <span>Attempt OMR Paper</span>
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </motion.button>
                   </div>
-                  <motion.button
-                    type="button"
-                    whileTap={{scale: 0.97}}
-                    onClick={() => onEnterExamHallForSubject(activeSubject.id)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-q12-accent-ink bg-q12-success hover:opacity-90 q12-control-radius transition-colors whitespace-nowrap shrink-0"
-                  >
-                    <span>Attempt OMR Paper</span>
-                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                  </motion.button>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -624,27 +693,54 @@ export function SubjectTrackerSection({
                   <FileText className="w-3.5 h-3.5" />
                   <span>Examination Hall</span>
                 </motion.button>
-                {!activeStats.isCompleted ? (
-                  <motion.button
-                    type="button"
-                    whileTap={{scale: 0.97}}
-                    onClick={() => onMarkSubjectComplete(activeSubject.id)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-q12-accent-ink bg-q12-btn hover:bg-q12-btn-hover q12-control-radius transition-colors whitespace-nowrap shrink-0"
-                  >
-                    <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Mark All Complete</span>
-                  </motion.button>
-                ) : (
-                  <motion.button
-                    type="button"
-                    whileTap={{scale: 0.97}}
-                    onClick={() => onResetSubject(activeSubject.id)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-q12-secondary bg-q12-subtle border border-q12-border hover:text-q12-ink q12-control-radius transition-colors whitespace-nowrap shrink-0"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Reset Subject</span>
-                  </motion.button>
-                )}
+                <AnimatePresence mode="popLayout" initial={false}>
+                  {!activeStats.isCompleted ? (
+                    <motion.button
+                      key="mark-all-complete"
+                      type="button"
+                      layout
+                      initial={{opacity: 0, scale: 0.82, y: 6, filter: 'blur(3px)'}}
+                      animate={{opacity: 1, scale: 1, y: 0, filter: 'blur(0px)'}}
+                      exit={{opacity: 0, scale: 0.82, y: -6, filter: 'blur(3px)'}}
+                      whileTap={{scale: 0.97}}
+                      transition={{duration: 0.3, ease: [0.22, 1, 0.36, 1]}}
+                      onClick={() => onMarkSubjectComplete(activeSubject.id)}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-q12-accent-ink bg-q12-btn hover:bg-q12-btn-hover q12-control-radius transition-colors whitespace-nowrap shrink-0"
+                    >
+                      <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Mark All Complete</span>
+                    </motion.button>
+                  ) : (
+                    <motion.button
+                      key="reset-subject"
+                      type="button"
+                      layout
+                      initial={{opacity: 0, scale: 0.82, y: 6, filter: 'blur(3px)'}}
+                      animate={{opacity: 1, scale: 1, y: 0, filter: 'blur(0px)'}}
+                      exit={{opacity: 0, scale: 0.82, y: -6, filter: 'blur(3px)'}}
+                      whileTap={{scale: 0.97}}
+                      transition={{duration: 0.3, ease: [0.22, 1, 0.36, 1]}}
+                      disabled={isDustResetting}
+                      onClick={async () => {
+                        if (isDustResetting) return;
+                        await triggerDustDisintegration(checklistCardRef.current, {
+                          durationMs: 740,
+                          direction: 'left-to-right',
+                          targetCells: 1350,
+                          onCaptured: () => {
+                            setIsDustResetting(true);
+                            onResetSubject(activeSubject.id);
+                          },
+                        });
+                        setIsDustResetting(false);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-q12-secondary bg-q12-subtle border border-q12-border hover:text-q12-ink disabled:opacity-60 q12-control-radius transition-colors whitespace-nowrap shrink-0"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Reset Subject</span>
+                    </motion.button>
+                  )}
+                </AnimatePresence>
               </div>
             </div>
           </div>
@@ -652,7 +748,24 @@ export function SubjectTrackerSection({
       </div>
 
       {/* Chapter Checklist Card */}
-      <div className="bg-q12-surface border border-q12-border q12-card-radius overflow-hidden apple-surface">
+      <motion.div
+        ref={checklistCardRef}
+        initial={false}
+        animate={
+          isDustResetting
+            ? {opacity: 0, scale: 0.985, y: 10, filter: 'blur(4px)'}
+            : {opacity: 1, scale: 1, y: 0, filter: 'blur(0px)'}
+        }
+        transition={
+          isDustResetting
+            ? {duration: 0.01}
+            : {duration: 0.42, ease: [0.22, 1, 0.36, 1]}
+        }
+        style={{visibility: isDustResetting ? 'hidden' : 'visible'}}
+        className={`bg-q12-surface border border-q12-border q12-card-radius overflow-hidden apple-surface ${
+          isDustResetting ? 'pointer-events-none' : ''
+        }`}
+      >
         <div className="px-6 py-5 border-b border-q12-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2
@@ -714,7 +827,7 @@ export function SubjectTrackerSection({
                   whileInView={{opacity: 1, y: 0}}
                   viewport={{once: true, amount: 0.04}}
                   transition={{duration: 0.28, ease: APPLE_EASE}}
-                  className={`flex flex-col lg:flex-row lg:items-center justify-between gap-4 px-5 sm:px-6 py-4 transition-colors duration-150 ${
+                  className={`flex flex-col lg:flex-row lg:items-center justify-between gap-4 px-5 sm:px-6 py-4 transition-colors duration-300 ${
                     isDone
                       ? 'bg-q12-subtle/75'
                       : 'bg-q12-surface hover:bg-q12-subtle/60'
@@ -743,23 +856,43 @@ export function SubjectTrackerSection({
                         aria-pressed={isDone}
                         className="flex items-start sm:items-center gap-3.5 text-left w-full min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-q12-accent"
                       >
-                        <span className="mt-0.5 sm:mt-0 shrink-0">
-                          {isDone ? (
-                            <CheckCircle2
-                              className="w-5 h-5 text-q12-success"
-                              aria-hidden="true"
-                            />
-                          ) : (
-                            <Circle
-                              className="w-5 h-5 text-q12-muted"
-                              aria-hidden="true"
-                            />
-                          )}
+                        <span className="mt-0.5 sm:mt-0 shrink-0 inline-flex items-center justify-center w-5 h-5">
+                          <AnimatePresence mode="popLayout" initial={false}>
+                            {isDone ? (
+                              <motion.span
+                                key="ch-done"
+                                initial={{scale: 0.45, opacity: 0, rotate: -15}}
+                                animate={{scale: 1, opacity: 1, rotate: 0}}
+                                exit={{scale: 0.45, opacity: 0}}
+                                transition={{duration: 0.24, ease: APPLE_EASE}}
+                                className="inline-flex"
+                              >
+                                <CheckCircle2
+                                  className="w-5 h-5 text-q12-success"
+                                  aria-hidden="true"
+                                />
+                              </motion.span>
+                            ) : (
+                              <motion.span
+                                key="ch-open"
+                                initial={{scale: 0.65, opacity: 0}}
+                                animate={{scale: 1, opacity: 1}}
+                                exit={{scale: 0.65, opacity: 0}}
+                                transition={{duration: 0.2, ease: APPLE_EASE}}
+                                className="inline-flex"
+                              >
+                                <Circle
+                                  className="w-5 h-5 text-q12-muted"
+                                  aria-hidden="true"
+                                />
+                              </motion.span>
+                            )}
+                          </AnimatePresence>
                         </span>
 
                         <div className="min-w-0">
                           <p
-                            className={`text-sm sm:text-base font-medium ${
+                            className={`text-sm sm:text-base font-medium transition-colors duration-300 ${
                               isDone
                                 ? 'text-q12-muted line-through'
                                 : 'text-q12-ink'
@@ -797,7 +930,7 @@ export function SubjectTrackerSection({
                               whileTap={{scale: 0.94}}
                               transition={APPLE_SPRING}
                               onClick={() => onToggleChapterTask(chapter.id, stage.key)}
-                              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 q12-control-radius border text-xs font-medium transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-q12-accent ${
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 q12-control-radius border text-xs font-medium transition-all duration-300 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-q12-accent ${
                                 stageDone
                                   ? 'bg-q12-success-soft border-q12-success text-q12-success'
                                   : 'bg-q12-subtle border-q12-border text-q12-secondary hover:border-q12-accent/50'
@@ -805,13 +938,26 @@ export function SubjectTrackerSection({
                             >
                               <span
                                 aria-hidden="true"
-                                className={`w-3.5 h-3.5 rounded-[3px] border flex items-center justify-center shrink-0 transition-colors ${
+                                className={`w-3.5 h-3.5 rounded-[3px] border flex items-center justify-center shrink-0 transition-all duration-300 ${
                                   stageDone
                                     ? 'bg-q12-success border-q12-success text-q12-accent-ink'
                                     : 'border-q12-border-strong bg-q12-surface'
                                 }`}
                               >
-                                {stageDone && <Check className="w-2.5 h-2.5 stroke-[2.75]" />}
+                                <AnimatePresence initial={false}>
+                                  {stageDone && (
+                                    <motion.span
+                                      key="stage-check"
+                                      initial={{scale: 0.3, opacity: 0}}
+                                      animate={{scale: 1, opacity: 1}}
+                                      exit={{scale: 0.3, opacity: 0}}
+                                      transition={{duration: 0.2, ease: APPLE_EASE}}
+                                      className="inline-flex items-center justify-center"
+                                    >
+                                      <Check className="w-2.5 h-2.5 stroke-[2.75]" />
+                                    </motion.span>
+                                  )}
+                                </AnimatePresence>
                               </span>
                               <span>{stage.doneLabel}</span>
                             </motion.button>
@@ -869,7 +1015,7 @@ export function SubjectTrackerSection({
                       type="button"
                       whileTap={{scale: 0.95}}
                       onClick={() => onToggleChapter(chapter.id)}
-                      className={`px-3 py-1.5 text-xs font-semibold q12-control-radius border transition-colors whitespace-nowrap shrink-0 ${
+                      className={`px-3 py-1.5 text-xs font-semibold q12-control-radius border transition-all duration-300 whitespace-nowrap shrink-0 ${
                         isDone
                           ? 'bg-q12-surface border-q12-border text-q12-secondary hover:text-q12-ink'
                           : 'bg-q12-btn border-q12-btn text-q12-btn-ink hover:bg-q12-btn-hover'
@@ -883,7 +1029,7 @@ export function SubjectTrackerSection({
             })}
           </div>
         )}
-      </div>
+      </motion.div>
 
       {/* Chapter Study Sheets, Derivations, Diagrams & Practice Drawer Modal */}
       <AnimatePresence>

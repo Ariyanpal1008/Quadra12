@@ -10,7 +10,6 @@ import {
   Play,
   Sparkles,
   UserPlus,
-  Users,
 } from 'lucide-react';
 import {SUBJECTS, type SubjectId} from '../data/pcmbData';
 import type {
@@ -50,6 +49,7 @@ import {OmrExamView} from './exam/OmrExamView';
 import {PracticeModeView} from './exam/PracticeModeView';
 import {ExamResultView} from './exam/ExamResultView';
 import {ArchiveExamView} from './exam/ArchiveExamView';
+import {StudentAvatarBadge} from './AnimatedAvatars';
 import {
   KineticScrambleText,
   LiquidGlassTabs,
@@ -158,6 +158,16 @@ export function ExamHallSection({
     () => profiles.find((p) => p.id === activeProfileId) ?? profiles[0],
     [profiles, activeProfileId],
   );
+
+  // Sync with header StudentProfileMenu changes
+  useEffect(() => {
+    const syncProfiles = () => {
+      setProfiles(loadStudentProfiles());
+      setActiveProfileId(getActiveStudentProfileId());
+    };
+    window.addEventListener('quadra12-profile-updated', syncProfiles);
+    return () => window.removeEventListener('quadra12-profile-updated', syncProfiles);
+  }, []);
 
   // Refresh per-profile attempts & resume draft if present when profile switches
   useEffect(() => {
@@ -315,6 +325,7 @@ export function ExamHallSection({
     setActiveStudentProfileId(profileId);
     setActiveProfileId(profileId);
     onActiveStudentChange?.(profileId);
+    window.dispatchEvent(new Event('quadra12-profile-updated'));
   };
 
   const handleCreateProfile = () => {
@@ -325,6 +336,7 @@ export function ExamHallSection({
     onActiveStudentChange?.(created.id);
     setNewProfileName('');
     setCreatingProfile(false);
+    window.dispatchEvent(new Event('quadra12-profile-updated'));
   };
 
   const handleRecordPractice = (entry: PracticeQuestionAttempt) => {
@@ -402,8 +414,12 @@ export function ExamHallSection({
           {/* Active Student Profile Selector */}
           <div className="p-4 q12-card-radius border border-q12-border bg-q12-subtle space-y-2.5 shrink-0 min-w-[260px]">
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="inline-flex items-center gap-1.5 font-medium text-q12-secondary">
-                <Users className="w-3.5 h-3.5 text-q12-accent" strokeWidth={1.5} />
+              <span className="inline-flex items-center gap-2 font-medium text-q12-secondary">
+                <StudentAvatarBadge
+                  avatarId={activeProfile.avatarId}
+                  seed={activeProfile.name}
+                  size="xs"
+                />
                 <span>Active Student Profile</span>
               </span>
               <button

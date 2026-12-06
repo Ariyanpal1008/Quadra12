@@ -242,6 +242,15 @@ export function useNavigationHistory({
 
     try {
       void CapacitorApp.addListener('backButton', () => {
+        // Priority 0: Exit active landscape video fullscreen before closing the parent player modal
+        if (
+          document.fullscreenElement ||
+          document.querySelector('[data-quadra-fullscreen="true"]')
+        ) {
+          window.dispatchEvent(new CustomEvent('quadra12-exit-video-fullscreen'));
+          return;
+        }
+
         // Priority 1: Close any open modal, drawer, video player, PDF, or inner view
         if (overlayStack.length > 0) {
           const topLayer = overlayStack.pop();

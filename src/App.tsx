@@ -45,6 +45,7 @@ import {
   SyncableWorkspaceState,
   formatSyncCodeDisplay,
   getAutoSyncEnabled,
+  getOrCreateLocalSyncCode,
   getSavedSyncCode,
   isValidSixDigitCode,
   pullSyncSession,
@@ -60,6 +61,7 @@ import {
   StudyStageKey,
   SubjectId,
 } from './data/pcmbData';
+import type {StudentAvatarId, StudentProfile} from './data/v3Types';
 import {SubjectTrackerSection} from './components/SubjectTrackerSection';
 import {ExamHallSection} from './components/ExamHallSection';
 import {HackersPlaylistSection} from './components/HackersPlaylistSection';
@@ -72,13 +74,31 @@ import {TermsModal} from './components/TermsModal';
 import {SettingsModal, SettingsTab} from './components/SettingsModal';
 import {ThreeLabModal, ThreeSceneId} from './components/ThreeLabModal';
 import {OfflineIndicator} from './components/PWAInstallButton';
+import {StudentAvatarBadge} from './components/AnimatedAvatars';
+import {
+  StudentOnboardingModal,
+  StudentProfileMenu,
+} from './components/StudentOnboardingModal';
+import {triggerDustDisintegration} from './components/DustDisintegration';
 import {
   ReleaseUpdateInfo,
   checkLatestGitHubRelease,
   dismissUpdateBannerForSession,
   isUpdateBannerDismissed,
 } from './utils/appUpdater';
-import {ensureV2ToV3SafeMigration} from './utils/v3Storage';
+import {
+  OnboardingMode,
+  V3_STORAGE_KEYS,
+  createStudentProfile,
+  deleteStudentProfile,
+  ensureV2ToV3SafeMigration,
+  getActiveStudentProfile,
+  getOnboardingMode,
+  loadStudentProfiles,
+  setActiveStudentProfileId,
+  setOnboardingMode,
+  updateStudentProfile,
+} from './utils/v3Storage';
 import {ResilientImage} from './components/ResilientImage';
 import {BoardCountdownClock} from './components/BoardCountdownClock';
 import {
@@ -125,6 +145,39 @@ import {
 } from './hooks/useNavigationHistory';
 
 type ActiveView = 'overview' | 'tracker' | 'lab' | 'simulation' | 'exam-hall' | 'hackers';
+
+const VIEW_SPATIAL_INDEX: Record<ActiveView, number> = {
+  overview: 0,
+  tracker: 1,
+  lab: 2,
+  simulation: 2.5,
+  'exam-hall': 3,
+  hackers: 4,
+};
+
+const PAGE_SLIDE_VARIANTS = {
+  enter: ({dir, reduced}: {dir: number; reduced: boolean}) =>
+    reduced
+      ? {opacity: 0}
+      : {
+          opacity: 0,
+          x: dir >= 0 ? 44 : -44,
+          scale: 0.988,
+        },
+  center: {
+    opacity: 1,
+    x: 0,
+    scale: 1,
+  },
+  exit: ({dir, reduced}: {dir: number; reduced: boolean}) =>
+    reduced
+      ? {opacity: 0}
+      : {
+          opacity: 0,
+          x: dir >= 0 ? -36 : 36,
+          scale: 0.988,
+        },
+};
 
 interface ResolvedAppRoute {
   view: ActiveView;
@@ -355,6 +408,11 @@ export default function App() {
       : {view: 'overview', trackerSubject: 'physics', labFilter: 'all', simId: null},
   );
   const [activeView, setActiveView] = useState<ActiveView>(initialRoute.view);
+  const [navDirection, setNavDirection] = useState<number>(1);
+  const [routeSweepId, setRouteSweepId] = useState<number>(0);
+  const activeViewRef = useRef<ActiveView>(initialRoute.view);
+  const prefersReducedMotion = Boolean(useReducedMotion());
+
   const [trackerSubject, setTrackerSubject] = useState<SubjectId>(initialRoute.trackerSubject);
   const [labFilter, setLabFilter] = useState<SubjectId | 'all'>(initialRoute.labFilter);
   const [activeSimId, setActiveSimId] = useState<string | null>(initialRoute.simId);
@@ -375,6 +433,36 @@ export default function App() {
   const [showUpdateNotification, setShowUpdateNotification] = useState(false);
   const [swWaitingReg, setSwWaitingReg] = useState<ServiceWorkerRegistration | null>(null);
   const [isMuted, setIsMuted] = useState(isSoundMuted);
+
+  // Student Sign-In, Profile & Goal state (v4.0)
+  const [profiles, setProfiles] = useState<StudentProfile[]>(() => loadStudentProfiles());
+  const [activeProfile, setActiveProfile] = useState<StudentProfile>(() =>
+    getActiveStudentProfile(),
+  );
+  const [onboardingMode, setOnboardingModeState] = useState<OnboardingMode | null>(() =>
+    getOnboardingMode(),
+  );
+  const [onboardingModalOpen, setOnboardingModalOpen] = useState<boolean>(
+    () => getOnboardingMode() === null,
+  );
+  const [onboardingIntent, setOnboardingIntent] = useState<'default' | 'add-new'>('default');
+  const [isWebsiteCrashing, setIsWebsiteCrashing] = useState(false);
+  const appShellRef = useRef<HTMLDivElement>(null);
+  const isCrashingRef = useRef(false);
+
+  useEffect(() => {
+    activeViewRef.current = activeView;
+  }, [activeView]);
+
+  useEffect(() => {
+    const syncProfilesFromStorage = () => {
+      setProfiles(loadStudentProfiles());
+      setActiveProfile(getActiveStudentProfile());
+    };
+    window.addEventListener('quadra12-profile-updated', syncProfilesFromStorage);
+    return () =>
+      window.removeEventListener('quadra12-profile-updated', syncProfilesFromStorage);
+  }, []);
 
   const activeSimulation: SimulationSpec | undefined = useMemo(
     () => (activeSimId ? ALL_SIMULATIONS.find((s) => s.id === activeSimId) : undefined),
@@ -627,16 +715,42 @@ export default function App() {
       customBoardDate,
       theme,
       soundMuted: isMuted,
+      studentName:
+        onboardingMode === 'student' ? activeProfile.name : undefined,
+      studentGoal:
+        onboardingMode === 'student' ? activeProfile.goal : undefined,
     };
   }, [
-    completedChapters,
-    chapterTasks,
-    watchedLectures,
+    activeProfile.goal,
+    activeProfile.name,
     bestScores,
+    chapterTasks,
+    completedChapters,
     dailyChapterLog,
-    theme,
     isMuted,
+    onboardingMode,
+    theme,
+    watchedLectures,
   ]);
+
+  const applyStudentIdentityFromRemote = (name?: string, goal?: string) => {
+    const cleanName = name?.trim().slice(0, 48);
+    const cleanGoal = goal?.trim().slice(0, 120);
+    if (!cleanName && !cleanGoal) return;
+
+    const current = getActiveStudentProfile();
+    const updated =
+      updateStudentProfile(current.id, {
+        ...(cleanName ? {name: cleanName} : {}),
+        ...(cleanGoal !== undefined ? {goal: cleanGoal} : {}),
+      }) ?? createStudentProfile(cleanName || current.name, undefined, cleanGoal);
+
+    setOnboardingMode('student');
+    setOnboardingModeState('student');
+    setProfiles(loadStudentProfiles());
+    setActiveProfile(updated);
+    window.dispatchEvent(new Event('quadra12-profile-updated'));
+  };
 
   const applySyncedWorkspaceState = (nextState: SyncableWorkspaceState) => {
     setCompletedChapters(nextState.completedChapters);
@@ -647,6 +761,9 @@ export default function App() {
     setTheme(nextState.theme);
     setSoundMuted(nextState.soundMuted);
     setIsMuted(nextState.soundMuted);
+    if (nextState.studentName || nextState.studentGoal) {
+      applyStudentIdentityFromRemote(nextState.studentName, nextState.studentGoal);
+    }
     try {
       if (nextState.customBoardDate) {
         window.localStorage.setItem(
@@ -660,6 +777,96 @@ export default function App() {
     } catch {
       // Ignore storage errors
     }
+  };
+
+  const handleCompleteStudentSignIn = ({
+    name,
+    goal,
+    avatarId,
+  }: {
+    name: string;
+    goal: string;
+    avatarId: StudentAvatarId;
+  }) => {
+    getOrCreateLocalSyncCode();
+    let updatedProfile: StudentProfile;
+    const current = getActiveStudentProfile();
+    if (onboardingIntent === 'add-new') {
+      updatedProfile = createStudentProfile(name, undefined, goal, avatarId);
+    } else {
+      updatedProfile =
+        updateStudentProfile(current.id, {name, goal, avatarId}) ??
+        createStudentProfile(name, undefined, goal, avatarId);
+    }
+    setOnboardingMode('student');
+    setOnboardingModeState('student');
+    setOnboardingModalOpen(false);
+    setOnboardingIntent('default');
+    setProfiles(loadStudentProfiles());
+    setActiveProfile(updatedProfile);
+    window.dispatchEvent(new Event('quadra12-profile-updated'));
+  };
+
+  const handleContinueAsGuest = () => {
+    setOnboardingMode('guest');
+    setOnboardingModeState('guest');
+    setOnboardingModalOpen(false);
+    setOnboardingIntent('default');
+  };
+
+  const handleRestoreFromSync = ({
+    syncCode,
+    state,
+  }: {
+    syncCode: string;
+    state: SyncableWorkspaceState;
+  }) => {
+    applySyncedWorkspaceState(state);
+    if (!state.studentName) {
+      setOnboardingMode('student');
+      setOnboardingModeState('student');
+    }
+    setOnboardingModalOpen(false);
+    setOnboardingIntent('default');
+    setSyncNoticeToast(`Signed in & synced from code ${formatSyncCodeDisplay(syncCode)}`);
+  };
+
+  const handleUpdateActiveProfile = ({
+    name,
+    goal,
+    avatarId,
+  }: {
+    name: string;
+    goal: string;
+    avatarId: StudentAvatarId;
+  }) => {
+    const updated = updateStudentProfile(activeProfile.id, {name, goal, avatarId});
+    if (updated) {
+      setProfiles(loadStudentProfiles());
+      setActiveProfile(updated);
+      window.dispatchEvent(new Event('quadra12-profile-updated'));
+    }
+  };
+
+  const handleSwitchProfile = (profileId: string) => {
+    setActiveStudentProfileId(profileId);
+    setOnboardingMode('student');
+    setOnboardingModeState('student');
+    setProfiles(loadStudentProfiles());
+    setActiveProfile(getActiveStudentProfile());
+    window.dispatchEvent(new Event('quadra12-profile-updated'));
+  };
+
+  const handleRemoveProfile = (profileId: string) => {
+    deleteStudentProfile(profileId);
+    setProfiles(loadStudentProfiles());
+    setActiveProfile(getActiveStudentProfile());
+    window.dispatchEvent(new Event('quadra12-profile-updated'));
+  };
+
+  const handleSignOut = () => {
+    setOnboardingMode('guest');
+    setOnboardingModeState('guest');
   };
 
   // Auto-pair when scanning mobile QR code (?sync=XXXXXX)
@@ -680,6 +887,7 @@ export default function App() {
           if (pulled) {
             saveLocalSyncCode(urlCode);
             applySyncedWorkspaceState(pulled.state);
+            setOnboardingModalOpen(false);
             setSyncNoticeToast(
               `Cloud Sync paired with code ${formatSyncCodeDisplay(urlCode)}`,
             );
@@ -746,25 +954,85 @@ export default function App() {
   }, []);
 
   const handleResetAllLocalData = () => {
-    playCheckSound(false);
-    setAutoSyncEnabled(false);
-    setCompletedChapters({});
-    setChapterTasks({});
-    setWatchedLectures({});
-    setBestScores({});
-    setDailyChapterLog({});
-    setUnlockedAchievements({});
-    try {
-      window.localStorage.removeItem(STORAGE_CUSTOM_BOARD_DATE_KEY);
-      window.localStorage.removeItem('pcmb_desk_urgency_days_v1');
-      window.localStorage.removeItem('pcmb_desk_show_pace_v1');
-      window.localStorage.removeItem('pcmb_desk_embed_mode_v1');
-      window.localStorage.removeItem('pcmb_desk_auto_advance_v1');
-      window.dispatchEvent(new Event('pcmb-board-date-updated'));
-      window.dispatchEvent(new Event('pcmb-player-prefs-updated'));
-    } catch {
-      // Ignore
-    }
+    if (isCrashingRef.current) return;
+    isCrashingRef.current = true;
+
+    void (async () => {
+      try {
+        playCheckSound(false);
+        const target =
+          appShellRef.current ??
+          (typeof document !== 'undefined' ? document.body : null);
+
+        await triggerDustDisintegration(target, {
+          durationMs: 1020,
+          direction: 'left-to-right',
+          emberIntensity: 0.44,
+          targetCells: 1750,
+          waveStyle: 'dramatic',
+          onCaptured: () => {
+            // Instantaneously hide shell + close dialogs as GPU dust canvas takes over
+            setIsWebsiteCrashing(true);
+            setSettingsModalOpen(false);
+            setMobileMenuOpen(false);
+            setHelpDeskOpen(false);
+            setAchievementsModalOpen(false);
+            setTermsModalOpen(false);
+            setThreeLabOpen(false);
+
+            // Erase all local study data + return cleanly to fresh Welcome state
+            setAutoSyncEnabled(false);
+            setCompletedChapters({});
+            setChapterTasks({});
+            setWatchedLectures({});
+            setBestScores({});
+            setDailyChapterLog({});
+            setUnlockedAchievements({});
+
+            try {
+              window.localStorage.removeItem(STORAGE_CUSTOM_BOARD_DATE_KEY);
+              window.localStorage.removeItem('pcmb_desk_urgency_days_v1');
+              window.localStorage.removeItem('pcmb_desk_show_pace_v1');
+              window.localStorage.removeItem('pcmb_desk_embed_mode_v1');
+              window.localStorage.removeItem('pcmb_desk_auto_advance_v1');
+              Object.values(V3_STORAGE_KEYS).forEach((storageKey) => {
+                if (storageKey !== V3_STORAGE_KEYS.v2BackupSnapshot) {
+                  window.localStorage.removeItem(storageKey);
+                }
+              });
+              window.dispatchEvent(new Event('pcmb-board-date-updated'));
+              window.dispatchEvent(new Event('pcmb-player-prefs-updated'));
+            } catch {
+              // Ignore
+            }
+
+            ensureV2ToV3SafeMigration();
+            setProfiles(loadStudentProfiles());
+            setActiveProfile(getActiveStudentProfile());
+            setOnboardingMode(null);
+            setOnboardingModeState(null);
+            setOnboardingIntent('default');
+            setOnboardingModalOpen(false);
+            window.dispatchEvent(new Event('quadra12-profile-updated'));
+
+            if (typeof window !== 'undefined') {
+              window.scrollTo({top: 0, behavior: 'auto'});
+            }
+            if (activeViewRef.current !== 'overview') {
+              navigateTo('overview');
+            }
+          },
+        });
+
+        // Fade fresh clean workspace back in, then smoothly spring-open Welcome Sign-In
+        setIsWebsiteCrashing(false);
+        await new Promise<void>((resolve) => window.setTimeout(resolve, 140));
+        setOnboardingIntent('default');
+        setOnboardingModalOpen(true);
+      } finally {
+        isCrashingRef.current = false;
+      }
+    })();
   };
 
   const currentBaseHash =
@@ -777,6 +1045,17 @@ export default function App() {
             activeView === 'tracker' ? trackerSubject : undefined,
           );
 
+  const applyViewDirection = (nextView: ActiveView) => {
+    const prevIdx = VIEW_SPATIAL_INDEX[activeViewRef.current] ?? 0;
+    const nextIdx = VIEW_SPATIAL_INDEX[nextView] ?? 0;
+    if (prevIdx !== nextIdx) {
+      setNavDirection(nextIdx > prevIdx ? 1 : -1);
+      setRouteSweepId((c) => c + 1);
+    } else if (activeViewRef.current !== nextView) {
+      setRouteSweepId((c) => c + 1);
+    }
+  };
+
   const navigateByLabPath = (
     targetPath: string,
     options?: {preserveScroll?: boolean},
@@ -785,18 +1064,21 @@ export default function App() {
     const hub = getSubjectHubByPath(targetPath);
     let nextHash = '#lab';
     if (sim) {
+      applyViewDirection('simulation');
       setActiveSimId(sim.id);
       setTrackerSubject(sim.subjectId);
       setLabFilter(sim.subjectId);
       setActiveView('simulation');
       nextHash = `#lab/${sim.id}`;
     } else if (hub) {
+      applyViewDirection('lab');
       setActiveSimId(null);
       setLabFilter(hub.subjectId);
       setTrackerSubject(hub.subjectId);
       setActiveView('lab');
       nextHash = `#lab/${hub.subjectId}`;
     } else {
+      applyViewDirection('lab');
       setActiveSimId(null);
       setLabFilter('all');
       setActiveView('lab');
@@ -817,6 +1099,7 @@ export default function App() {
       navigateByLabPath(LAB_HUB_PATH);
       return;
     }
+    applyViewDirection(view);
     setActiveSimId(null);
     setTrackerDeepLinkChapterId(null);
     setActiveView(view);
@@ -831,6 +1114,7 @@ export default function App() {
       typeof window !== 'undefined' ? window.location.hash : '#overview',
     onSyncFromLocation: (rawHash, rawPathname) => {
       const next = resolveAppRoute(rawHash, rawPathname);
+      applyViewDirection(next.view);
       setActiveView(next.view);
       setTrackerSubject(next.trackerSubject);
       setLabFilter(next.labFilter);
@@ -878,6 +1162,7 @@ export default function App() {
   );
 
   const handleOpenChapterInTracker = (subjectId: SubjectId, chapterId: string) => {
+    applyViewDirection('tracker');
     setActiveSimId(null);
     setTrackerSubject(subjectId);
     setTrackerDeepLinkChapterId(chapterId);
@@ -1365,7 +1650,14 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-dvh flex flex-col bg-q12-canvas text-q12-ink transition-colors duration-200 apple-hydrate-root">
+      <div
+        ref={appShellRef}
+        className={`min-h-dvh flex flex-col bg-q12-canvas text-q12-ink apple-hydrate-root ${
+          isWebsiteCrashing
+            ? 'opacity-0 pointer-events-none select-none'
+            : 'opacity-100 transition-opacity duration-500'
+        }`}
+      >
         <header className="sticky top-0 z-40 apple-glass-bar transition-colors duration-300">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 sm:gap-6">
             {/* Zone 1: Brand icon + wordmark */}
@@ -1425,8 +1717,27 @@ export default function App() {
               })}
             </nav>
 
-            {/* Zone 3: Theme Switch + Primary Action */}
-            <div className="flex items-center gap-2.5 shrink-0">
+              {/* Zone 3: Student Profile + Theme Switch + Sound + Settings + Primary Action */}
+            <div className="flex items-center gap-2 shrink-0">
+              <StudentProfileMenu
+                isGuest={onboardingMode !== 'student'}
+                activeProfile={activeProfile}
+                profiles={profiles}
+                workspaceState={currentWorkspaceState}
+                onOpenSignIn={() => {
+                  setOnboardingIntent('default');
+                  setOnboardingModalOpen(true);
+                }}
+                onOpenAddStudent={() => {
+                  setOnboardingIntent('add-new');
+                  setOnboardingModalOpen(true);
+                }}
+                onUpdateActiveProfile={handleUpdateActiveProfile}
+                onSwitchProfile={handleSwitchProfile}
+                onRemoveProfile={handleRemoveProfile}
+                onSignOut={handleSignOut}
+              />
+
               <motion.button
                 type="button"
                 role="switch"
@@ -1505,7 +1816,7 @@ export default function App() {
                 whileTap={{scale: 0.97}}
                 transition={{duration: 0.15}}
                 onClick={() => navigateTo('exam-hall')}
-                className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-xs font-medium text-q12-btn-ink bg-q12-btn hover:bg-q12-btn-hover q12-control-radius transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-q12-accent"
+                className="hidden lg:inline-flex items-center justify-center px-4 py-2 text-xs font-medium text-q12-btn-ink bg-q12-btn hover:bg-q12-btn-hover q12-control-radius transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-q12-accent"
               >
                 Enter Exam Hall
               </motion.button>
@@ -1522,12 +1833,26 @@ export default function App() {
             </div>
           </div>
 
-          {/* Live Scroll Progress Bar */}
-          <motion.div
-            aria-hidden="true"
-            style={{scaleX: scrollScaleX}}
-            className="h-[2px] w-full origin-left bg-q12-accent"
-          />
+          {/* Live Scroll Progress Bar + Terracotta Route Sweep */}
+          <div className="relative h-[2px] w-full overflow-hidden">
+            <motion.div
+              aria-hidden="true"
+              style={{scaleX: scrollScaleX}}
+              className="h-full w-full origin-left bg-q12-accent"
+            />
+            {routeSweepId > 0 && !prefersReducedMotion && (
+              <motion.div
+                key={`route-sweep-${routeSweepId}`}
+                aria-hidden="true"
+                initial={{scaleX: 0, opacity: 0.95}}
+                animate={{scaleX: 1, opacity: 0}}
+                transition={{duration: 0.42, ease: APPLE_EASE}}
+                className={`absolute inset-0 bg-q12-accent ${
+                  navDirection >= 0 ? 'origin-left' : 'origin-right'
+                }`}
+              />
+            )}
+          </div>
 
           {/* Floating Apple Frosted-Glass Mobile Menu */}
           <AnimatePresence>
@@ -1609,16 +1934,22 @@ export default function App() {
           )}
         </AnimatePresence>
 
-        <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-10 lg:py-12 apple-hydrate-main">
-          <AnimatePresence mode="wait" initial={false}>
+        <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-10 lg:py-12 apple-hydrate-main overflow-x-hidden">
+          <AnimatePresence
+            mode="wait"
+            initial={false}
+            custom={{dir: navDirection, reduced: prefersReducedMotion}}
+          >
             {activeView === 'overview' && (
               <motion.div
                 key="overview"
-                initial={false}
-                animate={{opacity: 1, y: 0, scale: 1}}
-                exit={{opacity: 0, y: -10, scale: 0.992}}
+                custom={{dir: navDirection, reduced: prefersReducedMotion}}
+                variants={PAGE_SLIDE_VARIANTS}
+                initial="enter"
+                animate="center"
+                exit="exit"
                 transition={{duration: 0.3, ease: APPLE_EASE}}
-                className="space-y-10 sm:space-y-14"
+                className="space-y-10 sm:space-y-14 will-change-transform"
               >
                 {/* Hero Workspace Overview */}
                 <section className="relative overflow-hidden bg-q12-surface border border-q12-border q12-card-radius p-4 sm:p-8 lg:p-12 apple-surface">
@@ -1655,6 +1986,73 @@ export default function App() {
                           </em>{' '}
                           paced.
                         </h1>
+
+                        <AnimatePresence initial={false} mode="wait">
+                          {onboardingMode === 'student' && (
+                            <motion.div
+                              key={`welcome-banner-${activeProfile.id}-${activeProfile.name}-${activeProfile.goal || ''}`}
+                              initial={{opacity: 0, height: 0, y: -6, filter: 'blur(4px)'}}
+                              animate={{opacity: 1, height: 'auto', y: 0, filter: 'blur(0px)'}}
+                              exit={{opacity: 0, height: 0, y: -6, filter: 'blur(4px)'}}
+                              transition={{duration: 0.36, ease: APPLE_EASE}}
+                              className="overflow-hidden"
+                            >
+                              <div className="mt-4 p-3 q12-control-radius border border-q12-accent/30 bg-q12-accent-soft/65 flex flex-wrap items-center justify-between gap-2.5">
+                                <div className="flex items-center gap-2.5 text-xs text-q12-ink min-w-0">
+                                  <StudentAvatarBadge
+                                    avatarId={activeProfile.avatarId}
+                                    seed={activeProfile.name}
+                                    size="sm"
+                                  />
+                                  <span className="truncate">
+                                    Welcome back,{' '}
+                                    <strong className="font-semibold">{activeProfile.name}</strong>
+                                    {activeProfile.goal ? (
+                                      <span className="text-q12-secondary">
+                                        {' '}
+                                        · Goal:{' '}
+                                        <span className="font-semibold text-q12-accent">
+                                          {activeProfile.goal}
+                                        </span>
+                                      </span>
+                                    ) : null}
+                                  </span>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const g = (activeProfile.goal || '').toLowerCase();
+                                    if (g.includes('neet') || g.includes('medical') || g.includes('bio')) {
+                                      navigateTo('tracker', 'biology');
+                                    } else if (g.includes('jee') || g.includes('eng')) {
+                                      setExamTargetSubject('physics');
+                                      navigateTo('exam-hall');
+                                    } else if (g.includes('cuet')) {
+                                      navigateTo('exam-hall');
+                                    } else {
+                                      navigateTo('tracker');
+                                    }
+                                  }}
+                                  className="text-[11px] font-semibold text-q12-accent hover:underline whitespace-nowrap shrink-0"
+                                >
+                                  {(() => {
+                                    const g = (activeProfile.goal || '').toLowerCase();
+                                    if (g.includes('neet') || g.includes('medical') || g.includes('bio')) {
+                                      return 'Focus: Biology NCERT →';
+                                    }
+                                    if (g.includes('jee') || g.includes('eng')) {
+                                      return 'Focus: Physics & Maths OMR →';
+                                    }
+                                    if (g.includes('cuet')) {
+                                      return 'Focus: 720-Q MCQ Sprint →';
+                                    }
+                                    return 'Focus: Board Pace →';
+                                  })()}
+                                </button>
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
 
                         <div className="mt-4 pt-4 sm:mt-6 sm:pt-6 border-t border-q12-border">
                           <p className="text-[15px] sm:text-base leading-relaxed text-q12-secondary max-w-[58ch]">
@@ -1833,16 +2231,32 @@ export default function App() {
                                 <span className="text-xs tracking-wide text-q12-muted font-mono tabular-nums">
                                   Code {subject.code} · {done}/{total} Chapters
                                 </span>
-                                {isCompleted ? (
-                                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-q12-success">
-                                    <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                                    <span>Completed</span>
-                                  </span>
-                                ) : (
-                                  <span className="text-xs font-mono font-semibold text-q12-accent tabular-nums">
-                                    <AnimatedNumber value={pct} suffix="%" />
-                                  </span>
-                                )}
+                                <AnimatePresence mode="popLayout" initial={false}>
+                                  {isCompleted ? (
+                                    <motion.span
+                                      key={`${subject.id}-ov-done`}
+                                      initial={{opacity: 0, scale: 0.85, filter: 'blur(2px)'}}
+                                      animate={{opacity: 1, scale: 1, filter: 'blur(0px)'}}
+                                      exit={{opacity: 0, scale: 0.85, filter: 'blur(2px)'}}
+                                      transition={{duration: 0.24, ease: APPLE_EASE}}
+                                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-q12-success"
+                                    >
+                                      <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                                      <span>Completed</span>
+                                    </motion.span>
+                                  ) : (
+                                    <motion.span
+                                      key={`${subject.id}-ov-pct`}
+                                      initial={{opacity: 0, scale: 0.85, filter: 'blur(2px)'}}
+                                      animate={{opacity: 1, scale: 1, filter: 'blur(0px)'}}
+                                      exit={{opacity: 0, scale: 0.85, filter: 'blur(2px)'}}
+                                      transition={{duration: 0.24, ease: APPLE_EASE}}
+                                      className="text-xs font-mono font-semibold text-q12-accent tabular-nums"
+                                    >
+                                      <AnimatedNumber value={pct} suffix="%" />
+                                    </motion.span>
+                                  )}
+                                </AnimatePresence>
                               </div>
 
                               <div className="mt-3.5 h-1.5 w-full bg-q12-elevated rounded-full overflow-hidden">
@@ -1879,7 +2293,7 @@ export default function App() {
                                       onClick={() =>
                                         handleToggleSubjectStage(subject.id, stage.key)
                                       }
-                                      className={`flex items-center justify-between gap-2 px-2.5 py-2 q12-control-radius border text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-q12-accent ${
+                                      className={`flex items-center justify-between gap-2 px-2.5 py-2 q12-control-radius border text-left transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-q12-accent ${
                                         allStageDone
                                           ? 'bg-q12-success-soft border-q12-success text-q12-success'
                                           : 'bg-q12-subtle border-q12-border text-q12-ink hover:border-q12-border-strong'
@@ -1888,7 +2302,7 @@ export default function App() {
                                       <span className="flex items-center gap-2 min-w-0">
                                         <span
                                           aria-hidden="true"
-                                          className={`w-4 h-4 rounded-[4px] border flex items-center justify-center shrink-0 transition-colors ${
+                                          className={`w-4 h-4 rounded-[4px] border flex items-center justify-center shrink-0 transition-all duration-300 ${
                                             allStageDone
                                               ? 'bg-q12-success border-q12-success text-white'
                                               : partialStageDone
@@ -1896,17 +2310,29 @@ export default function App() {
                                                 : 'border-q12-border-strong bg-q12-surface'
                                           }`}
                                         >
-                                          {allStageDone ? (
-                                            <motion.span
-                                              initial={{scale: 0.4, opacity: 0}}
-                                              animate={{scale: 1, opacity: 1}}
-                                              transition={APPLE_SPRING}
-                                            >
-                                              <Check className="w-3 h-3 stroke-[2.5]" />
-                                            </motion.span>
-                                          ) : partialStageDone ? (
-                                            <span className="w-2 h-0.5 bg-q12-accent rounded-xs" />
-                                          ) : null}
+                                          <AnimatePresence mode="popLayout" initial={false}>
+                                            {allStageDone ? (
+                                              <motion.span
+                                                key="ov-check"
+                                                initial={{scale: 0.4, opacity: 0}}
+                                                animate={{scale: 1, opacity: 1}}
+                                                exit={{scale: 0.4, opacity: 0}}
+                                                transition={APPLE_SPRING}
+                                                className="inline-flex"
+                                              >
+                                                <Check className="w-3 h-3 stroke-[2.5]" />
+                                              </motion.span>
+                                            ) : partialStageDone ? (
+                                              <motion.span
+                                                key="ov-part"
+                                                initial={{scaleX: 0.2, opacity: 0}}
+                                                animate={{scaleX: 1, opacity: 1}}
+                                                exit={{scaleX: 0.2, opacity: 0}}
+                                                transition={{duration: 0.18, ease: APPLE_EASE}}
+                                                className="w-2 h-0.5 bg-q12-accent rounded-xs"
+                                              />
+                                            ) : null}
+                                          </AnimatePresence>
                                         </span>
                                         <span className="text-xs font-medium truncate">
                                           {stage.doneLabel}
@@ -2150,10 +2576,13 @@ export default function App() {
             {activeView === 'tracker' && (
               <motion.div
                 key="tracker"
-                initial={{opacity: 0, y: 14, scale: 0.992}}
-                animate={{opacity: 1, y: 0, scale: 1}}
-                exit={{opacity: 0, y: -10, scale: 0.992}}
+                custom={{dir: navDirection, reduced: prefersReducedMotion}}
+                variants={PAGE_SLIDE_VARIANTS}
+                initial="enter"
+                animate="center"
+                exit="exit"
                 transition={{duration: 0.28, ease: APPLE_EASE}}
+                className="will-change-transform"
               >
                 <SubjectTrackerSection
                   selectedSubjectId={trackerSubject}
@@ -2181,10 +2610,13 @@ export default function App() {
             {activeView === 'lab' && (
               <motion.div
                 key="lab"
-                initial={{opacity: 0, y: 14, scale: 0.992}}
-                animate={{opacity: 1, y: 0, scale: 1}}
-                exit={{opacity: 0, y: -10, scale: 0.992}}
+                custom={{dir: navDirection, reduced: prefersReducedMotion}}
+                variants={PAGE_SLIDE_VARIANTS}
+                initial="enter"
+                animate="center"
+                exit="exit"
                 transition={{duration: 0.28, ease: APPLE_EASE}}
+                className="will-change-transform"
               >
                 <LabHubSection
                   initialSubjectFilter={labFilter}
@@ -2198,10 +2630,13 @@ export default function App() {
             {activeView === 'simulation' && activeSimulation && (
               <motion.div
                 key={`simulation-${activeSimulation.id}`}
-                initial={{opacity: 0, y: 14, scale: 0.992}}
-                animate={{opacity: 1, y: 0, scale: 1}}
-                exit={{opacity: 0, y: -10, scale: 0.992}}
+                custom={{dir: navDirection, reduced: prefersReducedMotion}}
+                variants={PAGE_SLIDE_VARIANTS}
+                initial="enter"
+                animate="center"
+                exit="exit"
                 transition={{duration: 0.28, ease: APPLE_EASE}}
+                className="will-change-transform"
               >
                 <LabWorkbench
                   spec={activeSimulation}
@@ -2214,10 +2649,13 @@ export default function App() {
             {activeView === 'exam-hall' && (
               <motion.div
                 key="exam-hall"
-                initial={{opacity: 0, y: 14, scale: 0.992}}
-                animate={{opacity: 1, y: 0, scale: 1}}
-                exit={{opacity: 0, y: -10, scale: 0.992}}
+                custom={{dir: navDirection, reduced: prefersReducedMotion}}
+                variants={PAGE_SLIDE_VARIANTS}
+                initial="enter"
+                animate="center"
+                exit="exit"
                 transition={{duration: 0.28, ease: APPLE_EASE}}
+                className="will-change-transform"
               >
                 <ExamHallSection
                   initialSubjectId={examTargetSubject}
@@ -2231,10 +2669,13 @@ export default function App() {
             {activeView === 'hackers' && (
               <motion.div
                 key="hackers"
-                initial={{opacity: 0, y: 14, scale: 0.992}}
-                animate={{opacity: 1, y: 0, scale: 1}}
-                exit={{opacity: 0, y: -10, scale: 0.992}}
+                custom={{dir: navDirection, reduced: prefersReducedMotion}}
+                variants={PAGE_SLIDE_VARIANTS}
+                initial="enter"
+                animate="center"
+                exit="exit"
                 transition={{duration: 0.28, ease: APPLE_EASE}}
+                className="will-change-transform"
               >
                 <HackersPlaylistSection
                   watchedLectures={watchedLectures}
@@ -2406,6 +2847,28 @@ export default function App() {
           isOpen={threeLabOpen}
           initialScene={threeLabScene}
           onClose={() => setThreeLabOpen(false)}
+        />
+
+        <StudentOnboardingModal
+          isOpen={onboardingModalOpen}
+          canDismiss={onboardingMode !== null || onboardingIntent === 'add-new'}
+          initialName={
+            onboardingIntent === 'add-new' ||
+            activeProfile.name === 'Primary Student'
+              ? ''
+              : activeProfile.name
+          }
+          initialGoal={onboardingIntent === 'add-new' ? '' : activeProfile.goal || ''}
+          initialAvatarId={
+            onboardingIntent === 'add-new' ? 'atom' : activeProfile.avatarId
+          }
+          onClose={() => {
+            setOnboardingModalOpen(false);
+            setOnboardingIntent('default');
+          }}
+          onCompleteStudent={handleCompleteStudentSignIn}
+          onContinueAsGuest={handleContinueAsGuest}
+          onRestoreFromSync={handleRestoreFromSync}
         />
 
         <OfflineIndicator />

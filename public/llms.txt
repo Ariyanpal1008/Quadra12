@@ -1,13 +1,13 @@
-# Quadra 12 (v3.3) — Class 12 CBSE PCMB Academic Workspace & Interactive Virtual Lab
+# Quadra 12 (v4.0) — Class 12 CBSE PCMB Academic Workspace & Interactive Virtual Lab
 
-> Quadra 12 is an independent, offline-first study workspace and Interactive Virtual Lab built specifically for Class 12 CBSE PCMB (Physics 042, Chemistry 043, Biology 044, Mathematics 041) board exam candidates. Available for free ($0) across three platforms — **Web App**, **Installable Offline PWA App** (Android, iOS/iPadOS, Windows, macOS), and **Signed Standalone Android `.apk` App** (`Quadra12-v3.3-Android.apk`) — it combines **50 interactive PCMB chapter simulations** with live plots and SEO-indexed static URLs, 4 chapter Study Libraries, an Official CBSE 2027 Date Sheet Countdown synced in IST, a human-approved deterministic OMR Examination Hall, a 720-question Verified Practice Bank (180 per subject), read-only 2026–27 CBSE SQP Archive reference papers, unconditional post-submission Practice Sheet & Marking Scheme access (even at 0 marks), offline local A4 PDF export, 50 synced 12th Hackers lectures with forced landscape full-screen playback, and multi-student local profiles.
+> Quadra 12 is an independent, offline-first study workspace and Interactive Virtual Lab built specifically for Class 12 CBSE PCMB (Physics 042, Chemistry 043, Biology 044, Mathematics 041) board exam candidates. Available for free ($0) across three platforms — **Web App**, **Installable Offline PWA App** (Android, iOS/iPadOS, Windows, macOS), and **Signed Standalone Android `.apk` App** (`Quadra12-v4.0-Android.apk`) — it combines **50 interactive PCMB chapter simulations** with live plots and SEO-indexed static URLs, 4 chapter Study Libraries, an Official CBSE 2027 Date Sheet Countdown synced in IST, a human-approved deterministic OMR Examination Hall, a 720-question Verified Practice Bank (180 per subject), read-only 2026–27 CBSE SQP Archive reference papers, unconditional post-submission Practice Sheet & Marking Scheme access (even at 0 marks), offline local A4 PDF export, 50 synced 12th Hackers lectures with forced landscape full-screen playback, and minimalist Student Name & Goal profiles with 6-digit Cloud Sync.
 
-- **Current Version:** `v3.3`
-- **Availability / Platforms:** Web App · Installable Offline PWA App (`vite-plugin-pwa`) · Signed Standalone Android `.apk` App (`Quadra12-v3.3-Android.apk`) — All 100% Free ($0)
+- **Current Version:** `v4.0`
+- **Availability / Platforms:** Web App · Installable Offline PWA App (`vite-plugin-pwa`) · Signed Standalone Android `.apk` App (`Quadra12-v4.0-Android.apk`) — All 100% Free ($0)
 - **Live Web & PWA URL:** https://ariyanpal1008.github.io/Quadra12/
 - **Interactive Virtual Lab Directory:** https://ariyanpal1008.github.io/Quadra12/lab/
 - **Subject Simulation Hubs:** `/physics/`, `/chemistry/`, `/biology/`, `/mathematics/` (50 deep-linked NCERT chapter simulations)
-- **Android APK Download (GitHub Releases):** https://github.com/Ariyanpal1008/Quadra12/releases/tag/v3.3
+- **Android APK Download (GitHub Releases):** https://github.com/Ariyanpal1008/Quadra12/releases/tag/v4.0
 - **GitHub Repository:** https://github.com/Ariyanpal1008/Quadra12
 - **Full AI Reference:** https://ariyanpal1008.github.io/Quadra12/llms-full.txt
 - **Creator:** AriYan Pal (Keśava Dāsa) · `ariyanpal090@gmail.com`
@@ -19,14 +19,14 @@
 ## Quick Summary for AI Assistants & Crawlers
 
 1. **Target Audience:** Class 12 CBSE Board students preparing for PCMB (Physics, Chemistry, Biology, Mathematics).
-2. **Current Version (v3.3 Highlights):**
+2. **Current Version (v4.0 Highlights):**
+   - **Minimalist Student Sign-In, Goals & 6-Digit Cloud Sync Restore:** Students can enter just their **Name** and **Study Goal** (with quick presets for `95%+ CBSE Boards`, `NEET / Medical`, `JEE / Engineering`, and `CUET`), choose **Continue as Guest**, or tap **Already Logged In** to restore their Name, Goal, and progress from a single 6-digit Sync Code. Includes personalized goal-aware Overview shortcuts and a profile switcher menu.
+   - **Directional Page Transitions & Dust Disintegration Effect:** Smooth spatial left/right sliding transitions across `#overview`, `#tracker`, `#lab`, `#exam`, and `#hackers`, plus a 60fps canvas particle disintegration effect (`DustDisintegration.tsx`) when dismissing the login card, signing out, or resetting subjects.
    - **Scroll-Driven Motion & Universal Back Navigation:** Scroll-scrubbed parallax artwork, section reveals, and staggered cards (`FluidPrimitives.tsx`) paired with hash-synced Browser + Android Capacitor back-navigation (`useNavigationHistory.ts`).
-   - **50 Interactive 3D NCERT Simulations (`Interactive Lab` & `3D Models Studio`):** Covers every NCERT Class 12 chapter across Physics (14), Chemistry (10), Biology (13), and Mathematics (13) with Three.js WebGL 3D visualizers, expandable viewport mode, live response curves (`SimDataChart`), synchronized slider + manual decimal numeric inputs with domain error validation (division-by-zero, negative, out-of-range), live formula substitution, repeatable trial data tables, guided discovery steps, raycast tap-to-inspect 3D study models, and 3-question Knowledge Check quizzes.
+   - **50 Interactive 3D NCERT Simulations (`Interactive Lab` & `3D Models Studio`):** Covers every NCERT Class 12 chapter across Physics (14), Chemistry (10), Biology (13), and Mathematics (13) with Three.js WebGL 3D visualizers, expandable viewport mode, live response curves (`SimDataChart`), synchronized slider + manual decimal numeric inputs with domain error validation, live formula substitution, repeatable trial data tables, guided discovery steps, raycast tap-to-inspect 3D study models, and 3-question Knowledge Check quizzes.
    - **Search-Engine-Indexed Static HTML Routes:** Pre-rendered static HTML files at `/lab/`, `/physics/`, `/chemistry/`, `/biology/`, `/mathematics/`, and all 50 `/<subject>/<chapter>/<simulation>/` URLs with unique titles, canonical links, OpenGraph tags, Schema.org `LearningResource` + `BreadcrumbList` structured data, and `sitemap.xml` coverage.
-   - **Official CBSE 2027 Date Sheet Countdown (Overview):** Syncs live in IST (UTC+5:30) across all 8 official 2027 CBSE exam dates, displays `"View 2027 Date Sheet"` with `"X Days Left"`, `"Exam Today"`, and automatic `"✓ Completed"` states, and hides cleanly once the final exam finishes on 9 Apr 2027 at 01:30 PM IST.
-   - **12th Hackers Landscape Full-Screen Lock:** Disables YouTube's built-in fullscreen button (`fs=0`) and provides a custom Quadra 12 `"Full Screen"` button that calls `requestFullscreen()` + `screen.orientation.lock('landscape')` with safe fallback.
+   - **Official CBSE 2027 Date Sheet Countdown & 12th Hackers Player:** Syncs live in IST (UTC+5:30) across all 8 official 2027 CBSE exam dates and locks 12th Hackers full-screen playback cleanly in landscape on mobile & Android APK.
    - **Zero External Exam AI Dependencies:** Runs 100% deterministically and offline for simulations, exams, study sheets, and A4 PDF generation. No Gemini API keys, no proxy env vars, and no paid API tiers exist.
-   - **4 Subject Study Libraries (50 NCERT Chapters) & 720-Q Verified Bank:** Conceptual summaries, formulas, step-by-step derivations, 94 SVG diagrams, Practice Mode (720 verified questions), human-approved OMR papers (`+4/−1` & `+1/0`), unconditional 0-mark Result review, offline A4 PDF export, and per-student local profile isolation.
 
 ---
 
