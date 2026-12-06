@@ -705,7 +705,7 @@ export function StudentProfileMenu({
             }
             transition={disintegratingPopover ? {duration: 0.01} : APPLE_SPRING}
             style={{visibility: disintegratingPopover ? 'hidden' : 'visible'}}
-            className="absolute right-0 mt-2 w-[310px] sm:w-[332px] z-50 q12-card-radius border border-q12-border bg-q12-surface text-q12-ink shadow-2xl p-4 space-y-3.5 origin-top-right"
+            className="fixed top-16 right-3 sm:absolute sm:top-full sm:right-0 sm:left-auto sm:mt-2 w-[min(332px,calc(100vw-24px))] z-50 q12-card-radius border border-q12-border bg-q12-surface text-q12-ink shadow-2xl p-4 space-y-3.5 origin-top-right"
           >
             {/* Active Name, Goal & Animated Avatar */}
             {editing ? (
