@@ -32,16 +32,10 @@ import {
   StorageLike,
   appendExamAttemptRecord,
   createStudentProfile,
-  deleteStudentProfile,
   ensureV2ToV3SafeMigration,
-  getActiveStudentProfile,
-  getOnboardingMode,
   loadChapterStudyStatusMap,
   loadExamAttemptsForStudent,
-  loadStudentProfiles,
   setChapterStudyStatus,
-  setOnboardingMode,
-  updateStudentProfile,
 } from '../src/utils/v3Storage';
 import {
   CBSE_2027_DATE_SHEET,
@@ -51,11 +45,6 @@ import {
   buildHackersPlaylistEmbedUrl,
   buildHackersYouTubeEmbedUrl,
 } from '../src/components/YouTubeSyncPlayer';
-import {
-  STUDENT_AVATARS,
-  isValidStudentAvatarId,
-  resolveStudentAvatarId,
-} from '../src/components/AnimatedAvatars';
 import {createApp} from '../server';
 
 function createMemoryStorage(initial: Record<string, string> = {}): StorageLike & {
@@ -78,20 +67,20 @@ function createMemoryStorage(initial: Record<string, string> = {}): StorageLike 
   };
 }
 
-describe('Quadra 12 v4.1 — Release Hygiene & Zero Gemini Dependencies', () => {
-  it('sets version 4.1 consistently across package.json, version.ts, sw.js, and Android config', () => {
+describe('Quadra 12 v3.3 — Release Hygiene & Zero Gemini Dependencies', () => {
+  it('sets version 3.3 consistently across package.json, version.ts, sw.js, and Android config', () => {
     const root = process.cwd();
     const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-    assert.equal(pkg.version, '4.1');
-    assert.equal(APP_VERSION, '4.1');
+    assert.equal(pkg.version, '3.3');
+    assert.equal(APP_VERSION, '3.3');
     assert.equal(pkg.dependencies['@google/genai'], undefined);
 
     const swSource = fs.readFileSync(path.join(root, 'src/sw.js'), 'utf8');
-    assert.match(swSource, /quadra12-v4\.1/);
+    assert.match(swSource, /quadra12-v3\.3/);
 
     const androidCfg = fs.readFileSync(path.join(root, 'scripts/configure-android.mjs'), 'utf8');
-    assert.match(androidCfg, /'4\.1'/);
-    assert.match(androidCfg, /4000 \+ runNumber/);
+    assert.match(androidCfg, /'3\.3'/);
+    assert.match(androidCfg, /3300 \+ runNumber/);
     assert.match(androidCfg, /SCREEN_ORIENTATION_SENSOR_LANDSCAPE/);
     assert.match(androidCfg, /SCREEN_ORIENTATION_UNSPECIFIED/);
     assert.match(androidCfg, /WindowInsetsControllerCompat/);
@@ -110,8 +99,6 @@ describe('Quadra 12 v4.1 — Release Hygiene & Zero Gemini Dependencies', () => 
     assert.equal(fs.existsSync(path.join(root, 'RELEASE_NOTES_v3.2.md')), true);
     assert.equal(fs.existsSync(path.join(root, 'RELEASE_NOTES_v3.2.1.md')), true);
     assert.equal(fs.existsSync(path.join(root, 'RELEASE_NOTES_v3.3.md')), true);
-    assert.equal(fs.existsSync(path.join(root, 'RELEASE_NOTES_v4.0.md')), true);
-    assert.equal(fs.existsSync(path.join(root, 'RELEASE_NOTES_v4.0.0.md')), false);
     assert.equal(fs.existsSync(path.join(root, 'RELEASE_NOTES_v3.3.0.md')), false);
     assert.equal(fs.existsSync(path.join(root, 'RELEASE_NOTES_v3.0.0.md')), false);
 
@@ -129,7 +116,7 @@ describe('Quadra 12 v4.1 — Release Hygiene & Zero Gemini Dependencies', () => 
     assert.match(androidYml, /ANDROID_KEYSTORE_BASE64/);
   });
 
-  it('serves GET /api/health v4.0 deterministic-local-exam-engine and JSON 404 for unknown /api routes', async () => {
+  it('serves GET /api/health v3.3 deterministic-local-exam-engine and JSON 404 for unknown /api routes', async () => {
     const app = createApp();
     const server = http.createServer(app);
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
@@ -146,7 +133,7 @@ describe('Quadra 12 v4.1 — Release Hygiene & Zero Gemini Dependencies', () => 
       assert.equal(healthRes.headers.get('access-control-allow-origin'), 'https://ariyanpal1008.github.io');
       const healthBody = (await healthRes.json()) as Record<string, unknown>;
       assert.equal(healthBody.ok, true);
-      assert.equal(healthBody.version, '4.0');
+      assert.equal(healthBody.version, '3.3');
       assert.equal(healthBody.mode, 'deterministic-local-exam-engine');
 
       const missingRes = await fetch(`${base}/api/exam/grade`, {method: 'POST'});
@@ -479,65 +466,5 @@ describe('Quadra 12 v3.1 — Multi-Student Isolation & Non-Destructive v2.6.2 Mi
     for (const key of LEGACY_V2_KEYS) {
       assert.equal(storage.getItem(key), initial[key]);
     }
-  });
-
-  it('persists student name, goal, profile updates/deletions, and v4 onboarding mode (student vs guest)', () => {
-    const storage = createMemoryStorage();
-    assert.equal(getOnboardingMode(storage), null);
-
-    ensureV2ToV3SafeMigration(storage);
-    const initialActive = getActiveStudentProfile(storage);
-    assert.equal(initialActive.id, 'student-default');
-
-    const updatedDefault = updateStudentProfile(
-      initialActive.id,
-      {name: 'Ananya', goal: 'NEET / Medical', avatarId: 'helix'},
-      storage,
-    );
-    assert.equal(updatedDefault?.name, 'Ananya');
-    assert.equal(updatedDefault?.goal, 'NEET / Medical');
-    assert.equal(updatedDefault?.avatarId, 'helix');
-    assert.equal(getActiveStudentProfile(storage).goal, 'NEET / Medical');
-    assert.equal(getActiveStudentProfile(storage).avatarId, 'helix');
-
-    setOnboardingMode('student', storage);
-    assert.equal(getOnboardingMode(storage), 'student');
-
-    const second = createStudentProfile('Rohan', storage, 'JEE / Engineering', 'rocket');
-    assert.equal(getActiveStudentProfile(storage).id, second.id);
-    assert.equal(getActiveStudentProfile(storage).goal, 'JEE / Engineering');
-    assert.equal(getActiveStudentProfile(storage).avatarId, 'rocket');
-    assert.equal(loadStudentProfiles(storage).length, 2);
-
-    // Clearing goal removes empty goal field cleanly
-    const clearedGoal = updateStudentProfile(second.id, {goal: '   '}, storage);
-    assert.equal(clearedGoal?.goal, undefined);
-    assert.equal(clearedGoal?.avatarId, 'rocket');
-
-    // Deleting active profile falls back cleanly to remaining student
-    const afterDelete = deleteStudentProfile(second.id, storage);
-    assert.equal(afterDelete.profiles.length, 1);
-    assert.equal(afterDelete.activeProfileId, 'student-default');
-
-    setOnboardingMode('guest', storage);
-    assert.equal(getOnboardingMode(storage), 'guest');
-    setOnboardingMode(null, storage);
-    assert.equal(getOnboardingMode(storage), null);
-  });
-
-  it('provides exactly 10 unique animated iconic avatars with deterministic seed fallback', () => {
-    assert.equal(STUDENT_AVATARS.length, 10);
-    const ids = new Set(STUDENT_AVATARS.map((a) => a.id));
-    assert.equal(ids.size, 10);
-
-    for (const avatar of STUDENT_AVATARS) {
-      assert.equal(isValidStudentAvatarId(avatar.id), true);
-      assert.equal(resolveStudentAvatarId(avatar.id, 'Gopal'), avatar.id);
-    }
-
-    const fallbackA = resolveStudentAvatarId(undefined, 'Gopal');
-    const fallbackB = resolveStudentAvatarId('unknown-id', 'Gopal');
-    assert.equal(isValidStudentAvatarId(fallbackA), true);
-    assert.equal(fallbackA, fallbackB);
   });
 });

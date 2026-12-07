@@ -37,7 +37,6 @@ import {
   X,
 } from 'lucide-react';
 import {APPLE_SPRING} from './FluidPrimitives';
-import {triggerDustDisintegration} from './DustDisintegration';
 import {
   STORAGE_CUSTOM_BOARD_DATE_KEY,
   SyncableWorkspaceState,
@@ -226,17 +225,6 @@ export function SettingsModal({
   );
   const [masterResetStep, setMasterResetStep] = useState<0 | 1 | 2>(0);
   const [masterResetAckChecked, setMasterResetAckChecked] = useState(false);
-  const [isMasterCrashing, setIsMasterCrashing] = useState(false);
-  const subjectRowRefs = useRef<Record<string, HTMLDivElement | null>>({});
-
-  useEffect(() => {
-    if (!isOpen) {
-      setMasterResetStep(0);
-      setMasterResetAckChecked(false);
-      setResetSubjectConfirm(null);
-      setIsMasterCrashing(false);
-    }
-  }, [isOpen]);
 
   // Share & App Update check state
   const installedAppInfo = getInstalledAppInfo();
@@ -1733,9 +1721,6 @@ export function SettingsModal({
                           return (
                             <div
                               key={sub.id}
-                              ref={(el) => {
-                                subjectRowRefs.current[sub.id] = el;
-                              }}
                               className="flex items-center justify-between gap-3 px-3.5 py-2.5 q12-control-radius border border-q12-border bg-q12-subtle"
                             >
                               <span className="text-xs font-medium text-q12-ink">
@@ -1745,16 +1730,9 @@ export function SettingsModal({
                                 <div className="flex items-center gap-1.5">
                                   <button
                                     type="button"
-                                    onClick={async () => {
-                                      const rowEl = subjectRowRefs.current[sub.id];
-                                      await triggerDustDisintegration(rowEl, {
-                                        durationMs: 520,
-                                        targetCells: 650,
-                                        onCaptured: () => {
-                                          onResetSubject(sub.id);
-                                          setResetSubjectConfirm(null);
-                                        },
-                                      });
+                                    onClick={() => {
+                                      onResetSubject(sub.id);
+                                      setResetSubjectConfirm(null);
                                     }}
                                     className="px-2.5 py-1 q12-control-radius bg-q12-error text-white text-[11px] font-medium"
                                   >
@@ -2235,17 +2213,17 @@ export function SettingsModal({
                           </button>
                           <button
                             type="button"
-                            disabled={!masterResetAckChecked || isMasterCrashing}
+                            disabled={!masterResetAckChecked}
                             onClick={() => {
-                              if (isMasterCrashing) return;
-                              setIsMasterCrashing(true);
+                              onResetAllData();
                               setAutoSync(false);
                               setCustomDateDraft('2027-02-16');
                               setUrgencyDays(30);
                               setShowPaceHint(true);
                               setEmbedMode('standard');
                               setAutoAdvance(true);
-                              onResetAllData();
+                              setMasterResetStep(0);
+                              setMasterResetAckChecked(false);
                             }}
                             className="px-4 py-2 q12-control-radius bg-q12-error text-white text-xs font-semibold disabled:opacity-45 disabled:cursor-not-allowed hover:opacity-90"
                           >

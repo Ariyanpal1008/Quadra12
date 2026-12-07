@@ -1,18 +1,18 @@
-# Quadra 12 (v4.0)
+# Quadra 12 (v3.3)
 
-[![Release](https://img.shields.io/badge/Release-v4.0-A64B33.svg?style=flat-square)](https://github.com/Ariyanpal1008/Quadra12/releases/tag/v4.0)
+[![Release](https://img.shields.io/badge/Release-v3.3-A64B33.svg?style=flat-square)](https://github.com/Ariyanpal1008/Quadra12/releases/tag/v3.3)
 [![Platforms](https://img.shields.io/badge/Platforms-Web%20%7C%20Offline%20PWA%20%7C%20Android%20APK%20(Free)-A64B33.svg?style=flat-square)](#installable-offline-pwa--signed-android-apk-0)
 [![Interactive Lab](https://img.shields.io/badge/Virtual%20Lab-50%20Interactive%20PCMB%20Simulations-3D6B4F.svg?style=flat-square)](https://ariyanpal1008.github.io/Quadra12/lab/)
 [![Framework](https://img.shields.io/badge/Stack-React%2019%20%7C%20Vite%208%20%7C%20Tailwind%20v4-emerald.svg?style=flat-square)](#tech-stack)
 
-> **Quadra 12 v4.0 Release:** Introduces smooth directional page transitions across tabs, minimalist **Student Name & Goal** sign-in (with **Continue as Guest** and **Already Logged In** 6-digit Sync Code restore), goal-aware Overview shortcuts, and a 60fps **Dust Disintegration** particle engine (`DustDisintegration.tsx`) alongside unified **v4.0** upgrades across Web, Offline PWA (`quadra12-v4.0`), and Signed Android APK (`Quadra12-v4.0-Android.apk`) — preserving the permanent Android portrait/landscape video fullscreen fix, **50 Interactive 3D PCMB Virtual Lab Simulations**, **CBSE 2027 Date Sheet Chronometer**, **12th Hackers Forced Landscape Player**, **4 Study Libraries**, **720 Verified Questions**, and **Deterministic OMR Examination Hall**.
+> **Quadra 12 v3.3 Release:** Brings smooth scroll-driven motion & depth parallax across the Warm Heritage workspace (`ScrollRevealBand`, `ScrollParallaxBackdrop`, `ScrollParallaxMedia`, `ScrollHeadlineScrub`, `ScrollStaggerCard`), cleaner version presentation across the UI, and unified **v3.3** upgrades across Web, Offline PWA (`quadra12-v3.3`), and Signed Android APK (`Quadra12-v3.3-Android.apk`) — alongside universal back-navigation (`useNavigationHistory`), **50 Interactive 3D PCMB Virtual Lab Simulations**, **CBSE 2027 Date Sheet Chronometer**, **12th Hackers Forced Landscape Player**, **4 Study Libraries**, **720 Verified Questions**, and **Deterministic OMR Examination Hall**.
 
-- **Current Version:** `v4.0`
+- **Current Version:** `v3.3`
 - **Live Web & PWA App:** [https://ariyanpal1008.github.io/Quadra12/](https://ariyanpal1008.github.io/Quadra12/) *(Installable offline on Android, iOS/iPadOS, Windows & macOS)*
 - **Interactive Virtual Lab Directory:** [https://ariyanpal1008.github.io/Quadra12/lab/](https://ariyanpal1008.github.io/Quadra12/lab/) *(50 free offline 3D PCMB simulations)*
-- **Free Signed Android `.apk` Download:** [GitHub Releases (`Quadra12-v4.0-Android.apk`)](https://github.com/Ariyanpal1008/Quadra12/releases/tag/v4.0) *(100% Free — `$0`)*
+- **Free Signed Android `.apk` Download:** [GitHub Releases (`Quadra12-v3.3-Android.apk`)](https://github.com/Ariyanpal1008/Quadra12/releases/tag/v3.3) *(100% Free — `$0`)*
 - **GitHub Repository:** [https://github.com/Ariyanpal1008/Quadra12](https://github.com/Ariyanpal1008/Quadra12)
-- **Release Notes:** [`RELEASE_NOTES_v4.0.md`](RELEASE_NOTES_v4.0.md) *(Earlier: [`RELEASE_NOTES_v3.3.md`](RELEASE_NOTES_v3.3.md), [`RELEASE_NOTES_v3.2.1.md`](RELEASE_NOTES_v3.2.1.md), [`RELEASE_NOTES_v3.2.md`](RELEASE_NOTES_v3.2.md), [`RELEASE_NOTES_v3.1.md`](RELEASE_NOTES_v3.1.md), [`RELEASE_NOTES_v2.6.2.md`](RELEASE_NOTES_v2.6.2.md))*
+- **Release Notes:** [`RELEASE_NOTES_v3.3.md`](RELEASE_NOTES_v3.3.md) *(Earlier: [`RELEASE_NOTES_v3.2.1.md`](RELEASE_NOTES_v3.2.1.md), [`RELEASE_NOTES_v3.2.md`](RELEASE_NOTES_v3.2.md), [`RELEASE_NOTES_v3.1.md`](RELEASE_NOTES_v3.1.md), [`RELEASE_NOTES_v2.6.2.md`](RELEASE_NOTES_v2.6.2.md))*
 - **Creator:** AriYan Pal (Keśava Dāsa) · `ariyanpal090@gmail.com`
 - **Copyright:** © 2026 Quadra 12 · Creator: AriYan Pal (Keśava Dāsa)
 
@@ -49,19 +49,11 @@ The **Overview** countdown clock (`BoardCountdownClock.tsx` backed by `src/data/
 
 ---
 
-## What's New in Quadra 12 v4.0
+## What's New in Quadra 12 v3.3
 
-### 1. Minimalist Student Sign-In, Goals & 6-Digit Sync Restore (`v4.0`)
-- **Name + Goal Onboarding (`src/components/StudentOnboardingModal.tsx`):** Clean first-launch modal requesting only **Your Name** and **Your Goal** (with quick-fill pills for `95%+ CBSE Boards`, `NEET / Medical`, `JEE / Engineering`, `CUET`), paired side-by-side with **Continue as Guest** and **Already Logged In** (switches to a single 6-digit Sync Code input backed by Firebase Firestore `syncSessions`).
-- **Profile Switcher & Goal-Aware Overview Focus:** Top navigation bar `StudentProfileMenu` lets students edit their Name & Goal, copy their 6-digit Sync Code in 1 tap, switch/add local student profiles, or sign out—while signed-in students see a personalized goal focus card on **Overview**.
-
-### 2. Smooth Directional Page Transitions & Dust Disintegration (`v4.0`)
-- **Spatial Page Slides (`src/App.tsx`):** Navigating between `#overview`, `#tracker`, `#lab`, `#exam-hall`, and `#hackers` glides left/right cleanly in spatial order with depth fade, reduced-motion support, and a terracotta route sweep bar.
-- **Dust Disintegration Effect (`src/components/DustDisintegration.tsx`):** 60fps Warm Terracotta ember & particle erosion when dismissing the Sign-In card, signing out/removing profiles, or resetting a subject in the Tracker.
-
-### 3. Scroll-Driven Motion, Clean UI & Android Orientation Permanence (`v3.3`)
-- **Scroll-Linked Animations (`src/components/FluidPrimitives.tsx`):** `ScrollParallaxBackdrop`, `ScrollParallaxMedia`, `ScrollHeadlineScrub`, `ScrollStaggerCard`, and `ScrollRevealBand` with automatic `useReducedMotion` accessibility fallback.
-- **Quiet Version Presentation & Android Fullscreen Lock:** Clean version presentation across screens alongside permanent Android YouTube fullscreen landscape rotation (`SCREEN_ORIENTATION_SENSOR_LANDSCAPE` + `WindowInsetsControllerCompat` immersive bars).
+### 1. Scroll-Driven Motion & Cleaner Interface (`v3.3`)
+- **Scroll-Linked Animations (`src/components/FluidPrimitives.tsx`):** Added `ScrollParallaxBackdrop`, `ScrollParallaxMedia`, `ScrollHeadlineScrub`, `ScrollStaggerCard`, and upgraded `ScrollRevealBand` using `useScroll` + `useSpring` + `useTransform` with automatic `useReducedMotion` accessibility fallback across Overview, Interactive Lab, and Examination Hall.
+- **Quiet Version Presentation:** Cleaned repetitive version strings out of headers, footers, modals, and A4 PDFs while keeping unified Installed vs. Latest Release comparison in **Settings → About & Updates**.
 
 ### 2. Universal Navigation History & Android Hardware Back Control (`v3.2.1`)
 - **Hash-Synchronized Navigation (`src/hooks/useNavigationHistory.ts`):** Maps `Overview`, `Subject Tracker`, `Interactive Lab`, `Examination Hall`, and `12th Hackers` to `#overview`, `#tracker`, `#lab`, `#exam`, and `#hackers` with nested hashes for simulations (`#lab/<id>`), tracker subjects/drawers (`#tracker/<subject>`), exams/results (`#exam/<id>`), video players (`#hackers/<id>`), and modals.
@@ -77,14 +69,14 @@ The **Overview** countdown clock (`BoardCountdownClock.tsx` backed by `src/data/
 ### 4. Synced CBSE 2027 Date Sheet Countdown, Examination Hall & Study Libraries
 - Real-time IST (`UTC+05:30`) countdown synced to all 8 CBSE Class 12 Board Exam dates (`BoardCountdownClock.tsx`), animated on 3D mechanical split-flap tiles (`RollingClockTile`) with automatic rollover and expiry on **9 April 2027 at 01:30 PM IST**.
 - Forced Landscape Full-Screen playback in **12th Hackers** (`fs=0` + custom `Full Screen` button using `requestFullscreen()` and `screen.orientation.lock('landscape')` with 90° CSS fallback).
-- **8 Published Single-Choice OMR Papers** (`+4/−1` & `+1/0`), **Human-Approved Gatekeeper (`canPublishExamPaper`)**, live answer-key stripping, **Unconditional 0-Mark Result Access**, **Offline Local A4 PDFs (`jsPDF`)**, **50 Chapter Study Libraries** (**94 SVG diagrams**), **720 Verified MCQs**, multi-student profile isolation (`v3Storage.ts`), and zero external AI dependencies (`server.ts` `/api/health` returns `version: '4.0'`).
+- **8 Published Single-Choice OMR Papers** (`+4/−1` & `+1/0`), **Human-Approved Gatekeeper (`canPublishExamPaper`)**, live answer-key stripping, **Unconditional 0-Mark Result Access**, **Offline Local A4 PDFs (`jsPDF`)**, **50 Chapter Study Libraries** (**94 SVG diagrams**), **720 Verified MCQs**, multi-student profile isolation (`v3Storage.ts`), and zero external AI dependencies (`server.ts` `/api/health` returns `version: '3.3'`).
 
 ---
 
 ## Installable Offline PWA & Signed Android `.apk` (`$0`)
 
-- **Web & Offline PWA:** Managed via `vite-plugin-pwa` (`injectManifest` via `src/sw.js` cache `quadra12-v4.0-*`), delivering instant asset precaching and an in-app `"Offline App Update Ready · Reload App"` prompt.
-- **Signed Android `.apk` (`Quadra12-v4.0-Android.apk`):** Built in `.github/workflows/android-release.yml` via Capacitor 8 + Gradle (`scripts/configure-android.mjs` with monotonic `versionCode = 4000 + GITHUB_RUN_NUMBER`) and verified with `apksigner` against Quadra 12's permanent release keystore.
+- **Web & Offline PWA:** Managed via `vite-plugin-pwa` (`injectManifest` via `src/sw.js` cache `quadra12-v3.3-*`), delivering instant asset precaching and an in-app `"Offline App Update Ready · Reload App"` prompt.
+- **Signed Android `.apk` (`Quadra12-v3.3-Android.apk`):** Built in `.github/workflows/android-release.yml` via Capacitor 8 + Gradle (`scripts/configure-android.mjs` with monotonic `versionCode = 3300 + GITHUB_RUN_NUMBER`) and verified with `apksigner` against Quadra 12's permanent release keystore.
 
 ---
 
@@ -125,4 +117,4 @@ curl http://localhost:3000/api/health
 
 ---
 
-© 2026 Quadra 12 · v4.0 · Creator: AriYan Pal (Keśava Dāsa) · `ariyanpal090@gmail.com`
+© 2026 Quadra 12 · v3.3 · Creator: AriYan Pal (Keśava Dāsa) · `ariyanpal090@gmail.com`

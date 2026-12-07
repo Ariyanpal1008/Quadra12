@@ -198,26 +198,22 @@ html.dark {
 
 .apple-glass-bar {
   background-color: var(--q12-bar-bg);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--q12-bar-border);
-  transform: translateZ(0);
 }
 
 .liquid-glass-pill {
   background-color: var(--q12-pill-bg);
   border: 1px solid var(--q12-pill-border);
   box-shadow: var(--q12-pill-shadow);
-  transform: translateZ(0);
 }
 
 .apple-glass-menu {
   background-color: var(--q12-menu-bg);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
   box-shadow: var(--q12-menu-shadow);
-  transform: translateZ(0);
-  will-change: transform, opacity;
 }
 
 .apple-surface {

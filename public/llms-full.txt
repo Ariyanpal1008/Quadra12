@@ -1,21 +1,21 @@
-# Quadra 12 (v4.0) — Exhaustive Technical & Syllabus Reference
+# Quadra 12 (v3.3) — Exhaustive Technical & Syllabus Reference
 
-> Structured technical reference for search engines and crawlers analyzing Quadra 12 Class 12 CBSE PCMB Academic Workspace & Interactive Virtual Lab (`v4.0`).
+> Structured technical reference for search engines and crawlers analyzing Quadra 12 Class 12 CBSE PCMB Academic Workspace & Interactive Virtual Lab (`v3.3`).
 
 - **Canonical URL:** https://ariyanpal1008.github.io/Quadra12/
 - **Interactive Lab Hub:** https://ariyanpal1008.github.io/Quadra12/lab/
 - **Repository:** https://github.com/Ariyanpal1008/Quadra12
-- **Android APK Releases:** https://github.com/Ariyanpal1008/Quadra12/releases/tag/v4.0
+- **Android APK Releases:** https://github.com/Ariyanpal1008/Quadra12/releases/tag/v3.3
 - **Summary Document:** https://ariyanpal1008.github.io/Quadra12/llms.txt
 - **Author:** AriYan Pal (Keśava Dāsa) (`ariyanpal090@gmail.com`)
 - **Copyright:** © 2026 Quadra 12 · Creator: AriYan Pal (Keśava Dāsa)
-- **Version:** `v4.0`
-- **Distribution Platforms:** Web Application + Installable Offline PWA (`vite-plugin-pwa`) + Signed Standalone Android `.apk` (`Quadra12-v4.0-Android.apk` via Capacitor 8 + Gradle)
-- **Framework & Runtime:** React 19, TypeScript, Vite 8, `vite-plugin-pwa` (Workbox `injectManifest`), Capacitor 8 (Android APK), Tailwind CSS v4, Motion (`motion/react`), Three.js (WebGL), `jsPDF` + `html2canvas-pro` (local A4 PDF export & canvas dust disintegration), Native Web Audio API, Firebase Cloud Sync (optional 6-digit sync).
+- **Version:** `v3.3`
+- **Distribution Platforms:** Web Application + Installable Offline PWA (`vite-plugin-pwa`) + Signed Standalone Android `.apk` (`Quadra12-v3.3-Android.apk` via Capacitor 8 + Gradle)
+- **Framework & Runtime:** React 19, TypeScript, Vite 8, `vite-plugin-pwa` (Workbox `injectManifest`), Capacitor 8 (Android APK), Tailwind CSS v4, Motion (`motion/react`), Three.js (WebGL), `jsPDF` + `html2canvas-pro` (local A4 PDF export), Native Web Audio API, Firebase Cloud Sync (optional 6-digit sync).
 
 ---
 
-## 1. Interactive 3D Virtual Lab & Workspace Transitions (v4.0)
+## 1. Interactive 3D Virtual Lab (50 NCERT Chapter Simulations — v3.3)
 
 - **Coverage (`src/data/simulations/`):** 14 Physics simulations (`physicsLabs.ts`), 10 Chemistry simulations (`chemistryLabs.ts`), 13 Biology simulations (`biologyLabs.ts`), and 13 Mathematics simulations (`mathsLabs.ts`) matching all 50 `SUBJECTS` NCERT chapters 1:1.
 - **Workbench & 3D Studio Features (`Quadra3DCanvas.tsx` + `LabWorkbench.tsx` + `SimDataChart.tsx` + `ThreeLabModal.tsx`):**
@@ -35,8 +35,7 @@
 
 ---
 
-## 3. Student Identity, Examination Hall & Local Storage
+## 3. Examination Hall, Governance & Local Storage
 
-- **Minimalist Name + Goal Onboarding (`StudentOnboardingModal.tsx`):** Prompts strictly for Name + Study Goal (with quick presets), supports immediate Guest access (`Continue as Guest`), and restores complete student identity + synced study state via 6-digit Sync Code (`Already Logged In`). Paired with `DustDisintegration.tsx` 60fps canvas particle erosion on exit/reset actions and spatial directional page transitions across tabs.
 - **Governed Deterministic OMR Evaluator:** 8 published Main Sheets (2 per subject: Competitive Paper I `+4/−1`, Board Sprint Paper II `+1/0`), 720 Verified Questions (`180/subject`), answer-key stripping during active exams, unconditional result/PDF unlock at 0 marks, and immutable `PracticeSheetSnapshot`s isolated per student profile alongside untouched legacy `v2.6.2` keys.
-- **Offline PWA & Android APK:** `src/sw.js` (`CACHE_NAME = quadra12-v4.0-*`), `scripts/configure-android.mjs` (`versionCode = 4000 + GITHUB_RUN_NUMBER`), Express `GET /api/health` (`version: '4.0'`).
+- **Offline PWA & Android APK:** `src/sw.js` (`CACHE_NAME = quadra12-v3.3-*`), `scripts/configure-android.mjs` (`versionCode = 3300 + GITHUB_RUN_NUMBER`), Express `GET /api/health` (`version: '3.3'`).
