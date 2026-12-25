@@ -211,11 +211,15 @@ html.dark {
   animation: none;
 }
 
+::view-transition-image-pair(root) {
+  isolation: isolate;
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
-  transform: translateZ(0);
+  display: block;
 }
 
 ::view-transition-old(root) {
@@ -224,6 +228,19 @@ html.dark {
 
 ::view-transition-new(root) {
   z-index: 9999;
+}
+
+@keyframes q12-theme-circle-reveal {
+  from {
+    clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 32px));
+  }
+  to {
+    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 32px));
+  }
+}
+
+html.q12-theme-transitioning::view-transition-new(root) {
+  animation: q12-theme-circle-reveal 440ms cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 
 html.q12-theme-transitioning,

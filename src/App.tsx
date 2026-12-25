@@ -550,6 +550,7 @@ export default function App() {
 
   const hasEvaluatedInitialAchievementsRef = useRef(false);
   const themeTransitionSeqRef = useRef(0);
+  const themeTransitionCleanupTimerRef = useRef<number | null>(null);
 
   const applyThemeImmediate = useCallback((nextTheme: ThemeMode) => {
     const nextIsDark = nextTheme === 'dark';
@@ -565,6 +566,15 @@ export default function App() {
     }
   }, []);
 
+  const cleanupThemeTransition = useCallback((seq: number) => {
+    if (seq !== themeTransitionSeqRef.current) return;
+    if (themeTransitionCleanupTimerRef.current !== null) {
+      window.clearTimeout(themeTransitionCleanupTimerRef.current);
+      themeTransitionCleanupTimerRef.current = null;
+    }
+    document.documentElement.classList.remove('q12-theme-transitioning');
+  }, []);
+
   const toggleThemeWithReveal = useCallback(
     (nextTheme: ThemeMode, originEl?: HTMLElement | null) => {
       if (nextTheme === theme) return;
@@ -576,6 +586,7 @@ export default function App() {
         startViewTransition?: (cb: () => void) => {
           ready: Promise<void>;
           finished: Promise<void>;
+          skipTransition?: () => void;
         };
       };
 
@@ -587,18 +598,36 @@ export default function App() {
       }
 
       const rect = originEl?.getBoundingClientRect();
-      const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
-      const y = rect ? rect.top + rect.height / 2 : 32;
-      const endRadius = Math.hypot(
-        Math.max(x, window.innerWidth - x),
-        Math.max(y, window.innerHeight - y),
+      const vw = Math.max(
+        window.innerWidth,
+        document.documentElement.clientWidth,
+        window.visualViewport?.width ?? 0,
       );
+      const vh = Math.max(
+        window.innerHeight,
+        document.documentElement.clientHeight,
+        window.visualViewport?.height ?? 0,
+      );
+      const x = rect ? rect.left + rect.width / 2 : vw / 2;
+      const y = rect ? rect.top + rect.height / 2 : 32;
+      const endRadius = Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y)) * 1.05;
 
       const seq = ++themeTransitionSeqRef.current;
+      if (themeTransitionCleanupTimerRef.current !== null) {
+        window.clearTimeout(themeTransitionCleanupTimerRef.current);
+      }
+
       const rootEl = document.documentElement;
+      rootEl.style.setProperty('--vt-x', `${Math.round(x)}px`);
+      rootEl.style.setProperty('--vt-y', `${Math.round(y)}px`);
+      rootEl.style.setProperty('--vt-r', `${Math.ceil(endRadius)}px`);
       rootEl.classList.add('q12-theme-transitioning');
 
-      let transition: {ready: Promise<void>; finished: Promise<void>};
+      let transition: {
+        ready: Promise<void>;
+        finished: Promise<void>;
+        skipTransition?: () => void;
+      };
       try {
         transition = docWithTransition.startViewTransition(() => {
           applyThemeImmediate(nextTheme);
@@ -607,41 +636,22 @@ export default function App() {
           });
         });
       } catch {
-        rootEl.classList.remove('q12-theme-transitioning');
+        cleanupThemeTransition(seq);
         applyThemeImmediate(nextTheme);
         setTheme(nextTheme);
         return;
       }
 
-      transition.ready
-        .then(() => {
-          if (seq !== themeTransitionSeqRef.current) return;
-          rootEl.animate(
-            {
-              clipPath: [
-                `circle(0px at ${x}px ${y}px)`,
-                `circle(${endRadius}px at ${x}px ${y}px)`,
-              ],
-            },
-            {
-              duration: 500,
-              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-              fill: 'forwards',
-              pseudoElement: '::view-transition-new(root)',
-            },
-          );
-        })
-        .catch(() => {
-          // Ignore interrupted transition errors safely
-        });
+      // Safety cleanup timer ensures the class can never stick if Mobile Chrome drops a callback
+      themeTransitionCleanupTimerRef.current = window.setTimeout(() => {
+        cleanupThemeTransition(seq);
+      }, 650);
 
       transition.finished.finally(() => {
-        if (seq === themeTransitionSeqRef.current) {
-          rootEl.classList.remove('q12-theme-transitioning');
-        }
+        cleanupThemeTransition(seq);
       });
     },
-    [applyThemeImmediate, theme],
+    [applyThemeImmediate, cleanupThemeTransition, theme],
   );
 
   useEffect(() => {
