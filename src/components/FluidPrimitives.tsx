@@ -75,7 +75,6 @@ export function ScrollRevealBand({
   });
   const scale = useTransform(smoothProgress, [0, 1], [0.955, 1]);
   const y = useTransform(smoothProgress, [0, 1], [32, 0]);
-  const opacity = useTransform(smoothProgress, [0, 0.35, 1], [0.62, 0.92, 1]);
 
   if (prefersReduced) {
     return <div className={className}>{children}</div>;
@@ -84,7 +83,7 @@ export function ScrollRevealBand({
   return (
     <motion.div
       ref={ref}
-      style={{scale, y, opacity}}
+      style={{scale, y}}
       className={`will-change-transform ${className}`}
     >
       {children}

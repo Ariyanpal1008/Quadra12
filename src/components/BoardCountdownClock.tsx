@@ -737,7 +737,7 @@ export function BoardCountdownClock({
                       aria-hidden="true"
                     />
                     <span className="text-q12-accent">
-                      Crunch Window Active
+                      Exam Countdown Active
                     </span>
                   </>
                 ) : (

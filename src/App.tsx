@@ -12,7 +12,6 @@ import {
   ArrowDown,
   ArrowRight,
   ArrowUpRight,
-  Check,
   CheckCircle2,
   Download,
   FileCheck2,
@@ -303,18 +302,17 @@ function HeroPreviewQuadrant({
     damping: 24,
     restDelta: 0.001,
   });
-  const colOneY = useTransform(smoothScroll, [0, 1], [14, -22]);
-  const colTwoY = useTransform(smoothScroll, [0, 1], [-14, 22]);
+  const gridY = useTransform(smoothScroll, [0, 1], [10, -14]);
 
   return (
-    <div ref={containerRef} className="lg:col-span-5 grid grid-cols-2 gap-3.5">
+    <div ref={containerRef} className="lg:col-span-5 grid grid-cols-2 gap-3.5 items-stretch">
       {SUBJECTS.map((subject, idx) => (
         <motion.button
           key={subject.id}
           type="button"
           onClick={() => onSelectSubject(subject.id)}
           initial={false}
-          style={prefersReduced ? undefined : {y: idx % 2 === 0 ? colOneY : colTwoY}}
+          style={prefersReduced ? undefined : {y: gridY}}
           whileHover={{y: -4, scale: 1.02}}
           whileTap={{scale: 0.97}}
           transition={{
@@ -1659,9 +1657,9 @@ export default function App() {
                         <div className="mt-4 pt-4 sm:mt-6 sm:pt-6 border-t border-q12-border">
                           <p className="text-[15px] sm:text-base leading-relaxed text-q12-secondary max-w-[58ch]">
                             Track every NCERT chapter across Physics, Chemistry, Biology,
-                            and Mathematics with 4 Study Libraries, attempt human-approved
-                            OMR papers &amp; 720 practice questions inside the Examination
-                            Hall, and revise with the 12th Hackers one-shot series.
+                            and Mathematics with 4 Study Libraries, attempt teacher-verified
+                            OMR papers and 720 practice questions inside the Examination
+                            Hall, and revise with the 12th Hackers series.
                           </p>
                         </div>
                       </div>
@@ -1858,64 +1856,41 @@ export default function App() {
                                 />
                               </div>
 
-                              {/* 4 Subject Study Boxes: Lecture, Practice, NCERT, PYQ */}
+                              {/* 4 Subject Study Summary Metrics: Lecture, Practice, NCERT, PYQ */}
                               <div className="mt-4 grid grid-cols-2 gap-2">
                                 {STUDY_STAGES.map((stage) => {
                                   const stageDone = subject.chapters.filter((ch) =>
                                     Boolean(chapterTasks[ch.id]?.[stage.key]),
                                   ).length;
                                   const allStageDone = total > 0 && stageDone === total;
-                                  const partialStageDone =
-                                    stageDone > 0 && stageDone < total;
+                                  const stagePct = total > 0 ? stageDone / total : 0;
 
                                   return (
-                                    <motion.button
+                                    <div
                                       key={stage.key}
-                                      type="button"
-                                      role="checkbox"
-                                      aria-checked={allStageDone}
-                                      whileTap={{scale: 0.95}}
-                                      transition={APPLE_SPRING}
-                                      onClick={() =>
-                                        handleToggleSubjectStage(subject.id, stage.key)
-                                      }
-                                      className={`flex items-center justify-between gap-2 px-2.5 py-2 q12-control-radius border text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-q12-accent ${
+                                      className={`px-2.5 py-2 q12-control-radius border ${
                                         allStageDone
                                           ? 'bg-q12-success-soft border-q12-success text-q12-success'
-                                          : 'bg-q12-subtle border-q12-border text-q12-ink hover:border-q12-border-strong'
+                                          : 'bg-q12-subtle border-q12-border text-q12-ink'
                                       }`}
                                     >
-                                      <span className="flex items-center gap-2 min-w-0">
-                                        <span
-                                          aria-hidden="true"
-                                          className={`w-4 h-4 rounded-[4px] border flex items-center justify-center shrink-0 transition-colors ${
-                                            allStageDone
-                                              ? 'bg-q12-success border-q12-success text-white'
-                                              : partialStageDone
-                                                ? 'border-q12-accent bg-q12-accent-soft'
-                                                : 'border-q12-border-strong bg-q12-surface'
-                                          }`}
-                                        >
-                                          {allStageDone ? (
-                                            <motion.span
-                                              initial={{scale: 0.4, opacity: 0}}
-                                              animate={{scale: 1, opacity: 1}}
-                                              transition={APPLE_SPRING}
-                                            >
-                                              <Check className="w-3 h-3 stroke-[2.5]" />
-                                            </motion.span>
-                                          ) : partialStageDone ? (
-                                            <span className="w-2 h-0.5 bg-q12-accent rounded-xs" />
-                                          ) : null}
-                                        </span>
+                                      <div className="flex items-center justify-between gap-2">
                                         <span className="text-xs font-medium truncate">
                                           {stage.doneLabel}
                                         </span>
-                                      </span>
-                                      <span className="text-[11px] font-mono tabular-nums text-q12-muted shrink-0">
-                                        {stageDone}/{total}
-                                      </span>
-                                    </motion.button>
+                                        <span className="text-[11px] font-mono tabular-nums text-q12-muted shrink-0">
+                                          {stageDone}/{total}
+                                        </span>
+                                      </div>
+                                      <div className="mt-1.5 h-1 w-full bg-q12-elevated rounded-full overflow-hidden">
+                                        <div
+                                          style={{transform: `scaleX(${stagePct})`}}
+                                          className={`h-full w-full origin-left rounded-full transition-transform duration-300 ${
+                                            allStageDone ? 'bg-q12-success' : 'bg-q12-accent'
+                                          }`}
+                                        />
+                                      </div>
+                                    </div>
                                   );
                                 })}
                               </div>
@@ -1938,7 +1913,7 @@ export default function App() {
                                 type="button"
                                 whileTap={{scale: 0.96}}
                                 onClick={() => navigateTo('tracker')}
-                                className="px-3 py-1.5 text-xs font-medium text-q12-ink bg-q12-surface border border-q12-border hover:bg-q12-elevated q12-control-radius whitespace-nowrap"
+                                className="px-3 py-1.5 text-xs font-medium text-q12-btn-ink bg-q12-btn hover:bg-q12-btn-hover q12-control-radius whitespace-nowrap"
                               >
                                 Update Chapters
                               </motion.button>
@@ -1946,7 +1921,7 @@ export default function App() {
                                 type="button"
                                 whileTap={{scale: 0.96}}
                                 onClick={() => handleEnterExamForSubject(subject.id)}
-                                className="px-3 py-1.5 text-xs font-medium text-q12-btn-ink bg-q12-btn hover:bg-q12-btn-hover q12-control-radius whitespace-nowrap"
+                                className="px-3 py-1.5 text-xs font-medium text-q12-ink bg-q12-surface border border-q12-border hover:bg-q12-elevated q12-control-radius whitespace-nowrap"
                               >
                                 Exam Hall
                               </motion.button>
@@ -2065,10 +2040,9 @@ export default function App() {
 
                       <div className="mt-6 pt-6 border-t border-q12-banner-border">
                         <p className="text-sm sm:text-base text-q12-banner-muted leading-relaxed">
-                          Attempt human-approved Competitive (+4/−1) and Board Sprint (+1/0) OMR Main
-                          Sheets, drill 720 verified PCMB questions in Practice Mode, or browse
-                          the read-only 2026–27 CBSE SQP Archive — with Practice Sheets, Study
-                          Libraries, SVG Diagrams, and local A4 PDFs unlocked at any score.
+                          Practice with competitive (+4/-1) and board sprint (+1/0) OMR sheets,
+                          solve 720 verified PCMB questions, or browse the 2026-2027 CBSE SQP
+                          archive with printable PDFs.
                         </p>
                       </div>
 
