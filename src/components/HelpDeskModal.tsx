@@ -43,6 +43,7 @@ import {
   signOutUser,
 } from '../firebase';
 import {APPLE_SPRING} from './FluidPrimitives';
+import {HelpDeskSkeleton, SkeletonReveal} from './ScreenSkeletons';
 import {InteractiveTourTab} from './InteractiveTourTab';
 
 export type HelpDeskTab = 'guide' | 'tour' | 'about' | 'suggest' | 'inbox';
@@ -142,7 +143,7 @@ const GUIDE_SECTIONS: {
     title: 'Examination Hall',
     tagline: 'Verified OMR Papers, 720-Q Practice Mode, 2026–27 Archive & Local A4 PDFs',
     description:
-      'Attempt 8 published OMR Mock Papers (180+ verified questions per subject in Practice Mode), review 2026–27 SQP Archive papers, enforce human-approved paper governance, and download Practice Sheet & Marking Scheme A4 PDFs locally.',
+      'Attempt 8 published OMR Mock Papers (180+ verified questions per subject in Practice Mode), review 2026–27 SQP Archive papers, enforce teacher-verified paper governance, and download Practice Sheet & Marking Scheme A4 PDFs locally.',
     howToUse: [
       'Launch a published Competitive (+4/−1) or Board Sprint (+1/0) OMR paper, or switch to Practice Mode (720 verified questions across PCMB) for instant explanations and chapter study-sheet links.',
       'Your answers autosave per Student Profile in localStorage without affecting another profile or legacy v2.6.2 progress.',
@@ -453,7 +454,7 @@ export function HelpDeskModal({
             animate={{opacity: 1, y: 0, scale: 1}}
             exit={{opacity: 0, y: 12, scale: 0.975}}
             transition={APPLE_SPRING}
-            className="relative w-full max-w-5xl max-h-[92vh] flex flex-col bg-q12-surface border border-q12-border q12-card-radius shadow-2xl overflow-hidden"
+            className="relative w-full max-w-5xl max-h-[92dvh] flex flex-col bg-q12-surface border border-q12-border q12-card-radius shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
@@ -608,7 +609,13 @@ export function HelpDeskModal({
             </div>
 
             {/* Body */}
-            <div className="p-5 sm:p-7 overflow-y-auto flex-1 space-y-6">
+            <div className="p-4 sm:p-7 overflow-y-auto flex-1 space-y-6">
+              <SkeletonReveal
+                triggerKey={`${isOpen}-${activeTab}`}
+                skeleton={<HelpDeskSkeleton />}
+                delayMs={125}
+                className="space-y-6"
+              >
               {activeTab === 'guide' && (
                 <div className="space-y-6">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:p-5 q12-card-radius bg-q12-subtle border border-q12-border">
@@ -1161,6 +1168,7 @@ export function HelpDeskModal({
                   </div>
                 </div>
               )}
+              </SkeletonReveal>
             </div>
           </motion.div>
         </motion.div>

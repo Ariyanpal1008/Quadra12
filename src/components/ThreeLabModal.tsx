@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import {SubjectId} from '../data/pcmbData';
 import {playCheckSound, playOmrBubbleSound} from '../utils/soundEffects';
+import {ThreeLabSkeleton} from './ScreenSkeletons';
 
 export type ThreeSceneId = SubjectId | 'trophy';
 
@@ -1301,6 +1302,7 @@ export function ThreeLabModal({
   const [dockCollapsed, setDockCollapsed] = useState(false);
   const [inspectedPart, setInspectedPart] = useState<InspectableInfo | null>(null);
   const [contextLost, setContextLost] = useState(false);
+  const [sceneLoading, setSceneLoading] = useState(true);
 
   const mountRef = useRef<HTMLDivElement>(null);
   const activeSceneRef = useRef<ThreeSceneId>(initialScene);
@@ -1313,6 +1315,13 @@ export function ThreeLabModal({
     activeSceneRef.current = initialScene;
     setInspectedPart(null);
   }, [initialScene]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setSceneLoading(true);
+    const timer = window.setTimeout(() => setSceneLoading(false), 200);
+    return () => window.clearTimeout(timer);
+  }, [isOpen, activeScene]);
 
   useEffect(() => {
     explodeTargetRef.current = explodeFactor;
@@ -1817,6 +1826,12 @@ export function ThreeLabModal({
         ref={mountRef}
         className="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing"
       />
+
+      {sceneLoading && (
+        <div className="pointer-events-none absolute inset-0 z-15 transition-opacity duration-200">
+          <ThreeLabSkeleton />
+        </div>
+      )}
 
       {contextLost && (
         <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-q12-overlay">

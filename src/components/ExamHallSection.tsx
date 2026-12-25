@@ -57,6 +57,7 @@ import {
   ScrollStaggerCard,
 } from './FluidPrimitives';
 import {useRegisterBackLayer} from '../hooks/useNavigationHistory';
+import {ExamSubViewSkeleton, SkeletonReveal} from './ScreenSkeletons';
 
 interface ExamAttemptSummary {
   score: number;
@@ -392,7 +393,7 @@ export function ExamHallSection({
               <KineticScrambleText text="Examination" accentTail="Hall." />
             </h1>
             <p className="mt-2 text-sm text-q12-secondary max-w-[68ch]">
-              Attempt human-approved OMR Main Sheets with deterministic scoring, drill 720
+              Attempt teacher-verified OMR Main Sheets with deterministic scoring, drill 720
               chapter-tagged PCMB questions in Practice Mode, or inspect the read-only 2026–27
               CBSE SQP Archive. Every submitted attempt unlocks full solutions, Study Libraries,
               Diagrams, and A4 PDFs—even at 0 marks.
@@ -400,7 +401,7 @@ export function ExamHallSection({
           </div>
 
           {/* Active Student Profile Selector */}
-          <div className="p-4 q12-card-radius border border-q12-border bg-q12-subtle space-y-2.5 shrink-0 min-w-[260px]">
+          <div className="p-4 q12-card-radius border border-q12-border bg-q12-subtle space-y-2.5 shrink-0 w-full lg:w-auto lg:min-w-[260px]">
             <div className="flex items-center justify-between gap-2 text-xs">
               <span className="inline-flex items-center gap-1.5 font-medium text-q12-secondary">
                 <Users className="w-3.5 h-3.5 text-q12-accent" strokeWidth={1.5} />
@@ -478,6 +479,12 @@ export function ExamHallSection({
         </div>
       </div>
 
+      <SkeletonReveal
+        triggerKey={`${hallMode}-${viewingResult ? 'result' : selectedSubject}`}
+        skeleton={<ExamSubViewSkeleton variant={hallMode} />}
+        delayMs={135}
+        skipInitial
+      >
       {/* Mode 1: Timed OMR Exam Hall (Result or Lobby) */}
       {hallMode === 'omr_hall' && (
         <>
@@ -730,6 +737,7 @@ export function ExamHallSection({
       {hallMode === 'archive_sqp' && (
         <ArchiveExamView initialSubjectId={selectedSubject} />
       )}
+      </SkeletonReveal>
 
       {/* Unified A4 PDF Exporter Modal */}
       <ExamPdfModal

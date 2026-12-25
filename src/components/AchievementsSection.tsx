@@ -23,6 +23,7 @@ import {
   EvaluatedAchievement,
   formatUnlockDate,
 } from '../data/achievements';
+import {AchievementsSkeleton, SkeletonReveal} from './ScreenSkeletons';
 import {
   APPLE_EASE,
   APPLE_SPRING,
@@ -247,7 +248,7 @@ export function AchievementsModal({
             animate={{opacity: 1, y: 0, scale: 1}}
             exit={{opacity: 0, y: 12, scale: 0.98}}
             transition={APPLE_SPRING}
-            className="relative z-10 w-full max-w-[1040px] max-h-[90vh] flex flex-col overflow-hidden q12-card-radius border border-q12-border bg-q12-canvas text-q12-ink shadow-2xl"
+            className="relative z-10 w-full max-w-[1040px] max-h-[90dvh] flex flex-col overflow-hidden q12-card-radius border border-q12-border bg-q12-canvas text-q12-ink shadow-2xl"
           >
             {/* Header */}
             <div className="px-5 sm:px-7 py-4 border-b border-q12-border bg-q12-surface flex items-center justify-between gap-4 shrink-0">
@@ -295,7 +296,13 @@ export function AchievementsModal({
             </div>
 
             {/* Scrollable Body */}
-            <div className="flex-1 overflow-y-auto p-5 sm:p-7 space-y-6">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-7 space-y-6">
+              <SkeletonReveal
+                triggerKey={`${isOpen}-${filter}`}
+                skeleton={<AchievementsSkeleton />}
+                delayMs={120}
+                className="space-y-6"
+              >
               {/* Summary Strip + Segmented Filter Tabs */}
               <div className="bg-q12-surface border border-q12-border q12-card-radius p-5 space-y-5 apple-surface">
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 items-center">
@@ -532,6 +539,7 @@ export function AchievementsModal({
                   })}
                 </div>
               )}
+              </SkeletonReveal>
             </div>
           </motion.div>
         </div>

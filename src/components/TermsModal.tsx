@@ -2,6 +2,7 @@ import {useEffect} from 'react';
 import {AnimatePresence, motion} from 'motion/react';
 import {ShieldCheck, X} from 'lucide-react';
 import {APPLE_SPRING} from './FluidPrimitives';
+import {SkeletonReveal, TermsSkeleton} from './ScreenSkeletons';
 
 interface TermsModalProps {
   isOpen: boolean;
@@ -41,7 +42,7 @@ export function TermsModal({isOpen, onClose}: TermsModalProps) {
             animate={{opacity: 1, scale: 1, y: 0}}
             exit={{opacity: 0, scale: 0.95, y: 12}}
             transition={APPLE_SPRING}
-            className="relative w-full max-w-3xl max-h-[90vh] overflow-hidden q12-card-radius border border-q12-border bg-q12-surface shadow-2xl flex flex-col z-10"
+            className="relative w-full max-w-3xl max-h-[90dvh] overflow-hidden q12-card-radius border border-q12-border bg-q12-surface shadow-2xl flex flex-col z-10"
           >
             {/* Header */}
             <div className="px-6 py-4.5 border-b border-q12-border flex items-center justify-between shrink-0 bg-q12-subtle">
@@ -73,7 +74,13 @@ export function TermsModal({isOpen, onClose}: TermsModalProps) {
             </div>
 
             {/* Scrollable Body */}
-            <div className="p-6 sm:p-8 overflow-y-auto space-y-6 text-xs sm:text-sm text-q12-secondary leading-relaxed">
+            <div className="p-4 sm:p-8 overflow-y-auto space-y-6 text-xs sm:text-sm text-q12-secondary leading-relaxed">
+              <SkeletonReveal
+                triggerKey={String(isOpen)}
+                skeleton={<TermsSkeleton />}
+                delayMs={125}
+                className="space-y-6"
+              >
               <div className="p-4 sm:p-5 q12-card-radius border border-q12-border bg-q12-subtle space-y-2">
                 <p className="font-semibold text-q12-ink">
                   Official Terms of Use, Local Privacy Policy &amp; Copyright Notice
@@ -85,10 +92,10 @@ export function TermsModal({isOpen, onClose}: TermsModalProps) {
 
               <ol className="space-y-4 list-decimal pl-5">
                 <li>
-                  <strong className="text-q12-ink">Personal Educational Self-Assessment &amp; Non-Commercial Use:</strong> Quadra 12 is a 100% free ($0), non-commercial educational study workspace designed for Class 12 CBSE PCMB students. All 50 Interactive Virtual Lab simulations, 720 verified OMR questions, four NCERT Subject Study Libraries, visual SVG diagrams and graphs, human-approved marking schemes, downloadable A4 Practice Sheet &amp; Marking Scheme PDFs, and local OMR grading are provided strictly for personal educational self-assessment and not for commercial resale, scraping, or redistribution.
+                  <strong className="text-q12-ink">Personal Educational Self-Assessment &amp; Non-Commercial Use:</strong> Quadra 12 is a 100% free ($0), non-commercial educational study workspace designed for Class 12 CBSE PCMB students. All 50 Interactive Virtual Lab simulations, 720 verified OMR questions, four NCERT Subject Study Libraries, visual SVG diagrams and graphs, teacher-verified marking schemes, downloadable A4 Practice Sheet &amp; Marking Scheme PDFs, and local OMR grading are provided strictly for personal educational self-assessment and not for commercial resale, scraping, or redistribution.
                 </li>
                 <li>
-                  <strong className="text-q12-ink">Human-Approved Papers, Idealized Models &amp; Intellectual Property:</strong> All active Examination Hall Main Sheets, marking schemes, chapter study sheets, interactive simulation models (idealized pedagogical NCERT approximations for offline classroom learning), and embedded vector SVG diagrams are independently authored, copyright-safe educational material created for Quadra 12. Embedded 12th Hackers YouTube lecture playlists belong to their respective educators and creators; Quadra 12 organizes them strictly for student revision convenience.
+                  <strong className="text-q12-ink">Teacher-Verified Papers, Idealized Models &amp; Intellectual Property:</strong> All active Examination Hall Main Sheets, marking schemes, chapter study sheets, interactive simulation models (idealized pedagogical NCERT approximations for offline classroom learning), and embedded vector SVG diagrams are independently authored, copyright-safe educational material created for Quadra 12. Embedded 12th Hackers YouTube lecture playlists belong to their respective educators and creators; Quadra 12 organizes them strictly for student revision convenience.
                 </li>
                 <li>
                   <strong className="text-q12-ink">Offline-First Local Storage &amp; Student Profile Isolation:</strong> To protect privacy and work 100% offline:
@@ -117,6 +124,7 @@ export function TermsModal({isOpen, onClose}: TermsModalProps) {
                   © 2026 Quadra 12 · <span className="font-semibold text-q12-accent">Creator: AriYan Pal (Keśava Dāsa)</span>
                 </span>
               </div>
+              </SkeletonReveal>
             </div>
 
             {/* Footer action */}

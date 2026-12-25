@@ -20,7 +20,7 @@ export function AuthorReviewPanel() {
         </h3>
         <p className="mt-1 text-xs text-q12-secondary leading-relaxed">
           All {VERIFIED_MAIN_PAPERS.length} examination papers available below have passed
-          reviewer verification with a complete, human-approved Marking Scheme covering every
+          reviewer verification with a complete, teacher-verified Marking Scheme covering every
           question. Incomplete drafts ({BLOCKED_GOVERNANCE_SAMPLES.length} internal validation
           checks) are kept outside the student hall automatically.
         </p>

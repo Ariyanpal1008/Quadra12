@@ -37,6 +37,7 @@ import {
   X,
 } from 'lucide-react';
 import {APPLE_SPRING} from './FluidPrimitives';
+import {SettingsSkeleton, SkeletonReveal} from './ScreenSkeletons';
 import {
   STORAGE_CUSTOM_BOARD_DATE_KEY,
   SyncableWorkspaceState,
@@ -901,7 +902,7 @@ export function SettingsModal({
             animate={{opacity: 1, y: 0, scale: 1}}
             exit={{opacity: 0, y: 12, scale: 0.98}}
             transition={APPLE_SPRING}
-            className="relative z-10 w-full max-w-[960px] max-h-[90vh] flex flex-col overflow-hidden q12-card-radius border border-q12-border bg-q12-subtle text-q12-ink shadow-2xl"
+            className="relative z-10 w-full max-w-[960px] max-h-[90dvh] flex flex-col overflow-hidden q12-card-radius border border-q12-border bg-q12-subtle text-q12-ink shadow-2xl"
           >
             {/* Header */}
             <div className="px-5 sm:px-6 py-4 border-b border-q12-border bg-q12-surface flex items-center justify-between gap-4 shrink-0">
@@ -998,7 +999,13 @@ export function SettingsModal({
               </aside>
 
               {/* Right Content Pane */}
-              <div className="flex-1 p-5 sm:p-6 overflow-y-auto space-y-5">
+              <div className="flex-1 p-4 sm:p-6 overflow-y-auto space-y-5">
+                <SkeletonReveal
+                  triggerKey={`${isOpen}-${activeTab}`}
+                  skeleton={<SettingsSkeleton />}
+                  delayMs={125}
+                  className="space-y-5"
+                >
                 {/* 1. CLOUD SYNC */}
                 {activeTab === 'sync' && (
                   <div className="space-y-5">
@@ -2112,6 +2119,7 @@ export function SettingsModal({
                     </div>
                   </div>
                 )}
+                </SkeletonReveal>
               </div>
             </div>
 

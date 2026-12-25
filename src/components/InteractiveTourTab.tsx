@@ -120,12 +120,12 @@ const TOUR_STEPS: {
     label: 'Exam Hall',
     title: 'Verified PCMB OMR, 720-Q Practice Mode & Local PDFs',
     summary:
-      'Write human-approved OMR papers with deterministic scoring, drill 720 verified questions (180 per subject) in Practice Mode, browse the 2026–27 SQP Archive, and download Practice Sheet & Marking Scheme A4 PDFs at any score.',
+      'Write teacher-verified OMR papers with deterministic scoring, drill 720 verified questions (180 per subject) in Practice Mode, browse the 2026–27 SQP Archive, and download Practice Sheet & Marking Scheme A4 PDFs at any score.',
     targetSection: 'exam',
     ctaLabel: 'Enter Examination Hall',
     hotspots: [
       {
-        label: 'Human-Approved Governance & OMR Engine',
+        label: 'Teacher-Verified Governance & OMR Engine',
         detail: 'Only Published papers with complete Marking Schemes admit live OMR tests; answer keys stay stripped until submission.',
       },
       {

@@ -1,4 +1,5 @@
-import {useEffect, useMemo, useRef, useState} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {flushSync} from 'react-dom';
 import {
   AnimatePresence,
   MotionConfig,
@@ -71,6 +72,15 @@ import {TermsModal} from './components/TermsModal';
 import {SettingsModal, SettingsTab} from './components/SettingsModal';
 import {ThreeLabModal, ThreeSceneId} from './components/ThreeLabModal';
 import {OfflineIndicator} from './components/PWAInstallButton';
+import {
+  ExamHallSkeleton,
+  HackersSkeleton,
+  LabHubSkeleton,
+  OverviewSkeleton,
+  SimulationSkeleton,
+  SkeletonReveal,
+  TrackerSkeleton,
+} from './components/ScreenSkeletons';
 import {
   ReleaseUpdateInfo,
   checkLatestGitHubRelease,
@@ -353,6 +363,7 @@ export default function App() {
       : {view: 'overview', trackerSubject: 'physics', labFilter: 'all', simId: null},
   );
   const [activeView, setActiveView] = useState<ActiveView>(initialRoute.view);
+  const hasLeftOverviewRef = useRef(initialRoute.view !== 'overview');
   const [trackerSubject, setTrackerSubject] = useState<SubjectId>(initialRoute.trackerSubject);
   const [labFilter, setLabFilter] = useState<SubjectId | 'all'>(initialRoute.labFilter);
   const [activeSimId, setActiveSimId] = useState<string | null>(initialRoute.simId);
@@ -383,6 +394,8 @@ export default function App() {
     ensureV2ToV3SafeMigration();
     const raf = window.requestAnimationFrame(() => {
       document.documentElement.classList.remove('is-deep-link');
+      const win = window as Window & {__q12HideBootSkeleton?: () => void};
+      win.__q12HideBootSkeleton?.();
     });
     const onSwUpdate = (e: Event) => {
       const custom = e as CustomEvent<ServiceWorkerRegistration>;
@@ -396,6 +409,12 @@ export default function App() {
       window.removeEventListener('quadra12-sw-update', onSwUpdate as EventListener);
     };
   }, []);
+
+  useEffect(() => {
+    if (activeView !== 'overview') {
+      hasLeftOverviewRef.current = true;
+    }
+  }, [activeView]);
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -530,20 +549,104 @@ export default function App() {
   } | null>(null);
 
   const hasEvaluatedInitialAchievementsRef = useRef(false);
+  const themeTransitionSeqRef = useRef(0);
 
-  useEffect(() => {
-    const isDark = theme === 'dark';
-    document.documentElement.classList.toggle('dark', isDark);
+  const applyThemeImmediate = useCallback((nextTheme: ThemeMode) => {
+    const nextIsDark = nextTheme === 'dark';
+    document.documentElement.classList.toggle('dark', nextIsDark);
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) {
-      themeMeta.setAttribute('content', isDark ? '#161412' : '#FAF8F3');
+      themeMeta.setAttribute('content', nextIsDark ? '#161412' : '#FAF8F3');
     }
     try {
-      window.localStorage.setItem(STORAGE_THEME_KEY, theme);
+      window.localStorage.setItem(STORAGE_THEME_KEY, nextTheme);
     } catch {
       // Ignore storage quota errors
     }
-  }, [theme]);
+  }, []);
+
+  const toggleThemeWithReveal = useCallback(
+    (nextTheme: ThemeMode, originEl?: HTMLElement | null) => {
+      if (nextTheme === theme) return;
+
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const docWithTransition = document as Document & {
+        startViewTransition?: (cb: () => void) => {
+          ready: Promise<void>;
+          finished: Promise<void>;
+        };
+      };
+
+      // Graceful fallback when View Transitions API is unavailable or reduced motion is requested
+      if (!docWithTransition.startViewTransition || prefersReduced) {
+        applyThemeImmediate(nextTheme);
+        setTheme(nextTheme);
+        return;
+      }
+
+      const rect = originEl?.getBoundingClientRect();
+      const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+      const y = rect ? rect.top + rect.height / 2 : 32;
+      const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y),
+      );
+
+      const seq = ++themeTransitionSeqRef.current;
+      const rootEl = document.documentElement;
+      rootEl.classList.add('q12-theme-transitioning');
+
+      let transition: {ready: Promise<void>; finished: Promise<void>};
+      try {
+        transition = docWithTransition.startViewTransition(() => {
+          applyThemeImmediate(nextTheme);
+          flushSync(() => {
+            setTheme(nextTheme);
+          });
+        });
+      } catch {
+        rootEl.classList.remove('q12-theme-transitioning');
+        applyThemeImmediate(nextTheme);
+        setTheme(nextTheme);
+        return;
+      }
+
+      transition.ready
+        .then(() => {
+          if (seq !== themeTransitionSeqRef.current) return;
+          rootEl.animate(
+            {
+              clipPath: [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${endRadius}px at ${x}px ${y}px)`,
+              ],
+            },
+            {
+              duration: 500,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              fill: 'forwards',
+              pseudoElement: '::view-transition-new(root)',
+            },
+          );
+        })
+        .catch(() => {
+          // Ignore interrupted transition errors safely
+        });
+
+      transition.finished.finally(() => {
+        if (seq === themeTransitionSeqRef.current) {
+          rootEl.classList.remove('q12-theme-transitioning');
+        }
+      });
+    },
+    [applyThemeImmediate, theme],
+  );
+
+  useEffect(() => {
+    applyThemeImmediate(theme);
+  }, [applyThemeImmediate, theme]);
 
   useEffect(() => {
     try {
@@ -1365,7 +1468,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <div className="min-h-dvh flex flex-col bg-q12-canvas text-q12-ink transition-colors duration-200 apple-hydrate-root">
         <header className="sticky top-0 z-40 apple-glass-bar transition-colors duration-300">
-          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 sm:gap-6">
+          <div className="max-w-[1200px] mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-6 q12-narrow-tight">
             {/* Zone 1: Brand icon + wordmark */}
             <motion.button
               type="button"
@@ -1373,7 +1476,7 @@ export default function App() {
               whileTap={{scale: 0.96}}
               transition={APPLE_SPRING}
               onClick={() => navigateTo('overview')}
-              className="inline-flex items-center gap-2.5 text-lg font-semibold tracking-tight text-q12-ink whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-q12-accent"
+              className="inline-flex items-center gap-2 sm:gap-2.5 text-base sm:text-lg font-semibold tracking-tight text-q12-ink whitespace-nowrap shrink-0 min-w-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-q12-accent"
               style={{fontFamily: 'var(--font-display)'}}
             >
               <img
@@ -1424,7 +1527,7 @@ export default function App() {
             </nav>
 
             {/* Zone 3: Theme Switch + Primary Action */}
-            <div className="flex items-center gap-2.5 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
               <motion.button
                 type="button"
                 role="switch"
@@ -1432,26 +1535,43 @@ export default function App() {
                 aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
                 title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
                 whileHover={{y: -1}}
-                whileTap={{scale: 0.95}}
+                whileTap={{scale: 0.93}}
                 transition={{duration: 0.15}}
-                onClick={() => {
-                  const nextTheme = theme === 'dark' ? 'light' : 'dark';
+                onClick={(e) => {
+                  const nextTheme: ThemeMode = theme === 'dark' ? 'light' : 'dark';
                   playThemeSwitchSound(nextTheme === 'dark');
-                  setTheme(nextTheme);
+                  toggleThemeWithReveal(nextTheme, e.currentTarget);
                 }}
-                className="inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium q12-control-radius border border-q12-border bg-q12-surface text-q12-ink hover:bg-q12-elevated transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-q12-accent"
+                className="inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium q12-control-radius border border-q12-border bg-q12-surface text-q12-ink hover:bg-q12-elevated transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-q12-accent overflow-hidden"
               >
-                {isDark ? (
-                  <>
-                    <Sun className="w-4 h-4 text-q12-amber" aria-hidden="true" />
-                    <span className="hidden sm:inline">Light</span>
-                  </>
-                ) : (
-                  <>
-                    <Moon className="w-4 h-4 text-q12-secondary" aria-hidden="true" />
-                    <span className="hidden sm:inline">Dark</span>
-                  </>
-                )}
+                <span className="relative w-4 h-4 inline-flex items-center justify-center shrink-0">
+                  <AnimatePresence mode="wait" initial={false}>
+                    {isDark ? (
+                      <motion.span
+                        key="sun"
+                        initial={{rotate: -75, scale: 0.65, opacity: 0}}
+                        animate={{rotate: 0, scale: 1, opacity: 1}}
+                        exit={{rotate: 75, scale: 0.65, opacity: 0}}
+                        transition={{duration: 0.24, ease: APPLE_EASE}}
+                        className="inline-flex items-center justify-center"
+                      >
+                        <Sun className="w-4 h-4 text-q12-amber" aria-hidden="true" />
+                      </motion.span>
+                    ) : (
+                      <motion.span
+                        key="moon"
+                        initial={{rotate: 75, scale: 0.65, opacity: 0}}
+                        animate={{rotate: 0, scale: 1, opacity: 1}}
+                        exit={{rotate: -75, scale: 0.65, opacity: 0}}
+                        transition={{duration: 0.24, ease: APPLE_EASE}}
+                        className="inline-flex items-center justify-center"
+                      >
+                        <Moon className="w-4 h-4 text-q12-secondary" aria-hidden="true" />
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                </span>
+                <span className="hidden sm:inline">{isDark ? 'Light' : 'Dark'}</span>
               </motion.button>
 
               {/* Header Mute / Unmute Toggle */}
@@ -1615,9 +1735,15 @@ export default function App() {
                 initial={false}
                 animate={{opacity: 1, y: 0, scale: 1}}
                 exit={{opacity: 0, y: -10, scale: 0.992}}
-                transition={{duration: 0.3, ease: APPLE_EASE}}
-                className="space-y-10 sm:space-y-14"
+                transition={{duration: 0.26, ease: APPLE_EASE}}
               >
+                <SkeletonReveal
+                  triggerKey="overview"
+                  skeleton={<OverviewSkeleton />}
+                  skipInitial={!hasLeftOverviewRef.current}
+                  delayMs={140}
+                  className="space-y-10 sm:space-y-14"
+                >
                 {/* Hero Workspace Overview */}
                 <section className="relative overflow-hidden bg-q12-surface border border-q12-border q12-card-radius p-4 sm:p-8 lg:p-12 apple-surface">
                   <ScrollParallaxBackdrop
@@ -2106,7 +2232,7 @@ export default function App() {
                           whileTap={{scale: 0.965}}
                           transition={APPLE_SPRING}
                           onClick={() => navigateTo('hackers')}
-                          className="w-full sm:w-auto min-w-[260px] inline-flex items-center justify-between gap-4 px-5 py-3 text-sm font-medium text-q12-btn-ink bg-q12-btn hover:bg-q12-btn-hover q12-control-radius transition-colors whitespace-nowrap"
+                          className="w-full sm:w-auto sm:min-w-[260px] inline-flex items-center justify-between gap-4 px-5 py-3 text-sm font-medium text-q12-btn-ink bg-q12-btn hover:bg-q12-btn-hover q12-control-radius transition-colors whitespace-nowrap"
                         >
                           <span className="inline-flex items-center gap-2">
                             <Play className="w-4 h-4" aria-hidden="true" />
@@ -2118,104 +2244,135 @@ export default function App() {
                     </div>
                   </section>
                 </ScrollRevealBand>
+                </SkeletonReveal>
               </motion.div>
             )}
 
             {activeView === 'tracker' && (
               <motion.div
                 key="tracker"
-                initial={{opacity: 0, y: 14, scale: 0.992}}
-                animate={{opacity: 1, y: 0, scale: 1}}
-                exit={{opacity: 0, y: -10, scale: 0.992}}
-                transition={{duration: 0.28, ease: APPLE_EASE}}
+                initial={{opacity: 0, y: 12}}
+                animate={{opacity: 1, y: 0}}
+                exit={{opacity: 0, y: -8}}
+                transition={{duration: 0.24, ease: APPLE_EASE}}
               >
-                <SubjectTrackerSection
-                  selectedSubjectId={trackerSubject}
-                  initialChapterId={trackerDeepLinkChapterId}
-                  onSelectSubject={(subId) => {
-                    setTrackerSubject(subId);
-                    setTrackerDeepLinkChapterId(null);
-                    pushHash(`#tracker/${subId}`);
-                  }}
-                  completedChapters={completedChapters}
-                  chapterTasks={chapterTasks}
-                  onToggleChapter={handleToggleChapter}
-                  onToggleChapterTask={handleToggleChapterTask}
-                  onToggleSubjectStage={handleToggleSubjectStage}
-                  onMarkSubjectComplete={handleMarkSubjectComplete}
-                  onResetSubject={handleResetSubject}
-                  onEnterExamHallForSubject={handleEnterExamForSubject}
-                  onOpenThreeLab={(subId) => openThreeLab(subId)}
-                  onOpenInteractiveLab={handleOpenChapterSimulation}
-                  onOpenSubjectLab={handleOpenSubjectLab}
-                />
+                <SkeletonReveal
+                  triggerKey={`tracker-${trackerSubject}`}
+                  skeleton={<TrackerSkeleton />}
+                  delayMs={150}
+                >
+                  <SubjectTrackerSection
+                    selectedSubjectId={trackerSubject}
+                    initialChapterId={trackerDeepLinkChapterId}
+                    onSelectSubject={(subId) => {
+                      setTrackerSubject(subId);
+                      setTrackerDeepLinkChapterId(null);
+                      pushHash(`#tracker/${subId}`);
+                    }}
+                    completedChapters={completedChapters}
+                    chapterTasks={chapterTasks}
+                    onToggleChapter={handleToggleChapter}
+                    onToggleChapterTask={handleToggleChapterTask}
+                    onToggleSubjectStage={handleToggleSubjectStage}
+                    onMarkSubjectComplete={handleMarkSubjectComplete}
+                    onResetSubject={handleResetSubject}
+                    onEnterExamHallForSubject={handleEnterExamForSubject}
+                    onOpenThreeLab={(subId) => openThreeLab(subId)}
+                    onOpenInteractiveLab={handleOpenChapterSimulation}
+                    onOpenSubjectLab={handleOpenSubjectLab}
+                  />
+                </SkeletonReveal>
               </motion.div>
             )}
 
             {activeView === 'lab' && (
               <motion.div
                 key="lab"
-                initial={{opacity: 0, y: 14, scale: 0.992}}
-                animate={{opacity: 1, y: 0, scale: 1}}
-                exit={{opacity: 0, y: -10, scale: 0.992}}
-                transition={{duration: 0.28, ease: APPLE_EASE}}
+                initial={{opacity: 0, y: 12}}
+                animate={{opacity: 1, y: 0}}
+                exit={{opacity: 0, y: -8}}
+                transition={{duration: 0.24, ease: APPLE_EASE}}
               >
-                <LabHubSection
-                  initialSubjectFilter={labFilter}
-                  onNavigatePath={navigateByLabPath}
-                  onOpenStudyNotes={handleOpenChapterInTracker}
-                  onOpenThreeLab={(sceneId) => openThreeLab(sceneId)}
-                />
+                <SkeletonReveal
+                  triggerKey={`lab-${labFilter}`}
+                  skeleton={<LabHubSkeleton />}
+                  delayMs={150}
+                >
+                  <LabHubSection
+                    initialSubjectFilter={labFilter}
+                    onNavigatePath={navigateByLabPath}
+                    onOpenStudyNotes={handleOpenChapterInTracker}
+                    onOpenThreeLab={(sceneId) => openThreeLab(sceneId)}
+                  />
+                </SkeletonReveal>
               </motion.div>
             )}
 
             {activeView === 'simulation' && activeSimulation && (
               <motion.div
                 key={`simulation-${activeSimulation.id}`}
-                initial={{opacity: 0, y: 14, scale: 0.992}}
-                animate={{opacity: 1, y: 0, scale: 1}}
-                exit={{opacity: 0, y: -10, scale: 0.992}}
-                transition={{duration: 0.28, ease: APPLE_EASE}}
+                initial={{opacity: 0, y: 12}}
+                animate={{opacity: 1, y: 0}}
+                exit={{opacity: 0, y: -8}}
+                transition={{duration: 0.24, ease: APPLE_EASE}}
               >
-                <LabWorkbench
-                  spec={activeSimulation}
-                  onNavigatePath={navigateByLabPath}
-                  onOpenStudyNotes={handleOpenChapterInTracker}
-                />
+                <SkeletonReveal
+                  triggerKey={`sim-${activeSimulation.id}`}
+                  skeleton={<SimulationSkeleton />}
+                  delayMs={150}
+                >
+                  <LabWorkbench
+                    spec={activeSimulation}
+                    onNavigatePath={navigateByLabPath}
+                    onOpenStudyNotes={handleOpenChapterInTracker}
+                  />
+                </SkeletonReveal>
               </motion.div>
             )}
 
             {activeView === 'exam-hall' && (
               <motion.div
                 key="exam-hall"
-                initial={{opacity: 0, y: 14, scale: 0.992}}
-                animate={{opacity: 1, y: 0, scale: 1}}
-                exit={{opacity: 0, y: -10, scale: 0.992}}
-                transition={{duration: 0.28, ease: APPLE_EASE}}
+                initial={{opacity: 0, y: 12}}
+                animate={{opacity: 1, y: 0}}
+                exit={{opacity: 0, y: -8}}
+                transition={{duration: 0.24, ease: APPLE_EASE}}
               >
-                <ExamHallSection
-                  initialSubjectId={examTargetSubject}
-                  bestScores={bestScores}
-                  onSaveAttempt={handleSaveExamAttempt}
-                  onOpenChapterInTracker={handleOpenChapterInTracker}
-                />
+                <SkeletonReveal
+                  triggerKey={`exam-hall-${examTargetSubject}`}
+                  skeleton={<ExamHallSkeleton />}
+                  delayMs={160}
+                >
+                  <ExamHallSection
+                    initialSubjectId={examTargetSubject}
+                    bestScores={bestScores}
+                    onSaveAttempt={handleSaveExamAttempt}
+                    onOpenChapterInTracker={handleOpenChapterInTracker}
+                  />
+                </SkeletonReveal>
               </motion.div>
             )}
 
             {activeView === 'hackers' && (
               <motion.div
                 key="hackers"
-                initial={{opacity: 0, y: 14, scale: 0.992}}
-                animate={{opacity: 1, y: 0, scale: 1}}
-                exit={{opacity: 0, y: -10, scale: 0.992}}
-                transition={{duration: 0.28, ease: APPLE_EASE}}
+                initial={{opacity: 0, y: 12}}
+                animate={{opacity: 1, y: 0}}
+                exit={{opacity: 0, y: -8}}
+                transition={{duration: 0.24, ease: APPLE_EASE}}
               >
-                <HackersPlaylistSection
-                  watchedLectures={watchedLectures}
-                  chapterTasks={chapterTasks}
-                  onToggleWatched={handleToggleWatched}
-                  onSetChapterLectureDone={handleSetChapterLectureDone}
-                />
+                <SkeletonReveal
+                  triggerKey="hackers"
+                  skeleton={<HackersSkeleton />}
+                  delayMs={150}
+                >
+                  <HackersPlaylistSection
+                    watchedLectures={watchedLectures}
+                    chapterTasks={chapterTasks}
+                    onToggleWatched={handleToggleWatched}
+                    onSetChapterLectureDone={handleSetChapterLectureDone}
+                  />
+                </SkeletonReveal>
               </motion.div>
             )}
           </AnimatePresence>

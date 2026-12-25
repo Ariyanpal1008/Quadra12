@@ -32,7 +32,7 @@ export class ErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-q12-canvas text-q12-ink flex items-center justify-center p-6">
+        <div className="min-h-dvh bg-q12-canvas text-q12-ink flex items-center justify-center p-6">
           <div className="max-w-md w-full bg-q12-surface border border-q12-border q12-card-radius p-6 sm:p-7 space-y-4 apple-surface">
             <h1
               className="text-lg font-bold"

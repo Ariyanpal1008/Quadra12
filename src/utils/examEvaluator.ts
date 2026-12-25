@@ -61,7 +61,7 @@ export function canPublishExamPaper(
   if (!isApprovedOrPublishedStatus(markingScheme.approvalStatus)) {
     return {
       allowed: false,
-      reason: `Marking Scheme status is "${markingScheme.approvalStatus}". Both Question Paper and Marking Scheme must be human-approved before publication.`,
+      reason: `Marking Scheme status is "${markingScheme.approvalStatus}". Both Question Paper and Marking Scheme must be teacher-verified before publication.`,
     };
   }
 
@@ -148,7 +148,7 @@ export interface EvaluateOmrInput {
 }
 
 /**
- * 100% deterministic local OMR evaluation against the linked human-approved Marking Scheme.
+ * 100% deterministic local OMR evaluation against the linked teacher-verified Marking Scheme.
  * Never alters the source Exam Hall Main Sheet; generates an immutable PracticeSheetSnapshot
  * paired to the student's individual attemptId & studentProfileId.
  */
