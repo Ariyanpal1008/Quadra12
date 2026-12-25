@@ -1,6 +1,6 @@
 {
-  "name": "Fernhollow",
-  "description": "A regenerative design studio. Wander through a night valley of flowers that grows as you move.",
+  "name": "Quadra 12",
+  "description": "Free Class 12 CBSE PCMB study workspace for Physics, Chemistry, Biology, and Mathematics with an NCERT syllabus tracker, 50 interactive virtual labs, OMR examination hall, and 12th Hackers lectures.",
   "requestFramePermissions": ["camera"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
