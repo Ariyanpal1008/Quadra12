@@ -173,7 +173,7 @@ const GUIDE_SECTIONS: {
       'Browse and watch every chapter lecture from all four 12th Hackers YouTube playlists, auto-synced with the Lecture done box in Subject Tracker.',
     howToUse: [
       'Click Watch Playlist on any subject card to open the full 10–14 lecture playlist queue beside the player.',
-      'Or click Watch & Notes on any unit card to inspect High-Yield Board Topics, formulas, and switch chapter videos.',
+      'Or click Watch Lecture on any unit card to inspect High-Yield Board Topics, formulas, and switch chapter videos.',
       'Tap the Full Screen button at the bottom-right corner of any lecture player to automatically lock mobile full-screen into Landscape view.',
       'If embedded video stalls in your browser, cycle Player: Standard / Pure Embed / No-Cookie, open Quadra 12 in a full tab, or click Open on YouTube and tap Mark Done & Next when you return.',
     ],

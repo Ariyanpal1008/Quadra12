@@ -1,4 +1,5 @@
 import {useCallback, useEffect, useState} from 'react';
+import {createPortal} from 'react-dom';
 import {AnimatePresence, motion} from 'motion/react';
 import {
   Check,
@@ -443,6 +444,15 @@ export function HackersPlaylistSection({
     return () => window.clearTimeout(timer);
   }, [syncNotice]);
 
+  useEffect(() => {
+    if (!activeLecture && !activePlaylistSubject) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [activeLecture, activePlaylistSubject]);
+
   const openSubjectPlaylistModal = (subject: SubjectConfig) => {
     const firstUnwatched = subject.playlistVideos.findIndex(
       (v) => !chapterTasks[v.chapterId]?.lecture,
@@ -782,7 +792,7 @@ export function HackersPlaylistSection({
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-q12-btn-ink bg-q12-btn hover:bg-q12-btn-hover q12-control-radius transition-colors whitespace-nowrap shrink-0"
                   >
                     <Play className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Watch &amp; Notes</span>
+                    <span>Watch Lecture</span>
                   </motion.button>
                 </div>
               </motion.article>
@@ -792,38 +802,45 @@ export function HackersPlaylistSection({
       )}
 
       {/* Official Full YouTube Playlist Theater Modal (With Clickable Lecture Queue & Auto-Sync) */}
-      <AnimatePresence>
-        {activePlaylistSubject && (() => {
-          const videos = activePlaylistSubject.playlistVideos;
-          const safeIdx = Math.min(selectedPlaylistIdx, Math.max(0, videos.length - 1));
-          const currentVideo = videos[safeIdx];
-          const doneInPlaylist = videos.filter((v) =>
-            Boolean(chapterTasks[v.chapterId]?.lecture),
-          ).length;
-          const isCurrentDone = currentVideo
-            ? Boolean(chapterTasks[currentVideo.chapterId]?.lecture)
-            : false;
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {activePlaylistSubject && (() => {
+              const videos = activePlaylistSubject.playlistVideos;
+              const safeIdx = Math.min(selectedPlaylistIdx, Math.max(0, videos.length - 1));
+              const currentVideo = videos[safeIdx];
+              const doneInPlaylist = videos.filter((v) =>
+                Boolean(chapterTasks[v.chapterId]?.lecture),
+              ).length;
+              const isCurrentDone = currentVideo
+                ? Boolean(chapterTasks[currentVideo.chapterId]?.lecture)
+                : false;
 
-          return (
-            <motion.div
-              initial={{opacity: 0}}
-              animate={{opacity: 1}}
-              exit={{opacity: 0}}
-              transition={{duration: 0.18}}
-              className="fixed inset-0 z-50 flex items-center justify-center bg-q12-overlay backdrop-blur-xs p-3 sm:p-6"
-              onClick={() => setActivePlaylistSubject(null)}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="playlist-player-title"
-            >
-              <motion.div
-                initial={{opacity: 0, y: 14, scale: 0.98}}
-                animate={{opacity: 1, y: 0, scale: 1}}
-                exit={{opacity: 0, y: 10, scale: 0.98}}
-                transition={{duration: 0.2, ease: [0.16, 1, 0.3, 1]}}
-                className="relative w-full max-w-6xl max-h-[92vh] flex flex-col bg-q12-surface border border-q12-border q12-card-radius shadow-2xl overflow-hidden"
-                onClick={(e) => e.stopPropagation()}
-              >
+              return (
+                <div
+                  key={`playlist-modal-${activePlaylistSubject.id}`}
+                  className="fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-6"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="playlist-player-title"
+                >
+                  <motion.div
+                    initial={{opacity: 0}}
+                    animate={{opacity: 1}}
+                    exit={{opacity: 0}}
+                    transition={{duration: 0.16, ease: APPLE_EASE}}
+                    onClick={() => setActivePlaylistSubject(null)}
+                    className="fixed inset-0 z-0 bg-q12-overlay backdrop-blur-[3px]"
+                    aria-hidden="true"
+                  />
+                  <motion.div
+                    initial={{opacity: 0, y: 14, scale: 0.98}}
+                    animate={{opacity: 1, y: 0, scale: 1}}
+                    exit={{opacity: 0, y: 10, scale: 0.98}}
+                    transition={{duration: 0.2, ease: APPLE_EASE}}
+                    className="relative z-10 w-full max-w-6xl max-h-[92dvh] flex flex-col bg-q12-surface border border-q12-border q12-card-radius shadow-2xl overflow-hidden will-change-transform"
+                    onClick={(e) => e.stopPropagation()}
+                  >
                 <div className="flex flex-wrap items-center justify-between gap-4 px-5 sm:px-6 py-4 border-b border-q12-border shrink-0">
                   <div>
                     <p className="text-xs text-q12-muted font-mono tabular-nums">
@@ -837,7 +854,7 @@ export function HackersPlaylistSection({
                     </h2>
                   </div>
 
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={cycleEmbedMode}
@@ -872,7 +889,7 @@ export function HackersPlaylistSection({
                       type="button"
                       onClick={() => setActivePlaylistSubject(null)}
                       aria-label="Close playlist player"
-                      className="inline-flex items-center justify-center w-9 h-9 q12-control-radius text-q12-secondary hover:text-q12-ink hover:bg-q12-elevated"
+                      className="inline-flex items-center justify-center w-9 h-9 q12-control-radius text-q12-secondary hover:text-q12-ink hover:bg-q12-elevated shrink-0"
                     >
                       <X className="w-5 h-5" />
                     </button>
@@ -1114,56 +1131,65 @@ export function HackersPlaylistSection({
                   </div>
                 </div>
               </motion.div>
-            </motion.div>
+            </div>
           );
         })()}
-      </AnimatePresence>
+      </AnimatePresence>,
+          document.body,
+        )}
 
       {/* Episode Study Workspace + Embedded Chapter Lecture Switcher Modal */}
-      <AnimatePresence>
-        {activeLecture && (() => {
-          const subject = getSubjectMeta(activeLecture.subjectId);
-          const episodeVideos = subject.playlistVideos.filter((v) =>
-            activeLecture.chapterIds.includes(v.chapterId),
-          );
-          const safeEpIdx = Math.min(
-            activeEpisodeVideoIdx,
-            Math.max(0, episodeVideos.length - 1),
-          );
-          const currentEpVideo = episodeVideos[safeEpIdx];
-          const currentEpDone = currentEpVideo
-            ? Boolean(chapterTasks[currentEpVideo.chapterId]?.lecture)
-            : false;
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {activeLecture && (() => {
+              const subject = getSubjectMeta(activeLecture.subjectId);
+              const episodeVideos = subject.playlistVideos.filter((v) =>
+                activeLecture.chapterIds.includes(v.chapterId),
+              );
+              const safeEpIdx = Math.min(
+                activeEpisodeVideoIdx,
+                Math.max(0, episodeVideos.length - 1),
+              );
+              const currentEpVideo = episodeVideos[safeEpIdx];
+              const currentEpDone = currentEpVideo
+                ? Boolean(chapterTasks[currentEpVideo.chapterId]?.lecture)
+                : false;
 
-          return (
-            <motion.div
-              initial={{opacity: 0}}
-              animate={{opacity: 1}}
-              exit={{opacity: 0}}
-              transition={{duration: 0.18}}
-              className="fixed inset-0 z-50 flex items-center justify-center bg-q12-overlay backdrop-blur-xs p-4 sm:p-6"
-              onClick={() => setActiveLecture(null)}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="lecture-modal-title"
-            >
-              <motion.div
-                initial={{opacity: 0, y: 14, scale: 0.98}}
-                animate={{opacity: 1, y: 0, scale: 1}}
-                exit={{opacity: 0, y: 10, scale: 0.98}}
-                transition={{duration: 0.2, ease: [0.16, 1, 0.3, 1]}}
-                className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-q12-surface border border-q12-border q12-card-radius shadow-2xl"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <div className="sticky top-0 z-10 flex items-center justify-between gap-4 bg-q12-surface px-6 py-4 border-b border-q12-border">
-                  <div className="flex items-center gap-2 text-xs text-q12-muted">
-                    <span>{activeLecture.series}</span>
+              return (
+                <div
+                  key={`lecture-modal-${activeLecture.id}`}
+                  className="fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-6"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="lecture-modal-title"
+                >
+                  <motion.div
+                    initial={{opacity: 0}}
+                    animate={{opacity: 1}}
+                    exit={{opacity: 0}}
+                    transition={{duration: 0.16, ease: APPLE_EASE}}
+                    onClick={() => setActiveLecture(null)}
+                    className="fixed inset-0 z-0 bg-q12-overlay backdrop-blur-[3px]"
+                    aria-hidden="true"
+                  />
+                  <motion.div
+                    initial={{opacity: 0, y: 14, scale: 0.98}}
+                    animate={{opacity: 1, y: 0, scale: 1}}
+                    exit={{opacity: 0, y: 10, scale: 0.98}}
+                    transition={{duration: 0.2, ease: APPLE_EASE}}
+                    className="relative z-10 w-full max-w-4xl max-h-[92dvh] overflow-y-auto overscroll-contain bg-q12-surface border border-q12-border q12-card-radius shadow-2xl will-change-transform"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 bg-q12-surface px-4 sm:px-6 py-3.5 sm:py-4 border-b border-q12-border">
+                  <div className="flex items-center gap-2 text-xs text-q12-muted min-w-0">
+                    <span className="truncate">{activeLecture.series}</span>
                     <span aria-hidden="true">·</span>
-                    <span>{activeLecture.episodeNumber}</span>
+                    <span className="shrink-0">{activeLecture.episodeNumber}</span>
                     <span aria-hidden="true">·</span>
-                    <span className="font-mono tabular-nums">{episodeVideos.length} Chapter Videos</span>
+                    <span className="font-mono tabular-nums shrink-0">{episodeVideos.length} Chapter Videos</span>
                   </div>
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={cycleEmbedMode}
@@ -1420,10 +1446,12 @@ export function HackersPlaylistSection({
                   </div>
                 </div>
               </motion.div>
-            </motion.div>
+            </div>
           );
         })()}
-      </AnimatePresence>
+      </AnimatePresence>,
+          document.body,
+        )}
     </section>
   );
 }

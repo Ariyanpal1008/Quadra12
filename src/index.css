@@ -348,17 +348,14 @@ html.q12-theme-transitioning *::after {
 @keyframes q12-view-fade-in {
   from {
     opacity: 0;
-    transform: translate3d(0, 6px, 0);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
   }
 }
 
 .q12-view-fade {
-  animation: q12-view-fade-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: transform, opacity;
+  animation: q12-view-fade-in 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 /* Fluid responsive helpers for narrow foldables (280–344px) through wide desktops */
