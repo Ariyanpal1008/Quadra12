@@ -1,4 +1,5 @@
 import {useMemo, useState} from 'react';
+import {motion, useReducedMotion} from 'motion/react';
 import {
   BookOpen,
   CheckCircle2,
@@ -18,6 +19,7 @@ import type {
 } from '../../data/v3Types';
 import {ALL_VERIFIED_QUESTIONS} from '../../data/questionBank';
 import {ExamDiagram} from '../ExamDiagrams';
+import {APPLE_SPRING, ScrollFocusHeading, ScrollRevealBand} from '../FluidPrimitives';
 import {playOmrBubbleSound} from '../../utils/soundEffects';
 
 type PracticeSubMode =
@@ -44,6 +46,7 @@ export function PracticeModeView({
   onRecordPracticeAttempt,
   onOpenChapterInTracker,
 }: PracticeModeViewProps) {
+  const prefersReduced = useReducedMotion();
   const [practiceMode, setPracticeMode] = useState<PracticeSubMode>('chapter');
   const [chapterFilter, setChapterFilter] = useState<string>('all');
   const [topicFilter, setTopicFilter] = useState<string>('all');
@@ -147,32 +150,44 @@ export function PracticeModeView({
   return (
     <div className="space-y-6">
       {/* Practice Filters & Sub-Mode Header */}
-      <div className="bg-q12-surface border border-q12-border q12-card-radius p-5 sm:p-6 space-y-5 apple-surface">
+      <ScrollRevealBand>
+        <div className="bg-q12-surface border border-q12-border q12-card-radius p-5 sm:p-6 space-y-5 apple-surface">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
+          <ScrollFocusHeading key={`practice-head-${subjectId}`}>
             <p className="text-xs font-mono uppercase tracking-[0.08em] text-q12-accent">
               720-Q Bank · {studentName}
             </p>
             <h2 className="mt-1 text-xl font-bold text-q12-ink">
               Practice Mode
             </h2>
-          </div>
+          </ScrollFocusHeading>
 
           <div className="flex flex-wrap gap-1.5">
-            {SUBJECTS.map((sub) => (
-              <button
-                key={sub.id}
-                type="button"
-                onClick={() => handleSubjectSwitch(sub.id)}
-                className={`px-3 py-1.5 text-xs font-medium q12-control-radius border transition-colors ${
-                  sub.id === subjectId
-                    ? 'bg-q12-accent text-q12-accent-ink border-q12-accent'
-                    : 'bg-q12-subtle border-q12-border text-q12-secondary hover:border-q12-accent/50'
-                }`}
-              >
-                {sub.name}
-              </button>
-            ))}
+            {SUBJECTS.map((sub) => {
+              const active = sub.id === subjectId;
+              return (
+                <button
+                  key={sub.id}
+                  type="button"
+                  onClick={() => handleSubjectSwitch(sub.id)}
+                  aria-pressed={active}
+                  className={`relative overflow-hidden px-3 py-1.5 text-xs font-medium q12-control-radius border transition-colors active:scale-[0.97] ${
+                    active
+                      ? 'text-q12-accent-ink border-q12-accent'
+                      : 'bg-q12-subtle border-q12-border text-q12-secondary hover:border-q12-accent/50 hover:text-q12-ink'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="practice-subject-pill"
+                      transition={prefersReduced ? {duration: 0.01} : APPLE_SPRING}
+                      className="absolute inset-0 bg-q12-accent rounded-[11px] pointer-events-none"
+                    />
+                  )}
+                  <span className="relative z-10">{sub.name}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -192,23 +207,34 @@ export function PracticeModeView({
                 label: `History (${subjectHistory.length})`,
               },
             ] as {id: PracticeSubMode; label: string}[]
-          ).map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => {
-                setPracticeMode(tab.id);
-                setActiveIndex(0);
-              }}
-              className={`px-3 py-1.5 text-xs font-medium q12-control-radius border transition-colors ${
-                practiceMode === tab.id
-                  ? 'bg-q12-btn border-q12-btn text-q12-btn-ink'
-                  : 'bg-q12-subtle border-q12-border text-q12-secondary hover:border-q12-accent/50'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+          ).map((tab) => {
+            const active = practiceMode === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setPracticeMode(tab.id);
+                  setActiveIndex(0);
+                }}
+                aria-pressed={active}
+                className={`relative overflow-hidden px-3 py-1.5 text-xs font-medium q12-control-radius border transition-colors active:scale-[0.97] ${
+                  active
+                    ? 'border-q12-btn text-q12-btn-ink'
+                    : 'bg-q12-subtle border-q12-border text-q12-secondary hover:border-q12-accent/50 hover:text-q12-ink'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="practice-submode-pill"
+                    transition={prefersReduced ? {duration: 0.01} : APPLE_SPRING}
+                    className="absolute inset-0 bg-q12-btn rounded-[11px] pointer-events-none"
+                  />
+                )}
+                <span className="relative z-10">{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Filter Bar */}
@@ -300,15 +326,19 @@ export function PracticeModeView({
             </label>
           </div>
         )}
-      </div>
+        </div>
+      </ScrollRevealBand>
 
       {/* Previous-Attempt Review Sub-View */}
       {practiceMode === 'history' ? (
-        <div className="bg-q12-surface border border-q12-border q12-card-radius p-6 space-y-4 apple-surface">
+        <ScrollRevealBand>
+          <div className="bg-q12-surface border border-q12-border q12-card-radius p-6 space-y-4 apple-surface">
           <div className="flex items-center justify-between">
-            <h3 className="text-base font-semibold text-q12-ink">
-              Practice History — {studentName}
-            </h3>
+            <ScrollFocusHeading>
+              <h3 className="text-base font-semibold text-q12-ink">
+                Practice History — {studentName}
+              </h3>
+            </ScrollFocusHeading>
             <span className="text-xs font-mono tabular-nums text-q12-muted">
               {subjectHistory.length} Logged Responses
             </span>
@@ -359,8 +389,10 @@ export function PracticeModeView({
             </div>
           )}
         </div>
+        </ScrollRevealBand>
       ) : filteredQuestions.length === 0 || !currentQ ? (
-        <div className="bg-q12-surface border border-q12-border q12-card-radius p-8 text-center space-y-3 apple-surface">
+        <ScrollRevealBand>
+          <div className="bg-q12-surface border border-q12-border q12-card-radius p-8 text-center space-y-3 apple-surface">
           <Filter className="w-6 h-6 text-q12-accent mx-auto" strokeWidth={1.5} />
           <p className="text-sm font-medium text-q12-ink">
             No questions match the current filters.
@@ -379,9 +411,11 @@ export function PracticeModeView({
             <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} />
             <span>Reset Filters</span>
           </button>
-        </div>
+          </div>
+        </ScrollRevealBand>
       ) : (
-        <div className="bg-q12-surface border border-q12-border q12-card-radius p-6 sm:p-7 space-y-5 apple-surface">
+        <ScrollRevealBand>
+          <div className="bg-q12-surface border border-q12-border q12-card-radius p-6 sm:p-7 space-y-5 apple-surface">
           {/* Question Navigator & Metadata Header */}
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-q12-border">
             <div className="space-y-0.5">
@@ -463,7 +497,7 @@ export function PracticeModeView({
                   key={letter}
                   type="button"
                   onClick={() => handlePickOption(currentQ, oIdx)}
-                  className={`w-full flex items-center justify-between gap-3 p-3.5 q12-card-radius border text-left transition-colors ${rowClasses}`}
+                  className={`q12-tactile w-full flex items-center justify-between gap-3 p-3.5 q12-card-radius border text-left transition-colors ${rowClasses}`}
                 >
                   <div className="flex items-start gap-3">
                     <span className="font-mono text-xs font-bold shrink-0 pt-0.5">
@@ -556,7 +590,8 @@ export function PracticeModeView({
               </button>
             </div>
           </div>
-        </div>
+          </div>
+        </ScrollRevealBand>
       )}
     </div>
   );

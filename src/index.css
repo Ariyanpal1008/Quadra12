@@ -40,7 +40,7 @@
   --q12-card-shadow-hover: 0 4px 12px -4px rgba(30, 27, 24, 0.12);
   --q12-orb-display: block;
 
-  --q12-bar-bg: rgba(250, 248, 243, 0.84);
+  --q12-bar-bg: rgba(250, 248, 243, 0.78);
   --q12-bar-border: rgba(30, 27, 24, 0.1);
   --q12-pill-bg: #FAF8F3;
   --q12-pill-border: #DDD6C7;
@@ -114,7 +114,7 @@ html.dark {
   --q12-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
   --q12-card-shadow-hover: 0 6px 16px -6px rgba(0, 0, 0, 0.45);
 
-  --q12-bar-bg: rgba(22, 20, 18, 0.84);
+  --q12-bar-bg: rgba(22, 20, 18, 0.78);
   --q12-bar-border: rgba(245, 242, 235, 0.11);
   --q12-pill-bg: #2A2520;
   --q12-pill-border: #423B33;
@@ -187,6 +187,7 @@ html.dark {
   html {
     scroll-behavior: smooth;
     overflow-x: clip;
+    overflow-y: visible;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -201,7 +202,8 @@ html.dark {
     font-family: var(--font-sans);
     background-color: var(--q12-canvas);
     color: var(--q12-ink);
-    overflow-x: clip;
+    overflow-y: visible;
+    touch-action: pan-y pinch-zoom;
     min-height: 100dvh;
   }
 
@@ -245,7 +247,8 @@ html.dark {
 
 html.q12-theme-transitioning::view-transition-new(root) {
   clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 32px));
-  animation: q12-theme-circle-reveal 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: clip-path;
+  animation: q12-theme-circle-reveal 440ms cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 
 html.q12-theme-transitioning,
@@ -261,8 +264,8 @@ html.q12-theme-transitioning *::after {
 
 .apple-glass-bar {
   background-color: var(--q12-bar-bg);
-  backdrop-filter: blur(16px) saturate(1.35);
-  -webkit-backdrop-filter: blur(16px) saturate(1.35);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
   border-bottom: 1px solid var(--q12-bar-border);
 }
 
@@ -344,6 +347,56 @@ html.q12-theme-transitioning *::after {
 
 .q12-control-radius {
   border-radius: var(--q12-radius-control);
+}
+
+/* Subtle academic blueprint graph-paper grid backdrop */
+.q12-blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgba(30, 27, 24, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 27, 24, 0.055) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+html.dark .q12-blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgba(245, 242, 235, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(245, 242, 235, 0.055) 1px, transparent 1px);
+}
+
+/* Tactile press feedback with GPU-only radial soft ripple flash */
+.q12-tactile {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.q12-tactile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.28) 0%, transparent 70%);
+  opacity: 0;
+  transform: scale(0.45);
+  transition:
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 320ms ease-out;
+  pointer-events: none;
+}
+
+.q12-tactile:active {
+  transform: scale(0.975);
+}
+
+.q12-tactile:active::after {
+  opacity: 1;
+  transform: scale(1.25);
+  transition:
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 60ms ease-out;
 }
 
 /* App-wide reusable skeleton shimmer & hardware-accelerated view reveal */
@@ -736,5 +789,13 @@ html.is-deep-link #root > * {
 
   .q12-view-fade {
     animation: none !important;
+  }
+
+  .q12-tactile:active,
+  .q12-tactile::after,
+  .q12-tactile:active::after {
+    transform: none !important;
+    transition: none !important;
+    opacity: 0 !important;
   }
 }

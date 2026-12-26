@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {createPortal} from 'react-dom';
 import {
   AlertTriangle,
   Bookmark,
@@ -17,6 +18,7 @@ import type {
 } from '../../data/v3Types';
 import {ExamDiagram} from '../ExamDiagrams';
 import {playOmrBubbleSound} from '../../utils/soundEffects';
+import {useBodyScrollLock} from '../../utils/scrollLock';
 
 interface OmrExamViewProps {
   paper: VerifiedExamPaper;
@@ -60,6 +62,8 @@ export function OmrExamView({
   onExitExam,
 }: OmrExamViewProps) {
   const [confirmOpen, setConfirmOpen] = useState(false);
+
+  useBodyScrollLock(confirmOpen);
 
   const currentQuestion = questions[currentIndex] ?? questions[0];
   if (!currentQuestion) {
@@ -357,14 +361,16 @@ export function OmrExamView({
       </div>
 
       {/* Submission Review Confirmation Modal */}
-      {confirmOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-q12-overlay q12-modal-backdrop p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="submit-omr-title"
-          onClick={() => setConfirmOpen(false)}
-        >
+      {confirmOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[75] flex items-center justify-center bg-q12-overlay q12-modal-backdrop p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="submit-omr-title"
+            onClick={() => setConfirmOpen(false)}
+          >
           <div
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-md q12-card-radius border border-q12-border bg-q12-surface p-6 shadow-2xl space-y-5"
@@ -419,8 +425,9 @@ export function OmrExamView({
               </button>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body,
+        )}
     </div>
   );
 }

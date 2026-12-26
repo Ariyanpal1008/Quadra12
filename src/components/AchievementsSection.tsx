@@ -1,4 +1,5 @@
 import {useEffect, useState} from 'react';
+import {createPortal} from 'react-dom';
 import {AnimatePresence, motion} from 'motion/react';
 import {
   ArrowUpRight,
@@ -29,7 +30,9 @@ import {
   APPLE_SPRING,
   AnimatedNumber,
   LiquidGlassTabs,
+  ScrollFocusHeading,
 } from './FluidPrimitives';
+import {useBodyScrollLock} from '../utils/scrollLock';
 
 type BadgeFilter = 'all' | 'unlocked' | 'locked';
 
@@ -123,7 +126,7 @@ export function AchievementsTriggerCard({
       >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
           {/* Left: Kicker, Title & Live Summary */}
-          <div className="space-y-1.5 min-w-0">
+          <ScrollFocusHeading className="space-y-1.5 min-w-0">
             <p className="text-xs font-mono uppercase tracking-[0.14em] text-q12-accent">
               Badges
             </p>
@@ -144,7 +147,7 @@ export function AchievementsTriggerCard({
                 ? 'Exam Ready unlocked'
                 : 'Score >90% for Exam Ready'}
             </p>
-          </div>
+          </ScrollFocusHeading>
 
           {/* Right: Compact Miniature Seals Preview + Interactive CTA */}
           <div className="flex flex-wrap items-center justify-between md:justify-end gap-4 shrink-0">
@@ -193,6 +196,8 @@ export function AchievementsModal({
 }: AchievementsModalProps) {
   const [filter, setFilter] = useState<BadgeFilter>('all');
 
+  useBodyScrollLock(isOpen);
+
   useEffect(() => {
     if (!isOpen) return;
     const handleEsc = (e: KeyboardEvent) => {
@@ -223,11 +228,13 @@ export function AchievementsModal({
     onNavigateTarget(target);
   };
 
-  return (
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
+          className="fixed inset-0 z-[75] flex items-center justify-center p-3 sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-labelledby="achievements-modal-title"
@@ -544,6 +551,7 @@ export function AchievementsModal({
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }

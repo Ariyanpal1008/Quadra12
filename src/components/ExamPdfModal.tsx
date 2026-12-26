@@ -22,6 +22,7 @@ import {
 import {loadSubjectMarkingScheme} from '../data/markingSchemes/loadMarkingScheme';
 import type {SubjectMarkingSchemeMap} from '../data/markingSchemes/types';
 import {exportElementToA4Pdf} from '../utils/pdfExporter';
+import {useBodyScrollLock} from '../utils/scrollLock';
 import {ExamDiagram} from './ExamDiagrams';
 
 interface ExamPdfModalProps {
@@ -66,6 +67,8 @@ export function ExamPdfModal({
   }, [activeV3Paper]);
 
   const isV3Mode = Boolean(v3Attempt || activeV3Paper);
+
+  useBodyScrollLock(isOpen);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -159,7 +162,7 @@ export function ExamPdfModal({
   const modalContent = (
     <div
       id="exam-pdf-modal-portal"
-      className="fixed inset-0 z-50 overflow-y-auto bg-q12-overlay q12-modal-backdrop flex flex-col items-center justify-start p-3 sm:p-6 print:p-0 print:bg-white print:static print:inset-auto print:backdrop-blur-none"
+      className="fixed inset-0 z-[80] overflow-y-auto bg-q12-overlay q12-modal-backdrop flex flex-col items-center justify-start p-3 sm:p-6 print:p-0 print:bg-white print:static print:inset-auto print:backdrop-blur-none"
       role="dialog"
       aria-modal="true"
       aria-labelledby="exam-pdf-modal-title"

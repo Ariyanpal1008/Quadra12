@@ -122,12 +122,10 @@ import {
 import {ensureV2ToV3SafeMigration} from './utils/v3Storage';
 import {ResilientImage} from './components/ResilientImage';
 import {BoardCountdownClock} from './components/BoardCountdownClock';
-import {AchievementsTriggerCard} from './components/AchievementsSection';
-const AchievementsModal = lazy(() =>
-  import('./components/AchievementsSection').then((m) => ({
-    default: m.AchievementsModal,
-  })),
-);
+import {
+  AchievementsModal,
+  AchievementsTriggerCard,
+} from './components/AchievementsSection';
 import {
   ACHIEVEMENTS,
   AchievementActionTarget,
@@ -141,7 +139,7 @@ import {
   APPLE_EASE,
   APPLE_SPRING,
   AnimatedNumber,
-  ScrollHeadlineScrub,
+  ScrollFocusHeading,
   ScrollParallaxBackdrop,
   ScrollParallaxMedia,
   ScrollRevealBand,
@@ -174,6 +172,7 @@ import {
   useNavigationHistory,
   useRegisterBackLayer,
 } from './hooks/useNavigationHistory';
+import {resetAllScrollLocks, useBodyScrollLock} from './utils/scrollLock';
 
 type ActiveView = 'overview' | 'tracker' | 'lab' | 'simulation' | 'exam-hall' | 'hackers';
 
@@ -376,14 +375,18 @@ function HeroPreviewQuadrant({
             scale: APPLE_SPRING,
             y: APPLE_SPRING,
           }}
-          className="text-left group overflow-hidden q12-card-radius border border-q12-border bg-q12-surface apple-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-q12-accent"
+          className="text-left group q12-tactile overflow-hidden q12-card-radius border border-q12-border bg-q12-surface apple-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-q12-accent"
         >
-          <div className="overflow-hidden border-b border-q12-border bg-q12-subtle">
+          <div className="relative overflow-hidden border-b border-q12-border bg-q12-subtle q12-blueprint-grid">
             <ResilientImage
               src={subject.imageUrl}
               alt={subject.imageAlt}
               fallbackTitle={subject.name}
               className="w-full h-22 sm:h-28 object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 q12-blueprint-grid opacity-45"
             />
           </div>
           <div className="px-3 py-2 flex items-center justify-between gap-2">
@@ -410,7 +413,6 @@ export default function App() {
       : {view: 'overview', trackerSubject: 'physics', labFilter: 'all', simId: null},
   );
   const [activeView, setActiveView] = useState<ActiveView>(initialRoute.view);
-  const hasLeftOverviewRef = useRef(initialRoute.view !== 'overview');
   const [trackerSubject, setTrackerSubject] = useState<SubjectId>(initialRoute.trackerSubject);
   const [labFilter, setLabFilter] = useState<SubjectId | 'all'>(initialRoute.labFilter);
   const [activeSimId, setActiveSimId] = useState<string | null>(initialRoute.simId);
@@ -439,6 +441,7 @@ export default function App() {
   );
 
   useEffect(() => {
+    resetAllScrollLocks();
     ensureV2ToV3SafeMigration();
     const raf = window.requestAnimationFrame(() => {
       document.documentElement.classList.remove('is-deep-link');
@@ -457,12 +460,6 @@ export default function App() {
       window.removeEventListener('quadra12-sw-update', onSwUpdate as EventListener);
     };
   }, []);
-
-  useEffect(() => {
-    if (activeView !== 'overview') {
-      hasLeftOverviewRef.current = true;
-    }
-  }, [activeView]);
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -496,15 +493,15 @@ export default function App() {
     }
   }, [activeView, activeSimulation, labFilter]);
 
+  useBodyScrollLock(mobileMenuOpen);
+
   useEffect(() => {
     if (!mobileMenuOpen) return;
 
     const htmlEl = document.documentElement;
-    const bodyEl = document.body;
-
     const syncHeaderMetrics = () => {
-      // Auto-close as soon as the full navigation bar takes over so scroll can never stay locked on desktop/tablet landscape
-      if (window.innerWidth >= 768) {
+      // Auto-close as soon as desktop nav takes over (>= 1024px) so mobile drawer never overlaps desktop layout
+      if (window.innerWidth >= 1024) {
         setMobileMenuOpen(false);
         return;
       }
@@ -515,16 +512,6 @@ export default function App() {
     };
     syncHeaderMetrics();
 
-    const prevHtmlOverflow = htmlEl.style.overflow;
-    const prevHtmlOverscroll = htmlEl.style.overscrollBehavior;
-    const prevBodyOverflow = bodyEl.style.overflow;
-    const prevBodyOverscroll = bodyEl.style.overscrollBehavior;
-
-    htmlEl.style.overflow = 'hidden';
-    htmlEl.style.overscrollBehavior = 'none';
-    bodyEl.style.overflow = 'hidden';
-    bodyEl.style.overscrollBehavior = 'none';
-
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMobileMenuOpen(false);
@@ -534,10 +521,6 @@ export default function App() {
     window.addEventListener('resize', syncHeaderMetrics);
     window.addEventListener('orientationchange', syncHeaderMetrics);
     return () => {
-      htmlEl.style.overflow = prevHtmlOverflow;
-      htmlEl.style.overscrollBehavior = prevHtmlOverscroll;
-      bodyEl.style.overflow = prevBodyOverflow;
-      bodyEl.style.overscrollBehavior = prevBodyOverscroll;
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('resize', syncHeaderMetrics);
       window.removeEventListener('orientationchange', syncHeaderMetrics);
@@ -584,6 +567,7 @@ export default function App() {
     navigateTo(viewMap[section]);
   };
 
+  const appPrefersReduced = useReducedMotion();
   const {scrollYProgress} = useScroll();
   const scrollScaleX = useSpring(scrollYProgress, {
     stiffness: 180,
@@ -1561,8 +1545,8 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-dvh flex flex-col bg-q12-canvas text-q12-ink transition-colors duration-200 apple-hydrate-root">
-        <header ref={headerRef} className="sticky top-0 z-40 apple-glass-bar transition-colors duration-300">
+      <div className="min-h-dvh flex flex-col pt-[66px] bg-q12-canvas text-q12-ink transition-colors duration-200 apple-hydrate-root">
+        <header ref={headerRef} className="fixed top-0 left-0 right-0 z-40 apple-glass-bar transition-colors duration-300">
           <div className="max-w-[1200px] mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-6 q12-narrow-tight">
             {/* Zone 1: Brand icon + wordmark */}
             <motion.button
@@ -1590,7 +1574,7 @@ export default function App() {
             {/* Zone 2: Concise single-line nav links with gliding spring indicator */}
             <nav
               aria-label="Primary Navigation"
-              className="hidden md:flex items-center gap-5 lg:gap-6 text-sm font-medium"
+              className="hidden lg:flex items-center gap-5 lg:gap-6 text-sm font-medium"
             >
               {navItems.map((item) => {
                 const isCurrent =
@@ -1602,7 +1586,7 @@ export default function App() {
                     type="button"
                     onClick={() => navigateTo(item.id)}
                     aria-current={isCurrent ? 'page' : undefined}
-                    className={`relative py-2 transition-colors duration-200 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-q12-accent ${
+                    className={`relative overflow-hidden py-2 transition-colors duration-200 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-q12-accent ${
                       isCurrent
                         ? 'text-q12-accent'
                         : 'text-q12-secondary hover:text-q12-ink'
@@ -1698,7 +1682,7 @@ export default function App() {
                 )}
               </motion.button>
 
-              {/* Official Settings Trigger (Desktop + Tablet) */}
+              {/* Official Settings Trigger (Desktop) */}
               <motion.button
                 type="button"
                 aria-label="Settings"
@@ -1707,7 +1691,7 @@ export default function App() {
                 whileTap={{scale: 0.95}}
                 transition={{duration: 0.15}}
                 onClick={() => openSettings('sync')}
-                className="hidden md:inline-flex items-center justify-center w-9 h-9 q12-control-radius border border-q12-border bg-q12-surface text-q12-ink hover:bg-q12-elevated transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-q12-accent"
+                className="hidden lg:inline-flex items-center justify-center w-9 h-9 q12-control-radius border border-q12-border bg-q12-surface text-q12-ink hover:bg-q12-elevated transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-q12-accent"
               >
                 <Settings className="w-4 h-4 text-q12-secondary" aria-hidden="true" />
               </motion.button>
@@ -1728,7 +1712,7 @@ export default function App() {
                 aria-expanded={mobileMenuOpen}
                 aria-controls="mobile-glass-menu"
                 aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-                className="md:hidden inline-flex items-center justify-center w-10 h-10 q12-control-radius border border-q12-border bg-q12-surface text-q12-ink"
+                className="lg:hidden inline-flex items-center justify-center w-10 h-10 q12-control-radius border border-q12-border bg-q12-surface text-q12-ink"
               >
                 {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
@@ -1738,7 +1722,7 @@ export default function App() {
           {/* Live Scroll Progress Bar */}
           <motion.div
             aria-hidden="true"
-            style={{scaleX: scrollScaleX}}
+            style={{scaleX: appPrefersReduced ? scrollYProgress : scrollScaleX}}
             className="h-[2px] w-full origin-left bg-q12-accent"
           />
         </header>
@@ -1757,7 +1741,7 @@ export default function App() {
                     transition={{duration: 0.2, ease: [0.22, 1, 0.36, 1]}}
                     onClick={() => setMobileMenuOpen(false)}
                     aria-hidden="true"
-                    className="md:hidden fixed inset-0 z-[35] apple-glass-menu-backdrop touch-none will-change-[opacity]"
+                    className="lg:hidden fixed inset-0 z-[35] apple-glass-menu-backdrop touch-none will-change-[opacity]"
                   />
                 )}
               </AnimatePresence>
@@ -1774,7 +1758,7 @@ export default function App() {
                     animate={{opacity: 1, y: 0, scale: 1}}
                     exit={{opacity: 0, y: -8, scale: 0.98}}
                     transition={{duration: 0.2, ease: [0.22, 1, 0.36, 1]}}
-                    className="md:hidden z-[80] q12-mobile-menu-panel q12-card-radius apple-glass-menu p-2.5 space-y-1 origin-top will-change-[transform,opacity]"
+                    className="lg:hidden z-[80] q12-mobile-menu-panel q12-card-radius apple-glass-menu p-2.5 space-y-1 origin-top will-change-[transform,opacity]"
                   >
                     {navItems.map((item) => (
                       <button
@@ -1842,8 +1826,8 @@ export default function App() {
                 <SkeletonReveal
                   triggerKey="overview"
                   skeleton={<OverviewSkeleton />}
-                  skipInitial={!hasLeftOverviewRef.current}
-                  delayMs={140}
+                  delayMs={135}
+                  skipInitial
                   className="space-y-10 sm:space-y-14"
                 >
                 {/* Hero Workspace Overview */}
@@ -1860,12 +1844,13 @@ export default function App() {
                   <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-10 items-stretch">
                     <div className="lg:col-span-7 flex flex-col justify-between">
                       <div>
+                        <ScrollFocusHeading>
                         <div className="flex items-start gap-3 text-xs font-medium tracking-[0.1em] sm:tracking-[0.14em] leading-snug text-q12-accent">
                           <span
                             className="w-6 h-px mt-[0.55em] bg-q12-accent shrink-0"
                             aria-hidden="true"
                           />
-                          <span>CBSE Class 12 PCMB</span>
+                          <span>Quadra 12 — One Chapter Closer Every Day</span>
                         </div>
 
                         <h1
@@ -1881,6 +1866,7 @@ export default function App() {
                           </em>{' '}
                           paced.
                         </h1>
+                      </ScrollFocusHeading>
 
                         <div className="mt-4 pt-4 sm:mt-5 sm:pt-5 border-t border-q12-border">
                           <p className="text-[15px] sm:text-base leading-relaxed text-q12-secondary max-w-[54ch]">
@@ -1897,7 +1883,7 @@ export default function App() {
                           whileTap={{scale: 0.965}}
                           transition={APPLE_SPRING}
                           onClick={() => navigateTo('tracker')}
-                          className="inline-flex items-center gap-2.5 px-5 py-2.5 text-sm font-medium text-q12-btn-ink bg-q12-btn hover:bg-q12-btn-hover q12-control-radius transition-colors whitespace-nowrap shrink-0 shadow-xs"
+                          className="q12-tactile inline-flex items-center gap-2.5 px-5 py-2.5 text-sm font-medium text-q12-btn-ink bg-q12-btn hover:bg-q12-btn-hover q12-control-radius transition-colors whitespace-nowrap shrink-0 shadow-xs"
                         >
                           <span>Open Tracker</span>
                           <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -1977,7 +1963,7 @@ export default function App() {
 
                 {/* Subject Progress Grid */}
                 <section aria-labelledby="overview-subjects-heading" className="space-y-5">
-                  <ScrollHeadlineScrub className="pb-4 border-b border-q12-border flex flex-wrap items-end justify-between gap-4">
+                  <ScrollFocusHeading className="pb-4 border-b border-q12-border flex flex-wrap items-end justify-between gap-4">
                     <h2
                       id="overview-subjects-heading"
                       className="text-2xl sm:text-3xl font-semibold tracking-tight text-q12-ink"
@@ -1991,7 +1977,7 @@ export default function App() {
                     >
                       All chapters →
                     </button>
-                  </ScrollHeadlineScrub>
+                  </ScrollFocusHeading>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
                     {SUBJECTS.map((subject, idx) => {
@@ -2005,18 +1991,68 @@ export default function App() {
                       const indexLabel = String(idx + 1).padStart(2, '0');
 
                       return (
-                        <article
+                        <ScrollStaggerCard
                           key={subject.id}
-                          className="group bg-q12-surface border border-q12-border q12-card-radius overflow-hidden flex flex-col justify-between apple-surface"
+                          delay={(idx % 2) * 0.04}
+                          direction="left"
+                          hoverLift
+                          className="h-full"
+                        >
+                        <article
+                          className="group h-full bg-q12-surface border border-q12-border q12-card-radius overflow-hidden flex flex-col justify-between apple-surface"
                         >
                           <div>
-                            <ScrollParallaxMedia className="aspect-[16/9] border-b border-q12-border bg-q12-subtle">
+                            <ScrollParallaxMedia className="relative aspect-[16/9] border-b border-q12-border bg-q12-subtle q12-blueprint-grid">
                               <ResilientImage
                                 src={subject.imageUrl}
                                 alt={subject.imageAlt}
                                 fallbackTitle={subject.name}
                                 className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
                               />
+                              <ScrollParallaxBackdrop
+                                strength={8}
+                                className="pointer-events-none absolute -inset-y-3 inset-x-0"
+                              >
+                                <span
+                                  aria-hidden="true"
+                                  className="block w-full h-full q12-blueprint-grid opacity-45"
+                                />
+                                <svg
+                                  viewBox="0 0 320 180"
+                                  aria-hidden="true"
+                                  className="w-full h-full opacity-20 text-q12-ink dark:text-q12-banner-ink"
+                                >
+                                  <defs>
+                                    <pattern
+                                      id={`q12-bp-sub-${subject.id}`}
+                                      width="24"
+                                      height="24"
+                                      patternUnits="userSpaceOnUse"
+                                    >
+                                      <path
+                                        d="M 24 0 L 0 0 0 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="0.6"
+                                      />
+                                    </pattern>
+                                  </defs>
+                                  <rect
+                                    width="320"
+                                    height="180"
+                                    fill={`url(#q12-bp-sub-${subject.id})`}
+                                  />
+                                  <circle
+                                    cx="274"
+                                    cy="42"
+                                    r="28"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="0.75"
+                                    strokeDasharray="3 3"
+                                  />
+                                </svg>
+                              </ScrollParallaxBackdrop>
                             </ScrollParallaxMedia>
 
                             <div className="p-6">
@@ -2115,7 +2151,7 @@ export default function App() {
                                 type="button"
                                 whileTap={{scale: 0.96}}
                                 onClick={() => navigateTo('tracker')}
-                                className="px-3 py-1.5 text-xs font-medium text-q12-btn-ink bg-q12-btn hover:bg-q12-btn-hover q12-control-radius whitespace-nowrap"
+                                className="q12-tactile px-3 py-1.5 text-xs font-medium text-q12-btn-ink bg-q12-btn hover:bg-q12-btn-hover q12-control-radius whitespace-nowrap"
                               >
                                 Chapters
                               </motion.button>
@@ -2123,13 +2159,14 @@ export default function App() {
                                 type="button"
                                 whileTap={{scale: 0.96}}
                                 onClick={() => handleEnterExamForSubject(subject.id)}
-                                className="px-3 py-1.5 text-xs font-medium text-q12-ink bg-q12-surface border border-q12-border hover:bg-q12-elevated q12-control-radius whitespace-nowrap"
+                                className="q12-tactile px-3 py-1.5 text-xs font-medium text-q12-ink bg-q12-surface border border-q12-border hover:bg-q12-elevated q12-control-radius whitespace-nowrap"
                               >
                                 Exam Hall
                               </motion.button>
                             </div>
                           </div>
                         </article>
+                        </ScrollStaggerCard>
                       );
                     })}
                   </div>
@@ -2152,7 +2189,7 @@ export default function App() {
                       className="apple-ambient-orb pointer-events-none absolute -top-24 -right-20 w-72 h-72 rounded-full bg-[radial-gradient(circle,rgba(61,107,79,0.08)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(122,184,143,0.1)_0%,transparent_70%)]"
                     />
                     <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                      <ScrollHeadlineScrub>
+                      <ScrollFocusHeading>
                         <div className="flex items-center gap-3 text-xs font-medium tracking-[0.14em] text-q12-success">
                           <span className="w-5 h-px bg-q12-success shrink-0" aria-hidden="true" />
                           <span>50 NCERT Simulations</span>
@@ -2166,7 +2203,7 @@ export default function App() {
                         <p className="mt-1.5 text-sm text-q12-secondary max-w-[56ch]">
                           Explore live 3D simulations across Physics, Chemistry, Biology, and Maths.
                         </p>
-                      </ScrollHeadlineScrub>
+                      </ScrollFocusHeading>
 
                       <a
                         href={buildPublicHref(LAB_HUB_PATH)}
@@ -2174,7 +2211,7 @@ export default function App() {
                           e.preventDefault();
                           navigateByLabPath(LAB_HUB_PATH);
                         }}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium q12-control-radius bg-q12-accent hover:bg-q12-accent-hover text-q12-accent-ink transition-colors whitespace-nowrap shrink-0 self-start lg:self-center"
+                        className="q12-tactile inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium q12-control-radius bg-q12-accent hover:bg-q12-accent-hover text-q12-accent-ink transition-colors whitespace-nowrap shrink-0 self-start lg:self-center"
                       >
                         <FlaskConical className="w-4 h-4" aria-hidden="true" />
                         <span>Open Lab</span>
@@ -2216,7 +2253,42 @@ export default function App() {
                 <ScrollRevealBand>
                   <section className="relative overflow-hidden bg-q12-banner-bg text-q12-banner-ink border border-q12-banner-border q12-card-radius p-6 sm:p-10 apple-surface">
                     <ScrollParallaxBackdrop
-                      strength={1.35}
+                      strength={8}
+                      className="pointer-events-none absolute -inset-y-3 inset-x-0 opacity-[0.16]"
+                    >
+                      <svg
+                        viewBox="0 0 800 320"
+                        preserveAspectRatio="xMidYMid slice"
+                        aria-hidden="true"
+                        className="w-full h-full text-q12-banner-ink"
+                      >
+                        <defs>
+                          <pattern
+                            id="q12-exam-banner-blueprint"
+                            width="24"
+                            height="24"
+                            patternUnits="userSpaceOnUse"
+                          >
+                            <path
+                              d="M 24 0 L 0 0 0 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="0.65"
+                              opacity="0.45"
+                            />
+                          </pattern>
+                        </defs>
+                        <rect width="800" height="320" fill="url(#q12-exam-banner-blueprint)" />
+                        <g stroke="#D4785E" fill="none" strokeWidth="1" opacity="0.6">
+                          <circle cx="660" cy="160" r="108" strokeDasharray="5 4" />
+                          <circle cx="660" cy="160" r="68" opacity="0.65" />
+                          <line x1="528" y1="160" x2="792" y2="160" strokeDasharray="3 3" />
+                          <line x1="660" y1="28" x2="660" y2="292" strokeDasharray="3 3" />
+                        </g>
+                      </svg>
+                    </ScrollParallaxBackdrop>
+                    <ScrollParallaxBackdrop
+                      strength={8}
                       className="apple-ambient-orb pointer-events-none absolute -top-24 -right-16 w-80 h-80 rounded-full bg-[radial-gradient(circle,rgba(212,120,94,0.18)_0%,transparent_70%)]"
                     />
                     <div className="relative z-10 max-w-2xl">
@@ -2228,7 +2300,7 @@ export default function App() {
                         <span>OMR · 720 Qs · SQP Archive</span>
                       </div>
 
-                      <ScrollHeadlineScrub>
+                      <ScrollFocusHeading>
                         <h2
                           className="mt-3 text-3xl sm:text-4xl font-semibold tracking-tight text-q12-banner-ink leading-[1.1]"
                           style={{textWrap: 'balance'}}
@@ -2238,7 +2310,7 @@ export default function App() {
                             Hall.
                           </em>
                         </h2>
-                      </ScrollHeadlineScrub>
+                      </ScrollFocusHeading>
 
                       <div className="mt-4 pt-4 border-t border-q12-banner-border">
                         <p className="text-sm sm:text-base text-q12-banner-muted leading-relaxed">
@@ -2254,7 +2326,7 @@ export default function App() {
                           whileTap={{scale: 0.965}}
                           transition={APPLE_SPRING}
                           onClick={() => navigateTo('exam-hall')}
-                          className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-q12-banner-btn-ink bg-q12-banner-btn hover:bg-q12-banner-btn-hover q12-control-radius transition-colors whitespace-nowrap"
+                          className="q12-tactile inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-q12-banner-btn-ink bg-q12-banner-btn hover:bg-q12-banner-btn-hover q12-control-radius transition-colors whitespace-nowrap"
                         >
                           <FileCheck2 className="w-4 h-4" aria-hidden="true" />
                           <span>Open Exam Hall</span>
@@ -2281,7 +2353,7 @@ export default function App() {
                         <span>12th Hackers</span>
                       </div>
 
-                      <ScrollHeadlineScrub>
+                      <ScrollFocusHeading>
                         <h2
                           className="mt-3 text-3xl sm:text-4xl font-semibold tracking-tight text-q12-ink leading-[1.1]"
                           style={{textWrap: 'balance'}}
@@ -2291,7 +2363,7 @@ export default function App() {
                             revision.
                           </em>
                         </h2>
-                      </ScrollHeadlineScrub>
+                      </ScrollFocusHeading>
 
                       <p className="mt-3 text-sm sm:text-base text-q12-secondary leading-relaxed">
                         Stream Physics, Chemistry, Biology, and Maths lectures with formulas and
@@ -2305,7 +2377,7 @@ export default function App() {
                           whileTap={{scale: 0.965}}
                           transition={APPLE_SPRING}
                           onClick={() => navigateTo('hackers')}
-                          className="w-full sm:w-auto sm:min-w-[200px] inline-flex items-center justify-between gap-4 px-5 py-3 text-sm font-medium text-q12-btn-ink bg-q12-btn hover:bg-q12-btn-hover q12-control-radius transition-colors whitespace-nowrap"
+                          className="q12-tactile w-full sm:w-auto sm:min-w-[200px] inline-flex items-center justify-between gap-4 px-5 py-3 text-sm font-medium text-q12-btn-ink bg-q12-btn hover:bg-q12-btn-hover q12-control-radius transition-colors whitespace-nowrap"
                         >
                           <span className="inline-flex items-center gap-2">
                             <Play className="w-4 h-4" aria-hidden="true" />
@@ -2600,16 +2672,14 @@ export default function App() {
 
         {achievementsModalOpen && (
           <ChunkErrorBoundary fallbackLabel="Achievements">
-            <Suspense fallback={null}>
-              <AchievementsModal
-                isOpen={achievementsModalOpen}
-                achievements={evaluatedAchievements}
-                stats={achievementStats}
-                onClose={() => setAchievementsModalOpen(false)}
-                onNavigateTarget={handleAchievementAction}
-                onOpenThreeLab={() => openThreeLab('trophy')}
-              />
-            </Suspense>
+            <AchievementsModal
+              isOpen={achievementsModalOpen}
+              achievements={evaluatedAchievements}
+              stats={achievementStats}
+              onClose={() => setAchievementsModalOpen(false)}
+              onNavigateTarget={handleAchievementAction}
+              onOpenThreeLab={() => openThreeLab('trophy')}
+            />
           </ChunkErrorBoundary>
         )}
 

@@ -27,8 +27,12 @@ import {
   AnimatedNumber,
   KineticScrambleText,
   LiquidGlassTabs,
+  ScrollFocusHeading,
+  ScrollRevealBand,
+  ScrollStaggerCard,
 } from './FluidPrimitives';
 import {useRegisterBackLayer} from '../hooks/useNavigationHistory';
+import {useBodyScrollLock} from '../utils/scrollLock';
 
 const STORAGE_EMBED_MODE_KEY = 'pcmb_desk_embed_mode_v1';
 const STORAGE_AUTO_ADVANCE_KEY = 'pcmb_desk_auto_advance_v1';
@@ -443,14 +447,7 @@ export function HackersPlaylistSection({
     return () => window.clearTimeout(timer);
   }, [syncNotice]);
 
-  useEffect(() => {
-    if (!activeLecture && !activePlaylistSubject) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [activeLecture, activePlaylistSubject]);
+  useBodyScrollLock(Boolean(activeLecture || activePlaylistSubject));
 
   const openSubjectPlaylistModal = (subject: SubjectConfig) => {
     const firstUnwatched = subject.playlistVideos.findIndex(
@@ -557,9 +554,10 @@ export function HackersPlaylistSection({
   return (
     <section aria-labelledby="hackers-heading" className="space-y-8">
       {/* Header & Official 12th Hackers Playlist Strip */}
-      <div className="bg-q12-surface border border-q12-border q12-card-radius p-6 sm:p-8 space-y-6 apple-surface transition-colors duration-200">
+      <ScrollRevealBand>
+        <div className="bg-q12-surface border border-q12-border q12-card-radius p-6 sm:p-8 space-y-6 apple-surface transition-colors duration-200">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div>
+          <ScrollFocusHeading>
             <div className="flex items-center gap-3 text-xs font-mono font-medium tracking-[0.12em] uppercase text-q12-accent">
               <span className="w-5 h-px bg-q12-accent shrink-0" aria-hidden="true" />
               <span>12th Hackers · YouTube Series</span>
@@ -574,7 +572,7 @@ export function HackersPlaylistSection({
             <p className="mt-1.5 text-sm text-q12-secondary max-w-[60ch]">
               Chapter playlists synced directly with your Subject Tracker.
             </p>
-          </div>
+          </ScrollFocusHeading>
 
           <div className="flex items-center gap-6 pt-4 lg:pt-0 border-t lg:border-t-0 border-q12-border">
             <div>
@@ -596,10 +594,10 @@ export function HackersPlaylistSection({
             const subPct = subTotal === 0 ? 0 : Math.round((subDone / subTotal) * 100);
 
             return (
-              <div
-                key={subject.id}
-                className="p-4 q12-card-radius border border-q12-border bg-q12-subtle flex flex-col justify-between gap-4 apple-surface hover:border-q12-accent/60"
-              >
+              <ScrollStaggerCard key={subject.id} hoverLift className="h-full">
+                <div
+                  className="h-full p-4 q12-card-radius border border-q12-border bg-q12-subtle flex flex-col justify-between gap-4 apple-surface hover:border-q12-accent/60 transition-colors duration-200"
+                >
                 <div>
                   <div className="flex items-center justify-between gap-2 text-xs text-q12-muted font-mono tabular-nums">
                     <span>Code {subject.code} · {subTotal} Lectures</span>
@@ -638,7 +636,7 @@ export function HackersPlaylistSection({
                     type="button"
                     whileTap={{scale: 0.96}}
                     onClick={() => openSubjectPlaylistModal(subject)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-q12-accent-ink bg-q12-accent hover:bg-q12-accent-hover q12-control-radius transition-colors whitespace-nowrap"
+                    className="q12-tactile inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-q12-accent-ink bg-q12-accent hover:bg-q12-accent-hover q12-control-radius transition-colors whitespace-nowrap"
                   >
                     <ListVideo className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Watch Playlist</span>
@@ -655,6 +653,7 @@ export function HackersPlaylistSection({
                   </a>
                 </div>
               </div>
+              </ScrollStaggerCard>
             );
           })}
         </div>
@@ -685,9 +684,23 @@ export function HackersPlaylistSection({
             />
           </div>
         </div>
-      </div>
+        </div>
+      </ScrollRevealBand>
 
       {/* Playlist Episode Grid */}
+      <div className="space-y-4">
+        <ScrollFocusHeading key={`hackers-episodes-${filter}`} className="flex items-center justify-between gap-4">
+          <h2
+            className="text-lg sm:text-xl font-semibold text-q12-ink"
+            style={{fontFamily: 'var(--font-display)'}}
+          >
+            One-Shot Revision Lectures{' '}
+            <span className="text-xs font-mono text-q12-muted font-normal ml-1.5 tabular-nums">
+              {filteredLectures.length}
+            </span>
+          </h2>
+        </ScrollFocusHeading>
+
       {filteredLectures.length === 0 ? (
         <div className="bg-q12-surface border border-q12-border q12-card-radius p-10 text-center apple-surface">
           <p className="text-sm font-medium text-q12-ink">
@@ -717,10 +730,15 @@ export function HackersPlaylistSection({
                 episodeChapterDoneCount === lecture.chapterIds.length);
 
             return (
-              <article
+              <ScrollStaggerCard
                 key={lecture.id}
-                className="group bg-q12-surface border border-q12-border q12-card-radius overflow-hidden flex flex-col justify-between apple-surface hover:border-q12-accent/60"
+                direction="left"
+                hoverLift
+                className="h-full"
               >
+                <article
+                  className="group h-full bg-q12-surface border border-q12-border q12-card-radius overflow-hidden flex flex-col justify-between apple-surface hover:border-q12-accent/60 transition-colors duration-200"
+                >
                 <div>
                   <div className="relative aspect-[16/9] border-b border-q12-border overflow-hidden bg-q12-banner-bg">
                     <LectureVisualPlate lecture={lecture} subject={subject} />
@@ -766,17 +784,19 @@ export function HackersPlaylistSection({
                     type="button"
                     whileTap={{scale: 0.96}}
                     onClick={() => openEpisodeModal(lecture)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-q12-btn-ink bg-q12-btn hover:bg-q12-btn-hover q12-control-radius transition-colors whitespace-nowrap shrink-0"
+                    className="q12-tactile inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-q12-btn-ink bg-q12-btn hover:bg-q12-btn-hover q12-control-radius transition-colors whitespace-nowrap shrink-0"
                   >
                     <Play className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Watch Lecture</span>
                   </motion.button>
                 </div>
               </article>
+              </ScrollStaggerCard>
             );
           })}
         </div>
       )}
+      </div>
 
       {/* Official Full YouTube Playlist Theater Modal (With Clickable Lecture Queue & Auto-Sync) */}
       {typeof document !== 'undefined' &&

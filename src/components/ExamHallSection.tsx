@@ -1,4 +1,5 @@
 import {Suspense, lazy, useEffect, useMemo, useState} from 'react';
+import {motion} from 'motion/react';
 import {
   Archive,
   BookOpen,
@@ -63,8 +64,10 @@ const ArchiveExamView = lazy(() =>
   import('./exam/ArchiveExamView').then((m) => ({default: m.ArchiveExamView})),
 );
 import {
+  APPLE_SPRING,
   KineticScrambleText,
   LiquidGlassTabs,
+  ScrollFocusHeading,
   ScrollRevealBand,
   ScrollStaggerCard,
 } from './FluidPrimitives';
@@ -395,9 +398,10 @@ export function ExamHallSection({
   return (
     <section aria-labelledby="exam-hall-heading" className="space-y-8">
       {/* Top Mode & Student Profile Control Panel */}
-      <div className="bg-q12-surface border border-q12-border q12-card-radius p-6 sm:p-8 space-y-6 apple-surface">
+      <ScrollRevealBand>
+        <div className="bg-q12-surface border border-q12-border q12-card-radius p-6 sm:p-8 space-y-6 apple-surface">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <div>
+          <ScrollFocusHeading>
             <div className="flex items-center gap-3 text-xs font-mono uppercase tracking-[0.12em] text-q12-accent">
               <span className="w-2 h-2 rounded-full bg-q12-accent animate-pulse shrink-0" aria-hidden="true" />
               <span>OMR · 720 Qs · SQP Archive</span>
@@ -411,7 +415,7 @@ export function ExamHallSection({
             <p className="mt-1.5 text-sm text-q12-secondary max-w-[60ch]">
               Teacher-verified OMR papers, 720 practice MCQs, and the 2026–27 SQP Archive with A4 PDFs.
             </p>
-          </div>
+          </ScrollFocusHeading>
 
           {/* Active Student Profile Selector */}
           <div className="p-4 q12-card-radius border border-q12-border bg-q12-subtle space-y-2.5 shrink-0 w-full lg:w-auto lg:min-w-[260px]">
@@ -490,7 +494,8 @@ export function ExamHallSection({
             ]}
           />
         </div>
-      </div>
+        </div>
+      </ScrollRevealBand>
 
       <SkeletonReveal
         triggerKey={`${hallMode}-${viewingResult ? 'result' : selectedSubject}`}
@@ -540,16 +545,23 @@ export function ExamHallSection({
                   const best = bestScores[sub.id];
                   const subCount = getApprovedPapersForSubject(sub.id).length;
                   return (
-                    <button
-                      key={sub.id}
-                      type="button"
-                      onClick={() => setSelectedSubject(sub.id)}
-                      className={`flex flex-col justify-center text-left p-4 q12-card-radius border transition-all active:scale-[0.98] cursor-pointer apple-surface ${
-                        isActive
-                          ? 'bg-q12-accent-soft border-q12-accent text-q12-ink'
-                          : 'bg-q12-surface border-q12-border hover:border-q12-accent/50 text-q12-ink'
-                      }`}
-                    >
+                    <ScrollStaggerCard key={sub.id} hoverLift className="h-full">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedSubject(sub.id)}
+                        className={`q12-tactile relative overflow-hidden h-full w-full flex flex-col justify-center text-left p-4 q12-card-radius border transition-all active:scale-[0.98] cursor-pointer apple-surface ${
+                          isActive
+                            ? 'bg-q12-accent-soft border-q12-accent text-q12-ink'
+                            : 'bg-q12-surface border-q12-border hover:border-q12-accent/50 text-q12-ink'
+                        }`}
+                      >
+                      {isActive && (
+                        <motion.span
+                          layoutId="exam-omr-subject-pill"
+                          transition={APPLE_SPRING}
+                          className="absolute inset-x-4 top-0 h-[2.5px] rounded-b-full bg-q12-accent pointer-events-none"
+                        />
+                      )}
                       <div className="flex items-center justify-between gap-1.5 sm:gap-2 min-w-0">
                         <span className="text-[13px] sm:text-sm font-semibold whitespace-nowrap">
                           {sub.name}
@@ -571,10 +583,23 @@ export function ExamHallSection({
                           Best: {best.score}/{best.totalMarks}
                         </p>
                       )}
-                    </button>
+                      </button>
+                    </ScrollStaggerCard>
                   );
                 })}
               </div>
+
+              <ScrollFocusHeading
+                key={`omr-papers-head-${selectedSubject}`}
+                className="flex flex-wrap items-center justify-between gap-2"
+              >
+                <h2 className="text-base sm:text-lg font-semibold text-q12-ink">
+                  Teacher-Verified OMR Papers
+                </h2>
+                <span className="px-2 py-0.5 text-[11px] font-mono q12-control-radius bg-q12-elevated text-q12-secondary tabular-nums">
+                  {approvedPapers.length} Sheets
+                </span>
+              </ScrollFocusHeading>
 
               {/* Approved Exam Hall Main Sheets for Active Subject */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -628,7 +653,7 @@ export function ExamHallSection({
                               canViewScheme: false,
                             })
                           }
-                          className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium q12-control-radius border border-q12-border bg-q12-subtle text-q12-ink hover:border-q12-accent/50 transition-colors"
+                          className="q12-tactile inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium q12-control-radius border border-q12-border bg-q12-subtle text-q12-ink hover:border-q12-accent/50 transition-colors"
                         >
                           <Download className="w-3.5 h-3.5" strokeWidth={1.5} />
                           <span>PDF</span>
@@ -637,7 +662,7 @@ export function ExamHallSection({
                         <button
                           type="button"
                           onClick={() => handleLaunchPaper(paper)}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold q12-control-radius bg-q12-accent hover:bg-q12-accent-hover text-q12-accent-ink transition-all active:scale-[0.98]"
+                          className="q12-tactile inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold q12-control-radius bg-q12-accent hover:bg-q12-accent-hover text-q12-accent-ink transition-all active:scale-[0.98]"
                         >
                           <Play className="w-3.5 h-3.5" strokeWidth={1.5} />
                           <span>Start OMR</span>
@@ -653,12 +678,12 @@ export function ExamHallSection({
               <ScrollRevealBand>
                 <div className="bg-q12-surface border border-q12-border q12-card-radius p-6 space-y-4 apple-surface">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
+                  <ScrollFocusHeading className="flex items-center gap-2">
                     <History className="w-4 h-4 text-q12-accent" strokeWidth={1.5} />
                     <h3 className="text-base font-semibold text-q12-ink">
                       Attempts — {activeProfile.name}
                     </h3>
-                  </div>
+                  </ScrollFocusHeading>
                   <span className="text-xs font-mono text-q12-muted tabular-nums">
                     {studentAttempts.length} saved
                   </span>

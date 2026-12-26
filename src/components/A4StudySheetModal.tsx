@@ -6,6 +6,7 @@ import type {ChapterItem, SubjectConfig} from '../data/pcmbData';
 import {getDiagramMetadata} from '../data/v3Diagrams';
 import {ExamDiagram} from './ExamDiagrams';
 import {exportElementToA4Pdf} from '../utils/pdfExporter';
+import {useBodyScrollLock} from '../utils/scrollLock';
 import {APP_VERSION} from '../constants/version';
 
 export type A4SheetMode = 'formula' | 'derivation';
@@ -125,16 +126,15 @@ export function A4StudySheetModal({
     setSheetMode(initialMode);
   }, [initialMode, isOpen]);
 
+  useBodyScrollLock(isOpen);
+
   useEffect(() => {
     if (!isOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [isOpen, onClose]);

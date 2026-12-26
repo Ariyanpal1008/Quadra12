@@ -1,4 +1,5 @@
 import {useEffect, useMemo, useState} from 'react';
+import {createPortal} from 'react-dom';
 import {AnimatePresence, motion, useReducedMotion} from 'motion/react';
 import {
   AlertTriangle,
@@ -10,13 +11,19 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react';
-import {APPLE_EASE, APPLE_SPRING, ScrollParallaxBackdrop} from './FluidPrimitives';
+import {
+  APPLE_EASE,
+  APPLE_SPRING,
+  ScrollFocusHeading,
+  ScrollParallaxBackdrop,
+} from './FluidPrimitives';
 import {
   CBSE_2027_DATE_SHEET,
   evaluateCbse2027Schedule,
   type EvaluatedCbseExam,
 } from '../data/cbseDateSheet2027';
 import {useRegisterBackLayer} from '../hooks/useNavigationHistory';
+import {useBodyScrollLock} from '../utils/scrollLock';
 
 const STORAGE_CUSTOM_BOARD_DATE_KEY = 'pcmb_desk_custom_board_date_v1';
 const STORAGE_URGENCY_DAYS_KEY = 'pcmb_desk_urgency_days_v1';
@@ -364,6 +371,8 @@ export function BoardCountdownClock({
     };
   }, []);
 
+  useBodyScrollLock(dateSheetOpen);
+
   useEffect(() => {
     if (!dateSheetOpen) return;
     const handleEsc = (e: KeyboardEvent) => {
@@ -524,20 +533,22 @@ export function BoardCountdownClock({
               )}
             </div>
 
-            <h2
-              id="board-countdown-heading"
-              className="mt-2 text-xl sm:text-2xl font-semibold tracking-tight text-q12-ink"
-              style={{textWrap: 'balance'}}
-            >
-              {headingText}
-            </h2>
+            <ScrollFocusHeading>
+              <h2
+                id="board-countdown-heading"
+                className="mt-2 text-xl sm:text-2xl font-semibold tracking-tight text-q12-ink"
+                style={{textWrap: 'balance'}}
+              >
+                {headingText}
+              </h2>
+            </ScrollFocusHeading>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setDateSheetOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold q12-control-radius bg-q12-accent hover:bg-q12-accent-hover text-q12-accent-ink transition-colors whitespace-nowrap active:scale-[0.98]"
+              className="q12-tactile inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold q12-control-radius bg-q12-accent hover:bg-q12-accent-hover text-q12-accent-ink transition-colors whitespace-nowrap active:scale-[0.98]"
             >
               <Calendar className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
               <span>Date Sheet</span>
@@ -547,7 +558,7 @@ export function BoardCountdownClock({
               type="button"
               onClick={() => setShowDateEditor((prev) => !prev)}
               aria-expanded={showDateEditor}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium q12-control-radius border border-q12-border bg-q12-subtle text-q12-ink hover:border-q12-accent transition-colors whitespace-nowrap active:scale-[0.98]"
+              className="q12-tactile inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium q12-control-radius border border-q12-border bg-q12-subtle text-q12-ink hover:border-q12-accent transition-colors whitespace-nowrap active:scale-[0.98]"
             >
               <SlidersHorizontal
                 className="w-3.5 h-3.5 text-q12-accent"
@@ -739,6 +750,10 @@ export function BoardCountdownClock({
                     <span className="text-q12-accent">
                       Exam Countdown Active
                     </span>
+                    <span className="relative flex h-2 w-2 shrink-0 ml-0.5" aria-hidden="true">
+                      <span className="live-beacon-ring absolute inline-flex h-full w-full rounded-full bg-q12-accent" />
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-q12-accent" />
+                    </span>
                   </>
                 ) : (
                   <>
@@ -816,7 +831,7 @@ export function BoardCountdownClock({
               whileTap={{scale: 0.96}}
               transition={APPLE_SPRING}
               onClick={onOpenTracker}
-              className="px-3.5 py-2 text-xs font-medium q12-control-radius border border-q12-border bg-q12-subtle text-q12-ink hover:border-q12-accent transition-colors whitespace-nowrap"
+              className="q12-tactile px-3.5 py-2 text-xs font-medium q12-control-radius border border-q12-border bg-q12-subtle text-q12-ink hover:border-q12-accent transition-colors whitespace-nowrap"
             >
               Open Tracker
             </motion.button>
@@ -825,7 +840,7 @@ export function BoardCountdownClock({
               whileTap={{scale: 0.96}}
               transition={APPLE_SPRING}
               onClick={onOpenExamHall}
-              className="px-3.5 py-2 text-xs font-semibold q12-control-radius bg-q12-btn hover:bg-q12-btn-hover text-q12-btn-ink transition-colors whitespace-nowrap"
+              className="q12-tactile px-3.5 py-2 text-xs font-semibold q12-control-radius bg-q12-btn hover:bg-q12-btn-hover text-q12-btn-ink transition-colors whitespace-nowrap"
             >
               Open Exam Hall
             </motion.button>
@@ -834,14 +849,16 @@ export function BoardCountdownClock({
       </div>
 
       {/* Official CBSE 2027 Date Sheet Modal */}
-      <AnimatePresence>
-        {dateSheetOpen && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="cbse-datesheet-modal-title"
-          >
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {dateSheetOpen && (
+              <div
+                className="fixed inset-0 z-[75] flex items-center justify-center p-3 sm:p-6"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="cbse-datesheet-modal-title"
+              >
             <motion.div
               initial={{opacity: 0}}
               animate={{opacity: 1}}
@@ -986,7 +1003,9 @@ export function BoardCountdownClock({
             </motion.div>
           </div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>,
+          document.body,
+        )}
     </section>
   );
 }

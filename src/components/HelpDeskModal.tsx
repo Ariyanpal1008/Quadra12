@@ -1,4 +1,5 @@
 import {FormEvent, useEffect, useState} from 'react';
+import {createPortal} from 'react-dom';
 import {AnimatePresence, motion} from 'motion/react';
 import {User, onAuthStateChanged} from 'firebase/auth';
 import {
@@ -43,6 +44,7 @@ import {
   signOutUser,
 } from '../firebase';
 import {APPLE_SPRING} from './FluidPrimitives';
+import {useBodyScrollLock} from '../utils/scrollLock';
 import {HelpDeskSkeleton, SkeletonReveal} from './ScreenSkeletons';
 import {InteractiveTourTab} from './InteractiveTourTab';
 
@@ -230,6 +232,8 @@ export function HelpDeskModal({
     });
     return () => unsub();
   }, []);
+
+  useBodyScrollLock(isOpen);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -435,7 +439,9 @@ export function HelpDeskModal({
     `Section: ${SECTION_LABELS[targetSection]}\nType: ${CATEGORY_LABELS[category]}\n\nSuggestion / Change Details:\n${details.trim() || '(Write your idea here)'}`,
   );
 
-  return (
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
         <motion.div
@@ -443,7 +449,7 @@ export function HelpDeskModal({
           animate={{opacity: 1}}
           exit={{opacity: 0}}
           transition={{duration: 0.18}}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-q12-overlay q12-modal-backdrop p-3 sm:p-6"
+          className="fixed inset-0 z-[75] flex items-center justify-center bg-q12-overlay q12-modal-backdrop p-3 sm:p-6"
           onClick={onClose}
           role="dialog"
           aria-modal="true"
@@ -1173,6 +1179,7 @@ export function HelpDeskModal({
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }

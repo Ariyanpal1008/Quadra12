@@ -1,4 +1,5 @@
 import {ChangeEvent, useCallback, useEffect, useRef, useState} from 'react';
+import {createPortal} from 'react-dom';
 import {AnimatePresence, motion} from 'motion/react';
 import {
   AlertTriangle,
@@ -36,6 +37,7 @@ import {
   X,
 } from 'lucide-react';
 import {APPLE_SPRING} from './FluidPrimitives';
+import {useBodyScrollLock} from '../utils/scrollLock';
 import {SettingsSkeleton, SkeletonReveal} from './ScreenSkeletons';
 import {
   STORAGE_CUSTOM_BOARD_DATE_KEY,
@@ -876,11 +878,15 @@ export function SettingsModal({
     {id: 'about', label: 'About', icon: Info},
   ];
 
-  return (
+  useBodyScrollLock(isOpen);
+
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
+          className="fixed inset-0 z-[75] flex items-center justify-center p-3 sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-labelledby="settings-modal-title"
@@ -949,14 +955,23 @@ export function SettingsModal({
                       playOmrBubbleSound();
                       setActiveTab(cat.id);
                     }}
-                    className={`box-border overflow-hidden inline-flex items-center gap-1.5 px-3 py-1.5 q12-control-radius text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 ${
+                    className={`relative box-border overflow-hidden inline-flex items-center gap-1.5 px-3 py-1.5 q12-control-radius text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 active:scale-[0.97] ${
                       active
-                        ? 'bg-q12-accent border-q12-accent text-q12-accent-ink shadow-xs'
-                        : 'bg-q12-subtle border-q12-border text-q12-secondary'
+                        ? 'border-q12-accent text-q12-accent-ink shadow-xs'
+                        : 'bg-q12-subtle border-q12-border text-q12-secondary hover:text-q12-ink'
                     }`}
                   >
-                    <Icon className="w-3.5 h-3.5 shrink-0" />
-                    <span>{cat.label}</span>
+                    {active && (
+                      <motion.span
+                        layoutId="settings-mobile-tab-pill"
+                        transition={APPLE_SPRING}
+                        className="absolute inset-0 bg-q12-accent rounded-[11px] pointer-events-none"
+                      />
+                    )}
+                    <span className="relative z-10 inline-flex items-center gap-1.5">
+                      <Icon className="w-3.5 h-3.5 shrink-0" />
+                      <span>{cat.label}</span>
+                    </span>
                   </button>
                 );
               })}
@@ -977,22 +992,31 @@ export function SettingsModal({
                         playOmrBubbleSound();
                         setActiveTab(cat.id);
                       }}
-                      className={`w-full flex items-center gap-2.5 px-3 py-2.5 q12-control-radius text-xs font-semibold text-left transition-colors ${
+                      className={`relative overflow-hidden w-full flex items-center gap-2.5 px-3 py-2.5 q12-control-radius text-xs font-semibold text-left transition-colors active:scale-[0.98] ${
                         active
-                          ? 'bg-q12-accent text-q12-accent-ink shadow-xs'
+                          ? 'text-q12-accent-ink shadow-xs'
                           : 'text-q12-secondary hover:bg-q12-elevated'
                       }`}
                     >
-                      <Icon
-                        className={`w-4 h-4 shrink-0 ${
-                          active
-                            ? ''
-                            : cat.id === 'privacy'
-                              ? 'text-q12-error'
-                              : 'text-q12-accent'
-                        }`}
-                      />
-                      <span>{cat.label}</span>
+                      {active && (
+                        <motion.span
+                          layoutId="settings-desktop-tab-pill"
+                          transition={APPLE_SPRING}
+                          className="absolute inset-0 bg-q12-accent rounded-[11px] pointer-events-none"
+                        />
+                      )}
+                      <span className="relative z-10 flex items-center gap-2.5">
+                        <Icon
+                          className={`w-4 h-4 shrink-0 ${
+                            active
+                              ? ''
+                              : cat.id === 'privacy'
+                                ? 'text-q12-error'
+                                : 'text-q12-accent'
+                          }`}
+                        />
+                        <span>{cat.label}</span>
+                      </span>
                     </button>
                   );
                 })}
@@ -2241,6 +2265,7 @@ export function SettingsModal({
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }

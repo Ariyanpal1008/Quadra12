@@ -1,4 +1,5 @@
 import {Suspense, lazy, useEffect, useMemo, useState} from 'react';
+import {motion, useReducedMotion} from 'motion/react';
 import {Archive, Download, Eye, FileText, Loader2, Lock} from 'lucide-react';
 import {
   EXAM_QUESTIONS,
@@ -10,6 +11,7 @@ import {loadSubjectMarkingScheme} from '../../data/markingSchemes/loadMarkingSch
 import type {SubjectMarkingSchemeMap} from '../../data/markingSchemes/types';
 import {ExamDiagram} from '../ExamDiagrams';
 import {ChunkErrorBoundary} from '../ChunkErrorBoundary';
+import {APPLE_SPRING, ScrollFocusHeading, ScrollRevealBand} from '../FluidPrimitives';
 import {useRegisterBackLayer} from '../../hooks/useNavigationHistory';
 
 const ExamPdfModal = lazy(() =>
@@ -28,6 +30,7 @@ interface ArchiveExamViewProps {
 }
 
 export function ArchiveExamView({initialSubjectId = 'physics'}: ArchiveExamViewProps) {
+  const prefersReduced = useReducedMotion();
   const [subjectId, setSubjectId] = useState<SubjectId>(initialSubjectId);
   const [showSchemeAnswers, setShowSchemeAnswers] = useState(true);
   const [schemeMap, setSchemeMap] = useState<SubjectMarkingSchemeMap | null>(null);
@@ -123,9 +126,10 @@ export function ArchiveExamView({initialSubjectId = 'physics'}: ArchiveExamViewP
 
   return (
     <div className="space-y-6">
-      <div className="bg-q12-surface border border-q12-border q12-card-radius p-5 sm:p-6 space-y-4 apple-surface">
+      <ScrollRevealBand>
+        <div className="bg-q12-surface border border-q12-border q12-card-radius p-5 sm:p-6 space-y-4 apple-surface">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
+          <ScrollFocusHeading key={`archive-head-${subjectId}`}>
             <div className="inline-flex items-center gap-1.5 text-xs font-mono text-q12-muted">
               <Archive className="w-3.5 h-3.5 text-q12-accent" strokeWidth={1.5} />
               <span>2026–27 SQP Archive</span>
@@ -136,23 +140,34 @@ export function ArchiveExamView({initialSubjectId = 'physics'}: ArchiveExamViewP
             <p className="mt-1 text-xs text-q12-secondary">
               Board-pattern paper with internal <strong>OR</strong> on 2M/3M/5M and teacher-verified solutions.
             </p>
-          </div>
+          </ScrollFocusHeading>
 
           <div className="flex flex-wrap gap-1.5 shrink-0">
-            {SUBJECTS.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => setSubjectId(s.id)}
-                className={`px-3 py-1.5 text-xs font-medium q12-control-radius border transition-colors ${
-                  s.id === subjectId
-                    ? 'bg-q12-accent text-q12-accent-ink border-q12-accent'
-                    : 'bg-q12-subtle border-q12-border text-q12-secondary hover:border-q12-accent/50'
-                }`}
-              >
-                {s.name}
-              </button>
-            ))}
+            {SUBJECTS.map((s) => {
+              const active = s.id === subjectId;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setSubjectId(s.id)}
+                  aria-pressed={active}
+                  className={`relative overflow-hidden px-3 py-1.5 text-xs font-medium q12-control-radius border transition-colors active:scale-[0.97] ${
+                    active
+                      ? 'text-q12-accent-ink border-q12-accent'
+                      : 'bg-q12-subtle border-q12-border text-q12-secondary hover:border-q12-accent/50 hover:text-q12-ink'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="archive-subject-pill"
+                      transition={prefersReduced ? {duration: 0.01} : APPLE_SPRING}
+                      className="absolute inset-0 bg-q12-accent rounded-[11px] pointer-events-none"
+                    />
+                  )}
+                  <span className="relative z-10">{s.name}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -233,14 +248,17 @@ export function ArchiveExamView({initialSubjectId = 'physics'}: ArchiveExamViewP
             </span>
           </button>
         </div>
-      </div>
+        </div>
+      </ScrollRevealBand>
 
       {/* View-Only Section A */}
       <div className="bg-q12-surface border border-q12-border q12-card-radius p-5 sm:p-6 space-y-4 apple-surface">
         <div className="flex items-center justify-between border-b border-q12-border pb-3">
-          <h3 className="text-base font-semibold text-q12-ink">
-            Section A ({sectionA.length} · 1M)
-          </h3>
+          <ScrollFocusHeading>
+            <h3 className="text-base font-semibold text-q12-ink">
+              Section A ({sectionA.length} · 1M)
+            </h3>
+          </ScrollFocusHeading>
           <span className="inline-flex items-center gap-1 text-xs font-mono text-q12-muted">
             <Lock className="w-3.5 h-3.5" strokeWidth={1.5} />
             <span>Read-Only</span>
@@ -295,9 +313,11 @@ export function ArchiveExamView({initialSubjectId = 'physics'}: ArchiveExamViewP
       {/* View-Only Sections B to E */}
       <div className="bg-q12-surface border border-q12-border q12-card-radius p-5 sm:p-6 space-y-4 apple-surface">
         <div className="flex items-center justify-between border-b border-q12-border pb-3">
-          <h3 className="text-base font-semibold text-q12-ink">
-            Sections B–E ({sectionBE.length} Qs · {paperAudit.totalOr} OR)
-          </h3>
+          <ScrollFocusHeading>
+            <h3 className="text-base font-semibold text-q12-ink">
+              Sections B–E ({sectionBE.length} Qs · {paperAudit.totalOr} OR)
+            </h3>
+          </ScrollFocusHeading>
           {loadingScheme && <Loader2 className="w-4 h-4 animate-spin text-q12-accent" />}
         </div>
 

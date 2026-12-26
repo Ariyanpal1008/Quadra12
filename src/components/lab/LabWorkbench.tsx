@@ -33,7 +33,12 @@ import {
   recordLabQuizAttempt,
 } from '../../utils/v3Storage';
 import {playCheckSound} from '../../utils/soundEffects';
-import {KineticScrambleText, LiquidGlassTabs} from '../FluidPrimitives';
+import {
+  KineticScrambleText,
+  LiquidGlassTabs,
+  ScrollFocusHeading,
+  ScrollRevealBand,
+} from '../FluidPrimitives';
 import {SimDataChart} from './SimDataChart';
 
 const PhysicsLabCanvas = lazy(() =>
@@ -256,7 +261,8 @@ export function LabWorkbench({
       </nav>
 
       {/* Header Bento Card */}
-      <header className="bg-q12-surface border border-q12-border q12-card-radius p-6 sm:p-8 space-y-4 apple-surface">
+      <ScrollRevealBand>
+        <header className="bg-q12-surface border border-q12-border q12-card-radius p-6 sm:p-8 space-y-4 apple-surface">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 text-xs font-mono font-medium tracking-[0.12em] uppercase text-q12-accent">
             <span className="inline-flex h-2 w-2 rounded-full bg-q12-accent animate-pulse shrink-0" aria-hidden="true" />
@@ -273,17 +279,19 @@ export function LabWorkbench({
           </span>
         </div>
 
-        <h1
-          id="sim-workbench-title"
-          className="text-2xl sm:text-3xl font-semibold tracking-tight text-q12-ink break-words"
-          style={{fontFamily: 'var(--font-display)'}}
-        >
-          <KineticScrambleText text={spec.title} intervalMs={0} durationMs={520} />
-        </h1>
+        <ScrollFocusHeading>
+          <h1
+            id="sim-workbench-title"
+            className="text-2xl sm:text-3xl font-semibold tracking-tight text-q12-ink break-words"
+            style={{fontFamily: 'var(--font-display)'}}
+          >
+            <KineticScrambleText text={spec.title} intervalMs={0} durationMs={520} />
+          </h1>
 
-        <p className="text-sm sm:text-base text-q12-secondary max-w-[75ch]">
-          {spec.objective}
-        </p>
+          <p className="mt-2 text-sm sm:text-base text-q12-secondary max-w-[75ch]">
+            {spec.objective}
+          </p>
+        </ScrollFocusHeading>
 
         {/* Action Toolbar */}
         <div className="pt-2 flex flex-wrap items-center gap-2.5">
@@ -344,7 +352,8 @@ export function LabWorkbench({
               </button>
             ))}
         </div>
-      </header>
+        </header>
+      </ScrollRevealBand>
 
       {/* Main Two-Column Lab Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

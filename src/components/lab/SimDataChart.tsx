@@ -83,6 +83,32 @@ export function SimDataChart({points, xLabel, yLabel, y2Label}: SimDataChartProp
         role="img"
         aria-label={`Graph of ${yLabel} versus ${xLabel}`}
       >
+        <defs>
+          <pattern
+            id="sim-chart-blueprint-grid"
+            width="20"
+            height="20"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              d="M 20 0 L 0 0 0 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="0.6"
+              strokeOpacity="0.16"
+            />
+          </pattern>
+        </defs>
+
+        <rect
+          x={padL}
+          y={padT}
+          width={plotW}
+          height={plotH}
+          fill="url(#sim-chart-blueprint-grid)"
+          className="text-q12-border-strong"
+        />
+
         {/* Horizontal grid lines */}
         {yTicks.map((yt, idx) => {
           const py = mapY(yt);

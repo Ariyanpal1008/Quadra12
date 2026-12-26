@@ -4,6 +4,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {Maximize2, Minimize2, RotateCcw} from 'lucide-react';
 import {createRadialShadowDisc} from './engines/threeHelpers';
+import {useBodyScrollLock} from '../../utils/scrollLock';
 
 export interface QuadraDraggableHandle {
   /** Invisible generous sphere mesh used for touch/mouse raycasting */
@@ -156,6 +157,8 @@ export function Quadra3DCanvas({
   const setupSceneRef = useRef(setupScene);
   setupSceneRef.current = setupScene;
 
+  useBodyScrollLock(isExpanded);
+
   useEffect(() => {
     if (!isExpanded) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -163,11 +166,8 @@ export function Quadra3DCanvas({
         setIsExpanded(false);
       }
     };
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [isExpanded]);

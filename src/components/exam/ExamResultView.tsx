@@ -18,6 +18,11 @@ import type {SubjectId} from '../../data/pcmbData';
 import {getChapterStudyBundle} from '../../data/studySheets';
 import {ExamDiagram} from '../ExamDiagrams';
 import {getDiagramMetadata} from '../../data/v3Diagrams';
+import {
+  LiquidGlassTabs,
+  ScrollFocusHeading,
+  ScrollRevealBand,
+} from '../FluidPrimitives';
 
 interface ExamResultViewProps {
   attempt: ExamAttemptRecord;
@@ -61,7 +66,8 @@ export function ExamResultView({
   return (
     <div className="space-y-6">
       {/* Unconditional Score & Resource Header Banner (Strictly enabled at 0 or negative marks) */}
-      <div className="bg-q12-surface border border-q12-border q12-card-radius p-6 sm:p-7 space-y-5 apple-surface">
+      <ScrollRevealBand>
+        <div className="bg-q12-surface border border-q12-border q12-card-radius p-6 sm:p-7 space-y-5 apple-surface">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-q12-success">
@@ -165,9 +171,14 @@ export function ExamResultView({
         </div>
 
         {/* Sub-Tabs */}
-        <div className="flex flex-wrap gap-2 pt-1">
-          {(
-            [
+        <div className="pt-1">
+          <LiquidGlassTabs
+            layoutId="exam-result-tab"
+            ariaLabel="Result view tabs"
+            size="sm"
+            activeId={activeTab}
+            onSelect={(id) => setActiveTab(id)}
+            items={[
               {id: 'overview', label: 'Breakdown'},
               {
                 id: 'solutions',
@@ -179,33 +190,24 @@ export function ExamResultView({
               },
               {
                 id: 'study_diagrams',
-                label: `Study & Diagrams`,
+                label: 'Study & Diagrams',
               },
-            ] as const
-          ).map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-3.5 py-2 text-xs font-medium q12-control-radius border transition-colors ${
-                activeTab === tab.id
-                  ? 'bg-q12-accent text-q12-accent-ink border-q12-accent'
-                  : 'bg-q12-subtle border-q12-border text-q12-secondary hover:border-q12-accent/50'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+            ]}
+          />
         </div>
-      </div>
+        </div>
+      </ScrollRevealBand>
 
       {/* Tab 1: Chapter & Difficulty Breakdown */}
       {activeTab === 'overview' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-q12-surface border border-q12-border q12-card-radius p-5 space-y-4 apple-surface">
-            <h3 className="text-base font-semibold text-q12-ink">
-              Chapter Breakdown
-            </h3>
+          <ScrollRevealBand className="h-full">
+            <div className="h-full bg-q12-surface border border-q12-border q12-card-radius p-5 space-y-4 apple-surface">
+            <ScrollFocusHeading>
+              <h3 className="text-base font-semibold text-q12-ink">
+                Chapter Breakdown
+              </h3>
+            </ScrollFocusHeading>
             <div className="divide-y divide-q12-border text-xs">
               {attempt.chapterBreakdown.map((stat) => (
                 <div key={stat.label} className="py-2.5 flex items-center justify-between gap-3">
@@ -219,12 +221,16 @@ export function ExamResultView({
                 </div>
               ))}
             </div>
-          </div>
+            </div>
+          </ScrollRevealBand>
 
-          <div className="bg-q12-surface border border-q12-border q12-card-radius p-5 space-y-4 apple-surface">
-            <h3 className="text-base font-semibold text-q12-ink">
-              Difficulty Breakdown
-            </h3>
+          <ScrollRevealBand className="h-full">
+            <div className="h-full bg-q12-surface border border-q12-border q12-card-radius p-5 space-y-4 apple-surface">
+            <ScrollFocusHeading>
+              <h3 className="text-base font-semibold text-q12-ink">
+                Difficulty Breakdown
+              </h3>
+            </ScrollFocusHeading>
             <div className="divide-y divide-q12-border text-xs">
               {attempt.difficultyBreakdown.map((stat) => (
                 <div key={stat.label} className="py-2.5 flex items-center justify-between gap-3">
@@ -238,7 +244,8 @@ export function ExamResultView({
                 </div>
               ))}
             </div>
-          </div>
+            </div>
+          </ScrollRevealBand>
         </div>
       )}
 

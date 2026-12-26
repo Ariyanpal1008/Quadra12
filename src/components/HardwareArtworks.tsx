@@ -33,13 +33,12 @@ export function HardwareArtwork({
       style={{backgroundColor: bgColor, color: inkColor}}
       aria-hidden="true"
     >
-      {/* Micro-dot precision grid */}
+      {/* Academic blueprint graph-paper grid + micro-dot alignment */}
       <div
-        className="absolute inset-0 opacity-35 pointer-events-none"
+        className="absolute inset-0 pointer-events-none"
         style={{
-          backgroundImage:
-            'radial-gradient(rgba(255,255,255,0.22) 1px, transparent 1px)',
-          backgroundSize: compact ? '12px 12px' : '16px 16px',
+          backgroundImage: `linear-gradient(to right, rgba(245,242,235,0.065) 1px, transparent 1px), linear-gradient(to bottom, rgba(245,242,235,0.065) 1px, transparent 1px), radial-gradient(rgba(255,255,255,0.16) 1px, transparent 1px)`,
+          backgroundSize: compact ? '14px 14px' : '18px 18px',
         }}
       />
       {/* Subtle accent ambient corner glow */}

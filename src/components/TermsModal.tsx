@@ -1,7 +1,9 @@
 import {useEffect} from 'react';
+import {createPortal} from 'react-dom';
 import {AnimatePresence, motion} from 'motion/react';
 import {ShieldCheck, X} from 'lucide-react';
 import {APPLE_SPRING} from './FluidPrimitives';
+import {useBodyScrollLock} from '../utils/scrollLock';
 import {SkeletonReveal, TermsSkeleton} from './ScreenSkeletons';
 
 interface TermsModalProps {
@@ -10,6 +12,8 @@ interface TermsModalProps {
 }
 
 export function TermsModal({isOpen, onClose}: TermsModalProps) {
+  useBodyScrollLock(isOpen);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isOpen) {
@@ -20,10 +24,12 @@ export function TermsModal({isOpen, onClose}: TermsModalProps) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  return (
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+        <div className="fixed inset-0 z-[85] flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
           <motion.div
             initial={{opacity: 0}}
             animate={{opacity: 1}}
@@ -140,6 +146,7 @@ export function TermsModal({isOpen, onClose}: TermsModalProps) {
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }

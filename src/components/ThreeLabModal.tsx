@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import {SubjectId} from '../data/pcmbData';
 import {playCheckSound, playOmrBubbleSound} from '../utils/soundEffects';
+import {useBodyScrollLock} from '../utils/scrollLock';
 import {ThreeLabSkeleton} from './ScreenSkeletons';
 
 export type ThreeSceneId = SubjectId | 'trophy';
@@ -1331,15 +1332,8 @@ export function ThreeLabModal({
     autoRotateRef.current = autoRotate;
   }, [autoRotate]);
 
-  // Lock background page scroll while 3D Studio is open
-  useEffect(() => {
-    if (!isOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [isOpen]);
+  // Lock background page scroll cleanly while 3D Studio is open
+  useBodyScrollLock(isOpen);
 
   // Keyboard shortcuts: Esc close, R reset 3/4 view, H toggle HUD dock, Space orbit, 1-5 switch project
   useEffect(() => {

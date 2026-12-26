@@ -22,6 +22,23 @@ export function ChapterIllustration({
         role="img"
         aria-label={label}
       >
+        <defs>
+          <pattern
+            id={`q12-ch-grid-${chapterId}`}
+            width="18"
+            height="18"
+            patternUnits="userSpaceOnUse"
+          >
+            <path
+              d="M 18 0 L 0 0 0 18"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="0.65"
+              strokeOpacity="0.11"
+            />
+          </pattern>
+        </defs>
+        <rect width="360" height="200" fill={`url(#q12-ch-grid-${chapterId})`} />
         {svgBody}
       </svg>
     </div>

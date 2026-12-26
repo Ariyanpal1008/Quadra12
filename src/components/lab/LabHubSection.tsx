@@ -1,4 +1,5 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
+import {motion, useReducedMotion} from 'motion/react';
 import {
   ArrowRight,
   BookOpen,
@@ -20,7 +21,12 @@ import {
   getActiveStudentProfileId,
   loadStudentLabProgress,
 } from '../../utils/v3Storage';
-import {ScrollHeadlineScrub, ScrollStaggerCard} from '../FluidPrimitives';
+import {
+  APPLE_SPRING,
+  ScrollFocusHeading,
+  ScrollRevealBand,
+  ScrollStaggerCard,
+} from '../FluidPrimitives';
 
 interface LabHubSectionProps {
   initialSubjectFilter?: SubjectId | 'all';
@@ -51,6 +57,7 @@ export function LabHubSection({
   onOpenStudyNotes,
   onOpenThreeLab,
 }: LabHubSectionProps) {
+  const prefersReduced = useReducedMotion();
   const [subjectFilter, setSubjectFilter] = useState<SubjectId | 'all'>(
     initialSubjectFilter,
   );
@@ -133,9 +140,10 @@ export function LabHubSection({
   return (
     <section aria-labelledby="lab-hub-heading" className="space-y-8">
       {/* Header Summary */}
-      <div className="bg-q12-surface border border-q12-border q12-card-radius p-6 sm:p-8 space-y-6 apple-surface">
+      <ScrollRevealBand>
+        <div className="bg-q12-surface border border-q12-border q12-card-radius p-6 sm:p-8 space-y-6 apple-surface">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div>
+          <ScrollFocusHeading>
             <div className="flex items-center gap-3 text-xs font-medium tracking-[0.12em] text-q12-accent">
               <span className="w-5 h-px bg-q12-accent shrink-0" aria-hidden="true" />
               <span>50 NCERT Simulations</span>
@@ -153,7 +161,7 @@ export function LabHubSection({
             <p className="mt-1.5 text-sm text-q12-secondary max-w-[60ch]">
               Interactive PCMB simulations with sliders, live graphs, and trial logging.
             </p>
-          </div>
+          </ScrollFocusHeading>
 
           <div className="flex flex-wrap items-center gap-6 pt-4 lg:pt-0 border-t lg:border-t-0 border-q12-border shrink-0">
             <div>
@@ -192,7 +200,7 @@ export function LabHubSection({
               <a
                 href={buildPublicHref(lastSim.path)}
                 onClick={(e) => handleLinkClick(e, lastSim.path)}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-medium q12-control-radius bg-q12-success text-q12-surface hover:opacity-90 whitespace-nowrap shrink-0 touch-manipulation active:scale-[0.98] transition-all"
+                className="q12-tactile inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-medium q12-control-radius bg-q12-success text-q12-surface hover:opacity-90 whitespace-nowrap shrink-0 touch-manipulation active:scale-[0.98] transition-all"
               >
                 <span>Continue</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -206,7 +214,7 @@ export function LabHubSection({
               onClick={() =>
                 onOpenThreeLab(subjectFilter === 'all' ? 'physics' : subjectFilter)
               }
-              className="px-4 py-3 q12-card-radius border border-q12-border bg-q12-subtle hover:border-q12-accent transition-all flex items-center justify-between sm:justify-center gap-3 touch-manipulation active:scale-[0.98] shrink-0"
+              className="q12-tactile px-4 py-3 q12-card-radius border border-q12-border bg-q12-subtle hover:border-q12-accent transition-all flex items-center justify-between sm:justify-center gap-3 touch-manipulation active:scale-[0.98] shrink-0"
             >
               <span className="inline-flex items-center gap-2 text-xs font-semibold text-q12-ink">
                 <Box className="w-4 h-4 text-q12-accent" aria-hidden="true" />
@@ -228,13 +236,20 @@ export function LabHubSection({
                   type="button"
                   onClick={() => handleSelectSubjectFilter(tab.id)}
                   aria-pressed={active}
-                  className={`px-3.5 py-2 text-xs font-medium q12-control-radius border transition-all whitespace-nowrap touch-manipulation active:scale-[0.97] ${
+                  className={`q12-tactile relative overflow-hidden px-3.5 py-2 text-xs font-medium q12-control-radius border transition-colors whitespace-nowrap touch-manipulation active:scale-[0.97] ${
                     active
-                      ? 'bg-q12-btn text-q12-btn-ink border-q12-btn'
-                      : 'bg-q12-subtle border-q12-border text-q12-secondary hover:border-q12-accent'
+                      ? 'text-q12-btn-ink border-q12-btn'
+                      : 'bg-q12-subtle border-q12-border text-q12-secondary hover:border-q12-accent hover:text-q12-ink'
                   }`}
                 >
-                  {tab.label}
+                  {active && (
+                    <motion.span
+                      layoutId="lab-subject-filter-pill"
+                      transition={prefersReduced ? {duration: 0.01} : APPLE_SPRING}
+                      className="absolute inset-0 bg-q12-btn rounded-[11px] pointer-events-none"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
                 </button>
               );
             })}
@@ -255,19 +270,26 @@ export function LabHubSection({
             />
           </div>
         </div>
-      </div>
+        </div>
+      </ScrollRevealBand>
 
       {/* Subject Hubs Crawlable Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {SUBJECT_LAB_HUBS.map((hub, idx) => {
           const isSelected = subjectFilter === hub.subjectId;
           return (
-            <ScrollStaggerCard key={hub.subjectId} delay={idx * 0.05} hoverLift className="h-full">
+            <ScrollStaggerCard
+              key={hub.subjectId}
+              delay={idx * 0.04}
+              direction="left"
+              hoverLift
+              className="h-full"
+            >
               <a
                 href={buildPublicHref(hub.path)}
                 onClick={(e) => handleExploreHubTap(e, hub.subjectId)}
                 aria-current={isSelected ? 'true' : undefined}
-                className={`group h-full p-4 sm:p-5 q12-card-radius border transition-all flex flex-col justify-between gap-3 touch-manipulation active:scale-[0.985] select-none apple-surface ${
+                className={`group q12-tactile q12-blueprint-grid h-full p-4 sm:p-5 q12-card-radius border transition-all flex flex-col justify-between gap-3 touch-manipulation active:scale-[0.985] select-none apple-surface ${
                   isSelected
                     ? 'border-q12-accent bg-q12-accent-soft ring-1 ring-q12-accent/35'
                     : 'border-q12-border bg-q12-surface hover:border-q12-accent'
@@ -304,14 +326,14 @@ export function LabHubSection({
       {/* Simulation Catalogue Header & Grid */}
       <div ref={catalogueRef} className="scroll-mt-24 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <ScrollHeadlineScrub className="flex items-center gap-2.5">
+          <ScrollFocusHeading key={`lab-cat-head-${subjectFilter}`} className="flex items-center gap-2.5">
             <h2 className="text-base sm:text-lg font-semibold text-q12-ink">
               {SUBJECT_LABELS[subjectFilter]} Simulations
             </h2>
             <span className="px-2 py-0.5 text-[11px] font-mono q12-control-radius bg-q12-elevated text-q12-secondary tabular-nums">
               {filteredSimulations.length}
             </span>
-          </ScrollHeadlineScrub>
+          </ScrollFocusHeading>
           {(subjectFilter !== 'all' || searchQuery.trim().length > 0) && (
             <button
               type="button"
@@ -344,7 +366,7 @@ export function LabHubSection({
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filteredSimulations.map((sim, idx) => {
+            {filteredSimulations.map((sim) => {
               const isOpened = labProgress.experimentsOpened.includes(sim.id);
               const qScore = labProgress.quizScores[sim.id];
               const repeats = labProgress.repeatCounts[sim.id] ?? 0;
@@ -352,11 +374,13 @@ export function LabHubSection({
               return (
                 <ScrollStaggerCard
                   key={sim.id}
-                  delay={(idx % 3) * 0.045}
+                  direction="left"
                   hoverLift
                   className="h-full"
                 >
-                  <div className="h-full p-5 q12-card-radius border border-q12-border bg-q12-surface hover:border-q12-accent transition-colors flex flex-col justify-between gap-4 apple-surface">
+                  <div
+                    className="h-full p-5 q12-card-radius border border-q12-border bg-q12-surface hover:border-q12-accent transition-colors duration-200 flex flex-col justify-between gap-4 apple-surface"
+                  >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-q12-muted">
                         <span>
@@ -400,7 +424,7 @@ export function LabHubSection({
                         <a
                           href={buildPublicHref(sim.path)}
                           onClick={(e) => handleLinkClick(e, sim.path)}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium q12-control-radius bg-q12-btn hover:bg-q12-btn-hover text-q12-btn-ink whitespace-nowrap touch-manipulation active:scale-[0.98] transition-all"
+                          className="q12-tactile inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium q12-control-radius bg-q12-btn hover:bg-q12-btn-hover text-q12-btn-ink whitespace-nowrap touch-manipulation hover:-translate-y-0.5 active:scale-[0.97] transition-all"
                         >
                           <FlaskConical className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Launch</span>
@@ -409,7 +433,7 @@ export function LabHubSection({
                         <button
                           type="button"
                           onClick={() => onOpenStudyNotes(sim.subjectId, sim.chapterId)}
-                          className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium q12-control-radius border border-q12-border bg-q12-subtle text-q12-secondary hover:text-q12-ink whitespace-nowrap touch-manipulation active:scale-[0.98] transition-all"
+                          className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium q12-control-radius border border-q12-border bg-q12-subtle text-q12-secondary hover:text-q12-ink hover:border-q12-accent whitespace-nowrap touch-manipulation hover:-translate-y-0.5 active:scale-[0.97] transition-all"
                         >
                           <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Notes</span>
