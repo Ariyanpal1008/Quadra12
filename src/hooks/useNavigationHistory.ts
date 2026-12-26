@@ -14,7 +14,7 @@ export const TAB_TO_CANONICAL_HASH: Record<
   Exclude<NavHistoryTab, 'simulation'>,
   string
 > = {
-  overview: '#overview',
+  overview: '#dashboard',
   tracker: '#tracker',
   lab: '#lab',
   'exam-hall': '#exam',
@@ -37,7 +37,8 @@ export function normalizeHash(rawHash: string): string {
   let clean = trimmed.replace(/^#\/?/, '').replace(/\/+$/, '').toLowerCase();
   if (!clean) return '';
   // Normalize historical aliases into canonical nested hashes
-  if (clean === 'subjects') clean = 'tracker';
+  if (clean === 'overview') clean = 'dashboard';
+  else if (clean === 'subjects') clean = 'tracker';
   else if (clean === 'exam-hall' || clean === 'sample-papers') clean = 'exam';
   else if (clean === '12th-hackers') clean = 'hackers';
   return `#${clean}`;

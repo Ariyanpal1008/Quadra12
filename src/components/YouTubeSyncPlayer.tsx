@@ -385,7 +385,7 @@ export function YouTubeSyncPlayer({
             type="button"
             onClick={() => void handleExitFullscreen()}
             aria-label="Exit Landscape Full Screen"
-            className="absolute top-3 right-3 z-30 inline-flex items-center gap-1.5 q12-control-radius bg-black/80 text-white border border-white/20 px-2.5 py-1.5 text-xs font-medium shadow-md backdrop-blur-xs hover:bg-black active:scale-95 transition"
+            className="absolute top-3 right-3 z-30 inline-flex items-center gap-1.5 q12-control-radius bg-black/85 text-white border border-white/20 px-2.5 py-1.5 text-xs font-medium shadow-md hover:bg-black active:scale-95 transition"
           >
             <Minimize2 className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Exit</span>

@@ -251,7 +251,7 @@ export function LabWorkbench({
           className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold q12-control-radius border border-q12-accent/35 bg-q12-accent-soft text-q12-accent hover:bg-q12-accent hover:text-q12-accent-ink transition-colors whitespace-nowrap shrink-0 cursor-pointer active:scale-[0.98]"
         >
           <BookOpen className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
-          <span>Open Chapter {spec.chapterNumber} Study Notes</span>
+          <span>Ch {spec.chapterNumber} Notes</span>
         </button>
       </nav>
 
@@ -261,16 +261,15 @@ export function LabWorkbench({
           <div className="flex items-center gap-2.5 text-xs font-mono font-medium tracking-[0.12em] uppercase text-q12-accent">
             <span className="inline-flex h-2 w-2 rounded-full bg-q12-accent animate-pulse shrink-0" aria-hidden="true" />
             <span>
-              Class 12{' '}
               {spec.subjectId === 'maths'
                 ? 'Mathematics'
                 : spec.subjectId.charAt(0).toUpperCase() + spec.subjectId.slice(1)}{' '}
-              · Chapter {spec.chapterNumber} Virtual Lab
+              · Ch {spec.chapterNumber}
             </span>
           </div>
           <span className="text-xs font-mono tabular-nums text-q12-muted">
-            Trials Repeated: {repeatCount}
-            {savedQuizScore ? ` · Best Quiz: ${savedQuizScore.score}/${savedQuizScore.total}` : ''}
+            Trials: {repeatCount}
+            {savedQuizScore ? ` · Quiz: ${savedQuizScore.score}/${savedQuizScore.total}` : ''}
           </span>
         </div>
 
@@ -312,7 +311,7 @@ export function LabWorkbench({
             className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold q12-control-radius bg-q12-accent hover:bg-q12-accent-hover text-q12-accent-ink transition-colors whitespace-nowrap cursor-pointer active:scale-[0.98]"
           >
             <Play className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
-            <span>Release / Replay</span>
+            <span>Replay</span>
           </button>
 
           <button
@@ -321,7 +320,7 @@ export function LabWorkbench({
             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold q12-control-radius bg-q12-btn hover:bg-q12-btn-hover text-q12-btn-ink transition-colors whitespace-nowrap cursor-pointer active:scale-[0.98]"
           >
             <PlusCircle className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
-            <span>Repeat &amp; Log Trial ({repeatCount})</span>
+            <span>Log Trial ({repeatCount})</span>
           </button>
 
           <button
@@ -330,7 +329,7 @@ export function LabWorkbench({
             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium q12-control-radius border border-q12-border bg-q12-surface text-q12-secondary hover:text-q12-ink transition-colors whitespace-nowrap cursor-pointer active:scale-[0.98]"
           >
             <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
-            <span>Reset Variables</span>
+            <span>Reset</span>
           </button>
 
           {spec.presets &&
@@ -356,14 +355,14 @@ export function LabWorkbench({
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-q12-banner-muted">
               <span className="inline-flex items-center gap-1.5 text-q12-banner-ink/90">
                 <FlaskConical className="w-3.5 h-3.5 text-q12-banner-accent" strokeWidth={1.5} aria-hidden="true" />
-                <span>Interactive Simulation Apparatus</span>
+                <span>Apparatus</span>
               </span>
               <span className="inline-flex items-center gap-2 text-q12-banner-accent font-semibold">
                 <span className="relative flex h-2 w-2" aria-hidden="true">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-q12-banner-accent opacity-75" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-q12-banner-accent" />
                 </span>
-                <span>Real-time 3D WebGL Engine</span>
+                <span>Live 3D</span>
               </span>
             </div>
 
@@ -383,7 +382,7 @@ export function LabWorkbench({
           {/* Live Equation & Substitution Card (Auto-expanding, zero overflow) */}
           <div className="p-4 sm:p-5 q12-card-radius border border-q12-border bg-q12-surface min-h-fit h-auto space-y-1.5 apple-surface">
             <p className="text-[11px] font-mono uppercase tracking-wider text-q12-accent font-semibold">
-              Live Equation &amp; Substitution
+              Live Equation
             </p>
             <p className="font-mono text-sm sm:text-base font-semibold text-q12-ink break-words leading-snug">
               {computation.liveFormula}
@@ -468,11 +467,8 @@ export function LabWorkbench({
           <div className="bg-q12-surface border border-q12-border q12-card-radius p-5 space-y-4 apple-surface">
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-q12-border">
               <h2 className="text-base font-semibold text-q12-ink">
-                Control Variables
+                Variables
               </h2>
-              <span className="text-[11px] font-mono text-q12-muted">
-                Slider or Exact Input
-              </span>
             </div>
 
             {varState.hasErrors && (
@@ -570,7 +566,7 @@ export function LabWorkbench({
           {trialLog.length > 0 && (
             <div className="bg-q12-surface border border-q12-border q12-card-radius p-5 space-y-3 apple-surface">
               <h3 className="text-sm font-semibold text-q12-ink">
-                Recorded Experiment Trials ({trialLog.length})
+                Trials ({trialLog.length})
               </h3>
               <div className="space-y-2 max-h-52 overflow-y-auto text-xs">
                 {trialLog.map((t) => (
@@ -593,7 +589,7 @@ export function LabWorkbench({
           {/* Guided Discovery Steps */}
           <div className="bg-q12-surface border border-q12-border q12-card-radius p-5 space-y-3 apple-surface">
             <h2 className="text-base font-semibold text-q12-ink">
-              Guided Experiment Steps
+              Guided Steps
             </h2>
             <div className="space-y-2.5">
               {spec.guidedSteps.map((step, idx) => {
@@ -658,7 +654,7 @@ export function LabWorkbench({
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-q12-surface border border-q12-border q12-card-radius p-6 space-y-4 apple-surface">
           <h2 className="text-lg font-semibold text-q12-ink">
-            Principle, Formulas &amp; Explanation
+            Principle &amp; Formulas
           </h2>
           <div className="space-y-2">
             {spec.formulas.map((f, i) => (
@@ -680,7 +676,7 @@ export function LabWorkbench({
 
         <div className="bg-q12-surface border border-q12-border q12-card-radius p-6 space-y-4 apple-surface">
           <h2 className="text-lg font-semibold text-q12-ink">
-            Observation Guide &amp; Lab Instructions
+            Procedure
           </h2>
           <div>
             <p className="text-xs font-mono uppercase tracking-wider text-q12-success mb-2">
@@ -711,10 +707,10 @@ export function LabWorkbench({
           <div>
             <p className="text-xs font-mono text-q12-accent flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
-              <span>Chapter {spec.chapterNumber} Lab Verification Quiz (3 Questions)</span>
+              <span>Concept Quiz (3 Qs)</span>
             </p>
             <h2 className="mt-1 text-lg font-semibold text-q12-ink">
-              Test Your Concept Mastery
+              Check Understanding
             </h2>
           </div>
 
@@ -809,7 +805,7 @@ export function LabWorkbench({
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-semibold text-q12-ink">
-            Related Interactive Experiments
+            Related Simulations
           </h2>
           <div className="flex items-center gap-3 text-xs font-medium">
             {prevSim && (

@@ -24,7 +24,7 @@ export function PWAInstallButton({
 
   const iosGuideModal = showIOSGuide ? (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-q12-overlay backdrop-blur-xs p-4"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-q12-overlay q12-modal-backdrop p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="ios-pwa-guide-title"
@@ -108,7 +108,7 @@ export function PWAInstallButton({
 
   const browserGuideModal = showBrowserGuide ? (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-q12-overlay backdrop-blur-xs p-4"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-q12-overlay q12-modal-backdrop p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="browser-pwa-guide-title"

@@ -89,14 +89,14 @@ export function OmrExamView({
               <span className="inline-flex items-center gap-1.5 text-q12-success font-semibold">
                 <span className="w-1.5 h-1.5 rounded-full bg-q12-success animate-pulse" aria-hidden="true" />
                 <ShieldCheck className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
-                <span>Approved Main Sheet · v{paper.paperVersion}</span>
+                <span>Main Sheet · v{paper.paperVersion}</span>
               </span>
               <span aria-hidden="true">·</span>
-              <span>Candidate: {studentName}</span>
+              <span>{studentName}</span>
               <span aria-hidden="true">·</span>
               <span>
-                Rule: +{paper.positiveMarks} Correct /{' '}
-                {paper.negativeMarks > 0 ? `-${paper.negativeMarks}` : '0'} Wrong
+                +{paper.positiveMarks} /{' '}
+                {paper.negativeMarks > 0 ? `-${paper.negativeMarks}` : '0'}
               </span>
             </div>
             <h2 className="text-lg sm:text-xl font-bold text-q12-banner-ink">
@@ -123,7 +123,7 @@ export function OmrExamView({
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold q12-control-radius bg-q12-accent hover:bg-q12-accent-hover text-q12-accent-ink transition-all active:scale-[0.98] whitespace-nowrap"
             >
               <CheckCircle2 className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
-              <span>Review &amp; Submit</span>
+              <span>Submit</span>
             </button>
 
             <button
@@ -131,7 +131,7 @@ export function OmrExamView({
               onClick={onExitExam}
               className="px-3 py-2 text-xs font-medium q12-control-radius border border-white/15 text-q12-banner-muted hover:text-q12-banner-ink hover:border-white/30 transition-colors"
             >
-              Pause &amp; Exit
+              Exit
             </button>
           </div>
         </div>
@@ -141,7 +141,7 @@ export function OmrExamView({
           <span className="inline-flex items-center gap-1.5">
             <Lock className="w-3.5 h-3.5 text-q12-banner-accent" strokeWidth={1.5} aria-hidden="true" />
             <span>
-              Answer key &amp; Marking Scheme stay locked until submission. Unanswered items score 0 (even on empty submit, all solutions &amp; PDFs unlock afterwards).
+              Answer key &amp; Marking Scheme unlock after submit. Blank answers score 0.
             </span>
           </span>
           <span className="font-mono tabular-nums text-q12-banner-ink">
@@ -279,7 +279,7 @@ export function OmrExamView({
         <aside className="lg:col-span-4 bg-q12-surface border border-q12-border q12-card-radius p-5 space-y-5 lg:sticky lg:top-20 apple-surface">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold text-q12-ink">
-              OMR Question Palette
+              Palette
             </h3>
             <span className="text-xs font-mono tabular-nums text-q12-muted">
               {questions.length} Items
@@ -351,7 +351,7 @@ export function OmrExamView({
             onClick={() => setConfirmOpen(true)}
             className="w-full py-2.5 px-4 q12-control-radius bg-q12-accent hover:bg-q12-accent-hover text-q12-accent-ink text-xs font-semibold transition-colors"
           >
-            Submit OMR Sheet
+            Submit
           </button>
         </aside>
       </div>
@@ -359,7 +359,7 @@ export function OmrExamView({
       {/* Submission Review Confirmation Modal */}
       {confirmOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-q12-overlay backdrop-blur-xs p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-q12-overlay q12-modal-backdrop p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="submit-omr-title"
@@ -376,10 +376,10 @@ export function OmrExamView({
                   id="submit-omr-title"
                   className="text-base font-bold text-q12-ink"
                 >
-                  Confirm Final OMR Submission
+                  Submit OMR Sheet?
                 </h3>
                 <p className="mt-1 text-xs text-q12-secondary leading-relaxed">
-                  Submitting locks this attempt for {studentName} and creates an immutable Practice Sheet snapshot alongside the human Marking Scheme.
+                  Locks this attempt for {studentName} and unlocks solutions with the teacher-verified Marking Scheme.
                 </p>
               </div>
             </div>
@@ -415,7 +415,7 @@ export function OmrExamView({
                 }}
                 className="px-4 py-2 text-xs font-semibold q12-control-radius bg-q12-accent hover:bg-q12-accent-hover text-q12-accent-ink"
               >
-                Lock &amp; View Results
+                Submit &amp; View Results
               </button>
             </div>
           </div>

@@ -3,6 +3,7 @@ import {PHYSICS_V3_DIAGRAMS} from './diagrams/physicsDiagrams';
 import {CHEMISTRY_V3_DIAGRAMS} from './diagrams/chemistryDiagrams';
 import {BIOLOGY_V3_DIAGRAMS} from './diagrams/biologyDiagrams';
 import {MATHS_V3_DIAGRAMS} from './diagrams/mathsDiagrams';
+import {V35_EXTRA_DIAGRAMS} from './diagrams/v35ExtraDiagrams';
 
 export interface DiagramMetadata {
   id: string;
@@ -17,6 +18,7 @@ const V3_CUSTOM_DIAGRAMS: Record<string, DiagramMetadata> = {
   ...CHEMISTRY_V3_DIAGRAMS,
   ...BIOLOGY_V3_DIAGRAMS,
   ...MATHS_V3_DIAGRAMS,
+  ...V35_EXTRA_DIAGRAMS,
   'phy-v3-equipotential-dipole': {
     id: 'phy-v3-equipotential-dipole',
     subjectId: 'physics',

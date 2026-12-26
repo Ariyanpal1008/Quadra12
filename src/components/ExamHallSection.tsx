@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useState} from 'react';
+import {Suspense, lazy, useEffect, useMemo, useState} from 'react';
 import {
   Archive,
   BookOpen,
@@ -45,11 +45,23 @@ import {
   setActiveStudentProfileId,
 } from '../utils/v3Storage';
 import {playExamCompletionChime} from '../utils/soundEffects';
-import {ExamPdfModal} from './ExamPdfModal';
-import {OmrExamView} from './exam/OmrExamView';
-import {PracticeModeView} from './exam/PracticeModeView';
-import {ExamResultView} from './exam/ExamResultView';
-import {ArchiveExamView} from './exam/ArchiveExamView';
+import {ChunkErrorBoundary} from './ChunkErrorBoundary';
+
+const ExamPdfModal = lazy(() =>
+  import('./ExamPdfModal').then((m) => ({default: m.ExamPdfModal})),
+);
+const OmrExamView = lazy(() =>
+  import('./exam/OmrExamView').then((m) => ({default: m.OmrExamView})),
+);
+const PracticeModeView = lazy(() =>
+  import('./exam/PracticeModeView').then((m) => ({default: m.PracticeModeView})),
+);
+const ExamResultView = lazy(() =>
+  import('./exam/ExamResultView').then((m) => ({default: m.ExamResultView})),
+);
+const ArchiveExamView = lazy(() =>
+  import('./exam/ArchiveExamView').then((m) => ({default: m.ArchiveExamView})),
+);
 import {
   KineticScrambleText,
   LiquidGlassTabs,
@@ -337,41 +349,45 @@ export function ExamHallSection({
   if (hallMode === 'omr_hall' && activeAttemptId && activePaper) {
     return (
       <section aria-label="Active OMR Examination">
-        <OmrExamView
-          paper={activePaper}
-          questions={strippedActiveQuestions}
-          studentName={activeProfile.name}
-          answers={answers}
-          markedForReview={markedForReview}
-          visitedIds={visitedIds}
-          currentIndex={currentIndex}
-          secondsLeft={secondsLeft}
-          onSelectAnswer={(qId, optIdx) =>
-            setAnswers((prev) => ({...prev, [qId]: optIdx}))
-          }
-          onClearAnswer={(qId) =>
-            setAnswers((prev) => {
-              const next = {...prev};
-              delete next[qId];
-              return next;
-            })
-          }
-          onToggleMarkForReview={(qId) =>
-            setMarkedForReview((prev) => ({...prev, [qId]: !prev[qId]}))
-          }
-          onNavigateIndex={(idx) => {
-            setCurrentIndex(idx);
-            const targetId = strippedActiveQuestions[idx]?.id;
-            if (targetId) {
-              setVisitedIds((prev) => ({...prev, [targetId]: true}));
-            }
-          }}
-          onSubmitExam={handleCompleteExamSubmission}
-          onExitExam={() => {
-            setActiveAttemptId(null);
-            setActivePaperId(null);
-          }}
-        />
+        <ChunkErrorBoundary fallbackLabel="OMR Examination">
+          <Suspense fallback={<ExamSubViewSkeleton variant="omr_hall" />}>
+            <OmrExamView
+              paper={activePaper}
+              questions={strippedActiveQuestions}
+              studentName={activeProfile.name}
+              answers={answers}
+              markedForReview={markedForReview}
+              visitedIds={visitedIds}
+              currentIndex={currentIndex}
+              secondsLeft={secondsLeft}
+              onSelectAnswer={(qId, optIdx) =>
+                setAnswers((prev) => ({...prev, [qId]: optIdx}))
+              }
+              onClearAnswer={(qId) =>
+                setAnswers((prev) => {
+                  const next = {...prev};
+                  delete next[qId];
+                  return next;
+                })
+              }
+              onToggleMarkForReview={(qId) =>
+                setMarkedForReview((prev) => ({...prev, [qId]: !prev[qId]}))
+              }
+              onNavigateIndex={(idx) => {
+                setCurrentIndex(idx);
+                const targetId = strippedActiveQuestions[idx]?.id;
+                if (targetId) {
+                  setVisitedIds((prev) => ({...prev, [targetId]: true}));
+                }
+              }}
+              onSubmitExam={handleCompleteExamSubmission}
+              onExitExam={() => {
+                setActiveAttemptId(null);
+                setActivePaperId(null);
+              }}
+            />
+          </Suspense>
+        </ChunkErrorBoundary>
       </section>
     );
   }
@@ -384,7 +400,7 @@ export function ExamHallSection({
           <div>
             <div className="flex items-center gap-3 text-xs font-mono uppercase tracking-[0.12em] text-q12-accent">
               <span className="w-2 h-2 rounded-full bg-q12-accent animate-pulse shrink-0" aria-hidden="true" />
-              <span>Quadra 12 · Verified OMR, Practice Mode &amp; SQP Archive</span>
+              <span>OMR · 720 Qs · SQP Archive</span>
             </div>
             <h1
               id="exam-hall-heading"
@@ -392,11 +408,8 @@ export function ExamHallSection({
             >
               <KineticScrambleText text="Examination" accentTail="Hall." />
             </h1>
-            <p className="mt-2 text-sm text-q12-secondary max-w-[68ch]">
-              Attempt teacher-verified OMR Main Sheets with deterministic scoring, drill 720
-              chapter-tagged PCMB questions in Practice Mode, or inspect the read-only 2026–27
-              CBSE SQP Archive. Every submitted attempt unlocks full solutions, Study Libraries,
-              Diagrams, and A4 PDFs—even at 0 marks.
+            <p className="mt-1.5 text-sm text-q12-secondary max-w-[60ch]">
+              Teacher-verified OMR papers, 720 practice MCQs, and the 2026–27 SQP Archive with A4 PDFs.
             </p>
           </div>
 
@@ -405,7 +418,7 @@ export function ExamHallSection({
             <div className="flex items-center justify-between gap-2 text-xs">
               <span className="inline-flex items-center gap-1.5 font-medium text-q12-secondary">
                 <Users className="w-3.5 h-3.5 text-q12-accent" strokeWidth={1.5} />
-                <span>Active Student Profile</span>
+                <span>Profile</span>
               </span>
               <button
                 type="button"
@@ -413,7 +426,7 @@ export function ExamHallSection({
                 className="inline-flex items-center gap-1 text-[11px] font-semibold text-q12-accent hover:underline"
               >
                 <UserPlus className="w-3 h-3" strokeWidth={1.5} />
-                <span>New Profile</span>
+                <span>New</span>
               </button>
             </div>
 
@@ -461,17 +474,17 @@ export function ExamHallSection({
             items={[
               {
                 id: 'omr_hall',
-                label: 'Timed OMR Examination Hall',
+                label: 'Timed OMR',
                 icon: <FileCheck2 className="w-4 h-4" strokeWidth={1.5} />,
               },
               {
                 id: 'practice',
-                label: 'Practice Mode (720 Qs)',
+                label: 'Practice (720 Qs)',
                 icon: <Sparkles className="w-4 h-4" strokeWidth={1.5} />,
               },
               {
                 id: 'archive_sqp',
-                label: '2026–27 SQP Archive (View-Only)',
+                label: '2026–27 SQP Archive',
                 icon: <Archive className="w-4 h-4" strokeWidth={1.5} />,
               },
             ]}
@@ -489,31 +502,35 @@ export function ExamHallSection({
       {hallMode === 'omr_hall' && (
         <>
           {viewingResult ? (
-            <ExamResultView
-              attempt={viewingResult}
-              onExportPracticePdf={(att) =>
-                setPdfState({
-                  open: true,
-                  mode: 'question_paper',
-                  paper: getVerifiedPaperById(att.paperId) ?? null,
-                  attempt: att,
-                  canViewScheme: true,
-                })
-              }
-              onExportMarkingSchemePdf={(att) =>
-                setPdfState({
-                  open: true,
-                  mode: 'marking_scheme',
-                  paper: getVerifiedPaperById(att.paperId) ?? null,
-                  attempt: att,
-                  canViewScheme: true,
-                })
-              }
-              onOpenChapterInTracker={(subId, chId) =>
-                onOpenChapterInTracker?.(subId, chId)
-              }
-              onRetakeOrNewExam={() => setViewingResult(null)}
-            />
+            <ChunkErrorBoundary fallbackLabel="Exam Result">
+              <Suspense fallback={<ExamSubViewSkeleton variant="omr_hall" />}>
+                <ExamResultView
+                  attempt={viewingResult}
+                  onExportPracticePdf={(att) =>
+                    setPdfState({
+                      open: true,
+                      mode: 'question_paper',
+                      paper: getVerifiedPaperById(att.paperId) ?? null,
+                      attempt: att,
+                      canViewScheme: true,
+                    })
+                  }
+                  onExportMarkingSchemePdf={(att) =>
+                    setPdfState({
+                      open: true,
+                      mode: 'marking_scheme',
+                      paper: getVerifiedPaperById(att.paperId) ?? null,
+                      attempt: att,
+                      canViewScheme: true,
+                    })
+                  }
+                  onOpenChapterInTracker={(subId, chId) =>
+                    onOpenChapterInTracker?.(subId, chId)
+                  }
+                  onRetakeOrNewExam={() => setViewingResult(null)}
+                />
+              </Suspense>
+            </ChunkErrorBoundary>
           ) : (
             <div className="space-y-6">
               {/* Subject Selector Cards */}
@@ -568,7 +585,7 @@ export function ExamHallSection({
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
                         <span className="inline-flex items-center gap-1 text-q12-success font-semibold">
                           <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
-                          <span>{paper.publicationStatus} · Human Approved</span>
+                          <span>{paper.publicationStatus} · Teacher-Verified</span>
                         </span>
                         <span className="text-q12-muted tabular-nums">
                           +{paper.positiveMarks} /{' '}
@@ -614,7 +631,7 @@ export function ExamHallSection({
                           className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium q12-control-radius border border-q12-border bg-q12-subtle text-q12-ink hover:border-q12-accent/50 transition-colors"
                         >
                           <Download className="w-3.5 h-3.5" strokeWidth={1.5} />
-                          <span>Main Sheet PDF</span>
+                          <span>PDF</span>
                         </button>
 
                         <button
@@ -623,7 +640,7 @@ export function ExamHallSection({
                           className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold q12-control-radius bg-q12-accent hover:bg-q12-accent-hover text-q12-accent-ink transition-all active:scale-[0.98]"
                         >
                           <Play className="w-3.5 h-3.5" strokeWidth={1.5} />
-                          <span>Start OMR Exam</span>
+                          <span>Start OMR</span>
                         </button>
                       </div>
                     </div>
@@ -639,17 +656,17 @@ export function ExamHallSection({
                   <div className="flex items-center gap-2">
                     <History className="w-4 h-4 text-q12-accent" strokeWidth={1.5} />
                     <h3 className="text-base font-semibold text-q12-ink">
-                      Submitted Attempts — {activeProfile.name}
+                      Attempts — {activeProfile.name}
                     </h3>
                   </div>
                   <span className="text-xs font-mono text-q12-muted tabular-nums">
-                    {studentAttempts.length} Stored Attempts (Isolated Profile)
+                    {studentAttempts.length} saved
                   </span>
                 </div>
 
                 {studentAttempts.length === 0 ? (
-                  <p className="text-xs sm:text-sm text-q12-secondary py-3">
-                    No OMR exam attempts recorded under {activeProfile.name} yet. Start any approved paper above to save an immutable Practice Sheet snapshot and full breakdown.
+                  <p className="text-xs sm:text-sm text-q12-secondary py-2">
+                    No attempts yet for {activeProfile.name}.
                   </p>
                 ) : (
                   <div className="divide-y divide-q12-border">
@@ -682,7 +699,7 @@ export function ExamHallSection({
                             }
                             className="px-3 py-1.5 text-xs font-medium q12-control-radius border border-q12-border bg-q12-subtle text-q12-ink"
                           >
-                            Practice Sheet PDF
+                            Practice PDF
                           </button>
                           <button
                             type="button"
@@ -697,7 +714,7 @@ export function ExamHallSection({
                             }
                             className="px-3 py-1.5 text-xs font-medium q12-control-radius border border-q12-success/40 bg-q12-success-soft text-q12-success"
                           >
-                            Marking Scheme PDF
+                            Marking Scheme
                           </button>
                           <button
                             type="button"
@@ -705,7 +722,7 @@ export function ExamHallSection({
                             className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold q12-control-radius bg-q12-accent hover:bg-q12-accent-hover text-q12-accent-ink transition-colors"
                           >
                             <BookOpen className="w-3.5 h-3.5" strokeWidth={1.5} />
-                            <span>Inspect Result</span>
+                            <span>Result</span>
                           </button>
                         </div>
                       </div>
@@ -721,37 +738,51 @@ export function ExamHallSection({
 
       {/* Mode 2: Practice Mode (All 720 Verified Questions) */}
       {hallMode === 'practice' && (
-        <PracticeModeView
-          subjectId={selectedSubject}
-          onSelectSubject={setSelectedSubject}
-          studentName={activeProfile.name}
-          practiceHistory={practiceHistory}
-          onRecordPracticeAttempt={handleRecordPractice}
-          onOpenChapterInTracker={(subId, chId) =>
-            onOpenChapterInTracker?.(subId, chId)
-          }
-        />
+        <ChunkErrorBoundary fallbackLabel="Practice Mode">
+          <Suspense fallback={<ExamSubViewSkeleton />}>
+            <PracticeModeView
+              subjectId={selectedSubject}
+              onSelectSubject={setSelectedSubject}
+              studentName={activeProfile.name}
+              practiceHistory={practiceHistory}
+              onRecordPracticeAttempt={handleRecordPractice}
+              onOpenChapterInTracker={(subId, chId) =>
+                onOpenChapterInTracker?.(subId, chId)
+              }
+            />
+          </Suspense>
+        </ChunkErrorBoundary>
       )}
 
-      {/* Mode 3: 2026-27 Legacy SQP Archive (Strictly View-Only) */}
+      {/* Mode 3: 2026-27 SQP Archive (CBSE-Identical View-Only Reference) */}
       {hallMode === 'archive_sqp' && (
-        <ArchiveExamView initialSubjectId={selectedSubject} />
+        <ChunkErrorBoundary fallbackLabel="SQP Archive">
+          <Suspense fallback={<ExamSubViewSkeleton />}>
+            <ArchiveExamView initialSubjectId={selectedSubject} />
+          </Suspense>
+        </ChunkErrorBoundary>
       )}
       </SkeletonReveal>
 
       {/* Unified A4 PDF Exporter Modal */}
-      <ExamPdfModal
-        isOpen={pdfState.open}
-        subjectId={pdfState.attempt?.subjectId ?? pdfState.paper?.subjectId ?? selectedSubject}
-        mode={pdfState.mode}
-        canViewMarkingScheme={pdfState.canViewScheme}
-        v3Attempt={pdfState.attempt}
-        v3Paper={pdfState.paper}
-        onClose={() => setPdfState((prev) => ({...prev, open: false}))}
-        onSwitchMode={(newMode) =>
-          setPdfState((prev) => ({...prev, mode: newMode}))
-        }
-      />
+      {pdfState.open && (
+        <ChunkErrorBoundary fallbackLabel="PDF Viewer">
+          <Suspense fallback={null}>
+            <ExamPdfModal
+              isOpen={pdfState.open}
+              subjectId={pdfState.attempt?.subjectId ?? pdfState.paper?.subjectId ?? selectedSubject}
+              mode={pdfState.mode}
+              canViewMarkingScheme={pdfState.canViewScheme}
+              v3Attempt={pdfState.attempt}
+              v3Paper={pdfState.paper}
+              onClose={() => setPdfState((prev) => ({...prev, open: false}))}
+              onSwitchMode={(newMode) =>
+                setPdfState((prev) => ({...prev, mode: newMode}))
+              }
+            />
+          </Suspense>
+        </ChunkErrorBoundary>
+      )}
     </section>
   );
 }

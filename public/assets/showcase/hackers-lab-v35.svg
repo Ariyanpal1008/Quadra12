@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-label="Quadra 12 v3.5 Virtual Lab and 12th Hackers Lecture Playlist Preview">
+  <defs>
+    <filter id="s4" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#1E1B18" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+  <rect width="960" height="600" fill="#F5F2EB"/>
+  <rect x="28" y="24" width="904" height="552" rx="22" fill="#FAF8F3" stroke="#DDD6C7" stroke-width="1.5" filter="url(#s4)"/>
+
+  <!-- Left Half: Virtual Lab -->
+  <text x="58" y="68" font-family="monospace" font-size="10.5" font-weight="600" letter-spacing="1.2" fill="#A64B33">INTERACTIVE VIRTUAL LAB · 50 SIMS</text>
+  <text x="58" y="102" font-family="Georgia, serif" font-size="26" font-weight="700" fill="#1E1B18">Series LCR Resonance</text>
+  <rect x="58" y="122" width="406" height="236" rx="16" fill="#F2EDE2" stroke="#DDD6C7"/>
+  <!-- Live Plot Axes & Resonance Curve -->
+  <line x1="94" y1="316" x2="436" y2="316" stroke="#686157" stroke-width="1.2"/>
+  <line x1="94" y1="156" x2="94" y2="316" stroke="#686157" stroke-width="1.2"/>
+  <line x1="265" y1="168" x2="265" y2="316" stroke="#A64B33" stroke-dasharray="4,4" stroke-width="1.2"/>
+  <path d="M100 308 C180 304, 224 272, 265 170 C306 272, 350 304, 430 308" fill="none" stroke="#A64B33" stroke-width="2.6"/>
+  <circle cx="265" cy="170" r="5" fill="#A64B33"/>
+  <text x="275" y="175" font-family="monospace" font-size="10.5" font-weight="700" fill="#A64B33">I_max @ ω₀</text>
+  <text x="94" y="148" font-family="monospace" font-size="10" fill="#575048">Current I (A) vs Angular Frequency ω</text>
+  <text x="265" y="338" text-anchor="middle" font-family="monospace" font-size="10" fill="#575048">ω₀ = 1/√LC</text>
+
+  <!-- Sliders -->
+  <rect x="58" y="376" width="406" height="162" rx="16" fill="#FAF8F3" stroke="#DDD6C7"/>
+  <text x="78" y="406" font-family="system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#1E1B18">Inductance (L)</text>
+  <text x="444" y="406" text-anchor="end" font-family="monospace" font-size="12" fill="#A64B33">0.20 H</text>
+  <rect x="78" y="418" width="366" height="6" rx="3" fill="#EAE3D5"/>
+  <rect x="78" y="418" width="180" height="6" rx="3" fill="#A64B33"/>
+  <circle cx="258" cy="421" r="7" fill="#FAF8F3" stroke="#A64B33" stroke-width="2"/>
+
+  <text x="78" y="458" font-family="system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#1E1B18">Resistance (R)</text>
+  <text x="444" y="458" text-anchor="end" font-family="monospace" font-size="12" fill="#3D6B4F">25.0 Ω</text>
+  <rect x="78" y="470" width="366" height="6" rx="3" fill="#EAE3D5"/>
+  <rect x="78" y="470" width="118" height="6" rx="3" fill="#3D6B4F"/>
+  <circle cx="196" cy="473" r="7" fill="#FAF8F3" stroke="#3D6B4F" stroke-width="2"/>
+  <text x="78" y="514" font-family="monospace" font-size="10.5" fill="#686157">Live sliders · Trial logging table · 3D Studio WebGL</text>
+
+  <!-- Center Divider -->
+  <line x1="484" y1="56" x2="484" y2="544" stroke="#DDD6C7" stroke-width="1"/>
+
+  <!-- Right Half: 12th Hackers Lecture Playlist -->
+  <text x="506" y="68" font-family="monospace" font-size="10.5" font-weight="600" letter-spacing="1.2" fill="#A64B33">12TH HACKERS · 50 LECTURES SYNCED</text>
+  <text x="506" y="102" font-family="Georgia, serif" font-size="26" font-weight="700" fill="#1E1B18">Lecture Playlists</text>
+
+  <!-- Lecture Card 1 -->
+  <g transform="translate(506, 122)">
+    <rect x="0" y="0" width="396" height="126" rx="16" fill="#F2EDE2" stroke="#DDD6C7"/>
+    <rect x="16" y="18" width="118" height="90" rx="10" fill="#1E1B18"/>
+    <polygon points="68,51 68,75 88,63" fill="#D4785E"/>
+    <text x="150" y="34" font-family="monospace" font-size="10" font-weight="700" fill="#A64B33">PHYSICS · CH 09</text>
+    <text x="150" y="58" font-family="Georgia, serif" font-size="15.5" font-weight="700" fill="#1E1B18">Ray Optics &amp; Instruments</text>
+    <text x="150" y="76" font-family="system-ui, sans-serif" font-size="11.5" fill="#575048">Synced to Subject Tracker Lecture box</text>
+    <rect x="150" y="88" width="118" height="24" rx="7" fill="#1E1B18"/>
+    <text x="209" y="104" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="600" fill="#FAF8F3">Watch Lecture</text>
+  </g>
+
+  <!-- Lecture Card 2 -->
+  <g transform="translate(506, 266)">
+    <rect x="0" y="0" width="396" height="126" rx="16" fill="#F2EDE2" stroke="#DDD6C7"/>
+    <rect x="16" y="18" width="118" height="90" rx="10" fill="#2A2520"/>
+    <polygon points="68,51 68,75 88,63" fill="#7AB88F"/>
+    <text x="150" y="34" font-family="monospace" font-size="10" font-weight="700" fill="#3D6B4F">CHEMISTRY · CH 03</text>
+    <text x="150" y="58" font-family="Georgia, serif" font-size="15.5" font-weight="700" fill="#1E1B18">Electrochemistry</text>
+    <text x="150" y="76" font-family="system-ui, sans-serif" font-size="11.5" fill="#575048">Key topics, formulas &amp; playlist queue</text>
+    <rect x="150" y="88" width="118" height="24" rx="7" fill="#1E1B18"/>
+    <text x="209" y="104" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="600" fill="#FAF8F3">Watch Lecture</text>
+  </g>
+
+  <!-- Lecture Card 3 -->
+  <g transform="translate(506, 410)">
+    <rect x="0" y="0" width="396" height="126" rx="16" fill="#F2EDE2" stroke="#DDD6C7"/>
+    <rect x="16" y="18" width="118" height="90" rx="10" fill="#3B211A"/>
+    <polygon points="68,51 68,75 88,63" fill="#FAF8F3"/>
+    <text x="150" y="34" font-family="monospace" font-size="10" font-weight="700" fill="#A64B33">MATHEMATICS · CH 07</text>
+    <text x="150" y="58" font-family="Georgia, serif" font-size="15.5" font-weight="700" fill="#1E1B18">Integrals</text>
+    <text x="150" y="76" font-family="system-ui, sans-serif" font-size="11.5" fill="#575048">Auto-landscape full screen on mobile</text>
+    <rect x="150" y="88" width="118" height="24" rx="7" fill="#1E1B18"/>
+    <text x="209" y="104" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="600" fill="#FAF8F3">Watch Lecture</text>
+  </g>
+</svg>

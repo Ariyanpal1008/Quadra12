@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useState} from 'react';
+import {Suspense, lazy, useEffect, useMemo, useState} from 'react';
 import {Archive, Download, Eye, FileText, Loader2, Lock} from 'lucide-react';
 import {
   EXAM_QUESTIONS,
@@ -9,8 +9,19 @@ import {
 import {loadSubjectMarkingScheme} from '../../data/markingSchemes/loadMarkingScheme';
 import type {SubjectMarkingSchemeMap} from '../../data/markingSchemes/types';
 import {ExamDiagram} from '../ExamDiagrams';
-import {ExamPdfModal} from '../ExamPdfModal';
+import {ChunkErrorBoundary} from '../ChunkErrorBoundary';
 import {useRegisterBackLayer} from '../../hooks/useNavigationHistory';
+
+const ExamPdfModal = lazy(() =>
+  import('../ExamPdfModal').then((m) => ({default: m.ExamPdfModal})),
+);
+
+function isGraphDiagramId(diagramId?: string): boolean {
+  if (!diagramId) return false;
+  return /graph|plot|curve|resonance|feasible|lpp|area|menstrual|pyramids|pka/i.test(
+    diagramId,
+  );
+}
 
 interface ArchiveExamViewProps {
   initialSubjectId?: SubjectId;
@@ -69,22 +80,61 @@ export function ArchiveExamView({initialSubjectId = 'physics'}: ArchiveExamViewP
     [subjectId],
   );
 
+  const paperAudit = useMemo(() => {
+    const counts = {1: sectionA.length, 2: 0, 3: 0, 4: 0, 5: 0} as Record<number, number>;
+    const orCounts = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0} as Record<number, number>;
+    let diagramCount = 0;
+    let graphCount = 0;
+
+    const recordVisual = (id?: string, svg?: string) => {
+      if (!id && !svg) return;
+      if (isGraphDiagramId(id)) {
+        graphCount += 1;
+      } else {
+        diagramCount += 1;
+      }
+    };
+
+    for (const q of sectionA) {
+      recordVisual(q.diagramId, q.questionDiagramSvg);
+    }
+    for (const q of sectionBE) {
+      counts[q.marks] = (counts[q.marks] ?? 0) + 1;
+      if (q.orPrompt) orCounts[q.marks] = (orCounts[q.marks] ?? 0) + 1;
+      recordVisual(q.diagramId, q.questionDiagramSvg);
+      recordVisual(q.orDiagramId, q.orQuestionDiagramSvg);
+    }
+
+    const totalOr = Object.values(orCounts).reduce((a, b) => a + b, 0);
+    const totalQuestions = sectionA.length + sectionBE.length;
+    const totalMarks =
+      sectionA.length + sectionBE.reduce((sum, q) => sum + q.marks, 0);
+
+    return {
+      counts,
+      orCounts,
+      totalOr,
+      totalQuestions,
+      totalMarks,
+      diagramCount,
+      graphCount,
+    };
+  }, [sectionA, sectionBE]);
+
   return (
     <div className="space-y-6">
-      <div className="bg-q12-surface border border-q12-border q12-card-radius p-6 space-y-4 apple-surface">
+      <div className="bg-q12-surface border border-q12-border q12-card-radius p-5 sm:p-6 space-y-4 apple-surface">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-1.5 text-xs font-mono text-q12-muted">
               <Archive className="w-3.5 h-3.5 text-q12-accent" strokeWidth={1.5} />
-              <span>2026–27 Legacy SQP Archive · Strictly View-Only (Non-Interactive)</span>
+              <span>2026–27 SQP Archive</span>
             </div>
             <h2 className="mt-1 text-xl font-bold text-q12-ink">
-              CBSE 2026–27 SQP Archive — {subject.name} (Code {subject.code})
+              {subject.name} SQP · Code {subject.code}
             </h2>
             <p className="mt-1 text-xs text-q12-secondary">
-              Historical reference from Quadra 12 v2.6.2. Read the complete Section A–E questions,
-              diagrams, and verified step-marking scheme below or export the printable PDFs. Live
-              interactive testing runs exclusively on our live OMR &amp; Practice modes.
+              Board-pattern paper with internal <strong>OR</strong> on 2M/3M/5M and teacher-verified solutions.
             </p>
           </div>
 
@@ -106,6 +156,52 @@ export function ArchiveExamView({initialSubjectId = 'physics'}: ArchiveExamViewP
           </div>
         </div>
 
+        {/* Compact Live Paper-Audit Summary */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 pt-2">
+          <div className="px-3 py-2 q12-control-radius bg-q12-subtle border border-q12-border">
+            <p className="text-[10px] font-mono uppercase text-q12-muted">1M (Sec A)</p>
+            <p className="text-xs font-semibold text-q12-ink">
+              {paperAudit.counts[1]} Qs · {paperAudit.orCounts[1]} OR
+            </p>
+          </div>
+          <div className="px-3 py-2 q12-control-radius bg-q12-subtle border border-q12-border">
+            <p className="text-[10px] font-mono uppercase text-q12-muted">2M</p>
+            <p className="text-xs font-semibold text-q12-ink">
+              {paperAudit.counts[2]} Qs · {paperAudit.orCounts[2]} OR
+            </p>
+          </div>
+          <div className="px-3 py-2 q12-control-radius bg-q12-subtle border border-q12-border">
+            <p className="text-[10px] font-mono uppercase text-q12-muted">3M</p>
+            <p className="text-xs font-semibold text-q12-ink">
+              {paperAudit.counts[3]} Qs · {paperAudit.orCounts[3]} OR
+            </p>
+          </div>
+          <div className="px-3 py-2 q12-control-radius bg-q12-subtle border border-q12-border">
+            <p className="text-[10px] font-mono uppercase text-q12-muted">4M Case</p>
+            <p className="text-xs font-semibold text-q12-ink">
+              {paperAudit.counts[4]} Qs · {paperAudit.orCounts[4]} OR
+            </p>
+          </div>
+          <div className="px-3 py-2 q12-control-radius bg-q12-subtle border border-q12-border">
+            <p className="text-[10px] font-mono uppercase text-q12-muted">5M Long</p>
+            <p className="text-xs font-semibold text-q12-ink">
+              {paperAudit.counts[5]} Qs · {paperAudit.orCounts[5]} OR
+            </p>
+          </div>
+          <div className="px-3 py-2 q12-control-radius bg-q12-subtle border border-q12-border">
+            <p className="text-[10px] font-mono uppercase text-q12-muted">Visuals</p>
+            <p className="text-xs font-semibold text-q12-ink">
+              {paperAudit.diagramCount} Diag · {paperAudit.graphCount} Graph
+            </p>
+          </div>
+          <div className="px-3 py-2 q12-control-radius bg-q12-subtle border border-q12-border col-span-2 sm:col-span-1">
+            <p className="text-[10px] font-mono uppercase text-q12-muted">Total</p>
+            <p className="text-xs font-semibold text-q12-ink">
+              {paperAudit.totalQuestions} Qs · {paperAudit.totalMarks}M · {paperAudit.totalOr} OR
+            </p>
+          </div>
+        </div>
+
         <div className="pt-3 border-t border-q12-border flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -114,7 +210,7 @@ export function ArchiveExamView({initialSubjectId = 'physics'}: ArchiveExamViewP
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium q12-control-radius border border-q12-border bg-q12-subtle text-q12-ink hover:border-q12-accent/50 transition-colors"
             >
               <Download className="w-3.5 h-3.5" strokeWidth={1.5} />
-              <span>Legacy SQP Question PDF</span>
+              <span>SQP PDF</span>
             </button>
             <button
               type="button"
@@ -122,7 +218,7 @@ export function ArchiveExamView({initialSubjectId = 'physics'}: ArchiveExamViewP
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium q12-control-radius border border-q12-border bg-q12-subtle text-q12-ink hover:border-q12-accent/50 transition-colors"
             >
               <FileText className="w-3.5 h-3.5" strokeWidth={1.5} />
-              <span>Legacy Marking Scheme PDF</span>
+              <span>Marking Scheme</span>
             </button>
           </div>
 
@@ -133,17 +229,17 @@ export function ArchiveExamView({initialSubjectId = 'physics'}: ArchiveExamViewP
           >
             <Eye className="w-3.5 h-3.5" strokeWidth={1.5} />
             <span>
-              {showSchemeAnswers ? 'Hide Scheme Solutions' : 'Show Scheme Solutions'}
+              {showSchemeAnswers ? 'Hide Solutions' : 'Show Solutions'}
             </span>
           </button>
         </div>
       </div>
 
       {/* View-Only Section A */}
-      <div className="bg-q12-surface border border-q12-border q12-card-radius p-6 space-y-4 apple-surface">
+      <div className="bg-q12-surface border border-q12-border q12-card-radius p-5 sm:p-6 space-y-4 apple-surface">
         <div className="flex items-center justify-between border-b border-q12-border pb-3">
           <h3 className="text-base font-semibold text-q12-ink">
-            Section A ({sectionA.length} Questions · View-Only Reference)
+            Section A ({sectionA.length} · 1M)
           </h3>
           <span className="inline-flex items-center gap-1 text-xs font-mono text-q12-muted">
             <Lock className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -162,7 +258,7 @@ export function ArchiveExamView({initialSubjectId = 'physics'}: ArchiveExamViewP
                 </p>
 
                 {(q.diagramId || q.questionDiagramSvg) && (
-                  <div className="p-2.5 q12-card-radius border exam-diagram-plate max-w-lg">
+                  <div className="max-w-lg">
                     <ExamDiagram diagramId={q.diagramId} svg={q.questionDiagramSvg} />
                   </div>
                 )}
@@ -182,13 +278,11 @@ export function ArchiveExamView({initialSubjectId = 'physics'}: ArchiveExamViewP
                 {showSchemeAnswers && (
                   <div className="p-3 q12-control-radius bg-q12-success-soft border border-q12-success/40 text-xs space-y-1">
                     <p className="font-semibold text-q12-success">
-                      Verified Answer: ({String.fromCharCode(65 + q.correctIndex)}){' '}
+                      Teacher-Verified Answer: ({String.fromCharCode(65 + q.correctIndex)}){' '}
                       {q.options[q.correctIndex]}
                     </p>
                     {scheme?.exactModelAnswer && (
-                      <p className="text-q12-ink">
-                        {scheme.exactModelAnswer}
-                      </p>
+                      <p className="text-q12-ink">{scheme.exactModelAnswer}</p>
                     )}
                   </div>
                 )}
@@ -199,10 +293,10 @@ export function ArchiveExamView({initialSubjectId = 'physics'}: ArchiveExamViewP
       </div>
 
       {/* View-Only Sections B to E */}
-      <div className="bg-q12-surface border border-q12-border q12-card-radius p-6 space-y-4 apple-surface">
+      <div className="bg-q12-surface border border-q12-border q12-card-radius p-5 sm:p-6 space-y-4 apple-surface">
         <div className="flex items-center justify-between border-b border-q12-border pb-3">
           <h3 className="text-base font-semibold text-q12-ink">
-            Sections B–E Subjective Questions ({sectionBE.length} Questions · View-Only Reference)
+            Sections B–E ({sectionBE.length} Qs · {paperAudit.totalOr} OR)
           </h3>
           {loadingScheme && <Loader2 className="w-4 h-4 animate-spin text-q12-accent" />}
         </div>
@@ -211,42 +305,112 @@ export function ArchiveExamView({initialSubjectId = 'physics'}: ArchiveExamViewP
           {sectionBE.map((q) => {
             const scheme = schemeMap?.[q.id];
             return (
-              <div key={q.id} className="py-4 space-y-2.5 text-sm">
+              <div key={q.id} className="py-5 space-y-3 text-sm">
                 <div className="flex items-center justify-between gap-2 text-xs font-mono text-q12-muted">
                   <span>
                     Q{q.questionNumber} · Section {q.sectionCode} · {q.chapterTag}
                   </span>
-                  <span className="font-semibold">[{q.marks} Marks]</span>
+                  <span className="font-semibold text-q12-ink">
+                    [{q.marks} Marks{q.orPrompt ? ' · Internal OR' : ''}]
+                  </span>
                 </div>
+
                 {q.caseContext && (
-                  <p className="p-3 q12-control-radius bg-q12-subtle border border-q12-border text-xs text-q12-secondary">
+                  <p className="p-3 q12-control-radius bg-q12-subtle border border-q12-border text-xs text-q12-secondary whitespace-pre-line">
                     {q.caseContext}
                   </p>
                 )}
+
                 <p className="font-medium text-q12-ink whitespace-pre-line">
                   {q.prompt}
                 </p>
+
+                {(q.diagramId || q.questionDiagramSvg) && (
+                  <div className="max-w-lg">
+                    <ExamDiagram diagramId={q.diagramId} svg={q.questionDiagramSvg} />
+                  </div>
+                )}
+
                 {q.orPrompt && (
-                  <p className="text-xs sm:text-sm text-q12-secondary italic whitespace-pre-line">
-                    OR: {q.orPrompt}
-                  </p>
+                  <div className="space-y-2.5 pt-1">
+                    <div className="flex items-center gap-3 text-[11px] font-mono font-bold tracking-widest text-q12-accent">
+                      <span className="h-px flex-1 bg-q12-border" />
+                      <span>OR</span>
+                      <span className="h-px flex-1 bg-q12-border" />
+                    </div>
+                    <p className="font-medium text-q12-ink whitespace-pre-line">
+                      {q.orPrompt}
+                    </p>
+                    {(q.orDiagramId || q.orQuestionDiagramSvg) && (
+                      <div className="max-w-lg">
+                        <ExamDiagram
+                          diagramId={q.orDiagramId}
+                          svg={q.orQuestionDiagramSvg}
+                        />
+                      </div>
+                    )}
+                  </div>
                 )}
 
                 {showSchemeAnswers && scheme && (
-                  <div className="p-3 q12-control-radius bg-q12-success-soft border border-q12-success/40 text-xs space-y-1.5">
-                    <p className="font-semibold text-q12-success">
-                      Step-Wise Marking Scheme:
-                    </p>
-                    <ul className="list-disc list-inside text-q12-ink">
-                      {scheme.stepMarks.map((st, sIdx) => (
-                        <li key={sIdx}>
-                          {st.label} (+{st.marks}m)
-                        </li>
-                      ))}
-                    </ul>
-                    <p className="text-q12-ink whitespace-pre-line">
-                      <strong>Model Answer:</strong> {scheme.exactModelAnswer}
-                    </p>
+                  <div className="p-3.5 q12-control-radius bg-q12-success-soft border border-q12-success/40 text-xs space-y-3">
+                    <div className="space-y-1.5">
+                      <p className="font-semibold text-q12-success">
+                        {q.orPrompt
+                          ? 'Step-Wise Marking Scheme — Option (a):'
+                          : 'Step-Wise Marking Scheme:'}
+                      </p>
+                      <ul className="list-disc list-inside text-q12-ink space-y-0.5">
+                        {scheme.stepMarks.map((st, sIdx) => (
+                          <li key={sIdx}>
+                            {st.label} (+{st.marks}m)
+                          </li>
+                        ))}
+                      </ul>
+                      <p className="text-q12-ink whitespace-pre-line">
+                        <strong>Model Answer:</strong> {scheme.exactModelAnswer}
+                      </p>
+                      {scheme.finalAnswerValue && (
+                        <p className="font-mono font-semibold text-q12-success">
+                          Final Answer: {scheme.finalAnswerValue}
+                        </p>
+                      )}
+                      {scheme.diagramSvg && (
+                        <div className="pt-1 max-w-lg">
+                          <ExamDiagram svg={scheme.diagramSvg} />
+                        </div>
+                      )}
+                    </div>
+
+                    {q.orPrompt && scheme.orModelAnswer && (
+                      <div className="pt-3 border-t border-q12-success/30 space-y-1.5">
+                        <p className="font-semibold text-q12-success">
+                          Step-Wise Marking Scheme — OR Option (b):
+                        </p>
+                        {scheme.orStepMarks && scheme.orStepMarks.length > 0 && (
+                          <ul className="list-disc list-inside text-q12-ink space-y-0.5">
+                            {scheme.orStepMarks.map((st, sIdx) => (
+                              <li key={sIdx}>
+                                {st.label} (+{st.marks}m)
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        <p className="text-q12-ink whitespace-pre-line">
+                          <strong>Model Answer (OR):</strong> {scheme.orModelAnswer}
+                        </p>
+                        {scheme.orFinalAnswerValue && (
+                          <p className="font-mono font-semibold text-q12-success">
+                            Final Answer (OR): {scheme.orFinalAnswerValue}
+                          </p>
+                        )}
+                        {scheme.orDiagramSvg && (
+                          <div className="pt-1 max-w-lg">
+                            <ExamDiagram svg={scheme.orDiagramSvg} />
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -255,14 +419,26 @@ export function ArchiveExamView({initialSubjectId = 'physics'}: ArchiveExamViewP
         </div>
       </div>
 
-      <ExamPdfModal
-        isOpen={pdfModal.open}
-        subjectId={subjectId}
-        mode={pdfModal.mode}
-        canViewMarkingScheme
-        onClose={() => setPdfModal((prev) => ({...prev, open: false}))}
-        onSwitchMode={(mode) => setPdfModal({open: true, mode})}
-      />
+      {pdfModal.open && (
+        <ChunkErrorBoundary fallbackLabel="PDF Export Modal">
+          <Suspense
+            fallback={
+              <div className="fixed inset-0 z-50 bg-q12-overlay q12-modal-backdrop flex items-center justify-center">
+                <Loader2 className="w-7 h-7 animate-spin text-q12-accent" />
+              </div>
+            }
+          >
+            <ExamPdfModal
+              isOpen={pdfModal.open}
+              subjectId={subjectId}
+              mode={pdfModal.mode}
+              canViewMarkingScheme
+              onClose={() => setPdfModal((prev) => ({...prev, open: false}))}
+              onSwitchMode={(mode) => setPdfModal({open: true, mode})}
+            />
+          </Suspense>
+        </ChunkErrorBoundary>
+      )}
     </div>
   );
 }

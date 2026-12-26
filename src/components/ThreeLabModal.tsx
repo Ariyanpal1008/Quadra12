@@ -1846,7 +1846,7 @@ export function ThreeLabModal({
         <div className="pointer-events-auto q12-card-radius border border-q12-border bg-q12-surface/95 px-3.5 py-2.5 sm:px-4 shadow-md max-w-[min(460px,calc(100vw-112px))]">
           <div className="flex items-center gap-2 text-[11px] font-mono tracking-[0.12em] uppercase text-q12-accent">
             {getSceneIcon(activeScene)}
-            <span>Quadra 12 · 3D Studio</span>
+            <span>3D Studio</span>
           </div>
           <h2 className="mt-0.5 text-sm sm:text-base font-semibold text-q12-ink leading-snug">
             {inspectedPart ? inspectedPart.name : activeMeta.subtitle}
@@ -1917,7 +1917,7 @@ export function ThreeLabModal({
                   aria-selected={selected}
                   onClick={() => handleSelectScene(item.id)}
                   title={`${item.label} — ${item.modelName}`}
-                  className={`flex items-center justify-center gap-1.5 px-2 py-1.5 q12-control-radius border text-[11px] font-medium transition-all touch-manipulation active:scale-[0.97] ${
+                  className={`min-w-0 overflow-hidden flex items-center justify-center gap-1.5 px-2 py-1.5 q12-control-radius border text-[11px] font-medium transition-all touch-manipulation active:scale-[0.97] ${
                     selected
                       ? 'bg-q12-btn border-q12-btn text-q12-btn-ink'
                       : 'bg-q12-subtle border-q12-border text-q12-secondary hover:border-q12-accent'
@@ -1933,7 +1933,7 @@ export function ThreeLabModal({
           {/* Row 2: Camera Presets & Orbit Controls */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-[11px] font-mono text-q12-muted">
-              Drag to orbit · Tap part to inspect · Double-click to reset
+              Drag to orbit · Tap to inspect · Double-click to reset
             </span>
 
             <div className="flex items-center gap-1.5">
@@ -1982,7 +1982,7 @@ export function ThreeLabModal({
               htmlFor="three-explode-slider"
               className="text-[11px] font-mono text-q12-secondary whitespace-nowrap"
             >
-              Explode Model
+              Explode
             </label>
             <input
               id="three-explode-slider"

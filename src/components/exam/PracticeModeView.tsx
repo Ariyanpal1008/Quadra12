@@ -151,10 +151,10 @@ export function PracticeModeView({
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <p className="text-xs font-mono uppercase tracking-[0.08em] text-q12-accent">
-              Practice Question Bank · Profile: {studentName}
+              720-Q Bank · {studentName}
             </p>
             <h2 className="mt-1 text-xl font-bold text-q12-ink">
-              Practice Mode &amp; Topic Mastery
+              Practice Mode
             </h2>
           </div>
 
@@ -180,16 +180,16 @@ export function PracticeModeView({
         <div className="flex flex-wrap items-center gap-2 border-t border-b border-q12-border py-3">
           {(
             [
-              {id: 'chapter', label: 'Chapter Practice'},
-              {id: 'topic', label: 'Topic Practice'},
-              {id: 'mixed', label: 'Mixed Mock Practice'},
+              {id: 'chapter', label: 'Chapter'},
+              {id: 'topic', label: 'Topic'},
+              {id: 'mixed', label: 'Mixed'},
               {
                 id: 'incorrect',
-                label: `Incorrect Revision (${incorrectQuestionIds.size})`,
+                label: `Incorrect (${incorrectQuestionIds.size})`,
               },
               {
                 id: 'history',
-                label: `Previous Attempts (${subjectHistory.length})`,
+                label: `History (${subjectHistory.length})`,
               },
             ] as {id: PracticeSubMode; label: string}[]
           ).map((tab) => (
@@ -216,7 +216,7 @@ export function PracticeModeView({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <label className="text-xs space-y-1">
               <span className="text-q12-muted font-medium block">
-                Chapter Filter
+                Chapter
               </span>
               <select
                 value={chapterFilter}
@@ -238,7 +238,7 @@ export function PracticeModeView({
 
             <label className="text-xs space-y-1">
               <span className="text-q12-muted font-medium block">
-                Topic Filter
+                Topic
               </span>
               <select
                 value={topicFilter}
@@ -280,7 +280,7 @@ export function PracticeModeView({
 
             <label className="text-xs space-y-1">
               <span className="text-q12-muted font-medium block">
-                Question Category
+                Category
               </span>
               <select
                 value={categoryFilter}
@@ -316,7 +316,7 @@ export function PracticeModeView({
 
           {subjectHistory.length === 0 ? (
             <p className="text-sm text-q12-secondary py-6 text-center">
-              No practice questions answered in this subject for {studentName} yet. Answer any question in Chapter or Topic Practice to log accuracy here.
+              No attempts in this subject yet for {studentName}.
             </p>
           ) : (
             <div className="divide-y divide-q12-border">
@@ -425,7 +425,7 @@ export function PracticeModeView({
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium q12-control-radius border border-q12-border bg-q12-subtle text-q12-secondary hover:text-q12-ink"
               >
                 <BookOpen className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
-                <span>Open Chapter Study</span>
+                <span>Study Sheet</span>
               </button>
             </div>
           </div>
@@ -552,7 +552,7 @@ export function PracticeModeView({
                 }
                 className="px-3.5 py-2 text-xs font-semibold q12-control-radius bg-q12-accent hover:bg-q12-accent-hover text-q12-accent-ink disabled:opacity-40"
               >
-                Next Question
+                Next
               </button>
             </div>
           </div>

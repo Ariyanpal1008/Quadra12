@@ -50,17 +50,17 @@
             "image": "https://ariyanpal1008.github.io/Quadra12/src/assets/images/quadra_12_icon_1795347655892.jpg",
             "applicationCategory": "EducationalApplication",
             "applicationSubCategory": "CBSE Class 12 PCMB Syllabus Tracker, Interactive Virtual Lab, Sample Papers, Offline PWA & Android APK",
-            "softwareVersion": "3.4",
+            "softwareVersion": "3.5",
             "operatingSystem": "Web, Android, iOS, Windows, macOS",
             "installUrl": "https://ariyanpal1008.github.io/Quadra12/",
-            "downloadUrl": "https://github.com/Ariyanpal1008/Quadra12/releases/tag/v3.4",
+            "downloadUrl": "https://github.com/Ariyanpal1008/Quadra12/releases/tag/v3.5",
             "about": [
               "CBSE Class 12 Physics (042)",
               "CBSE Class 12 Chemistry (043)",
               "CBSE Class 12 Biology (044)",
               "CBSE Class 12 Mathematics (041)"
             ],
-            "description": "Free Class 12 CBSE PCMB study workspace covering Physics (042), Chemistry (043), Biology (044), and Mathematics (041) with 50 Interactive Virtual Lab simulations, a 50-chapter NCERT Syllabus Tracker, 4 chapter Study Libraries, Teacher-Verified OMR Examination Hall with 720 verified practice questions, Read-Only 2026–27 SQP Archive, local A4 Practice Sheet & Marking Scheme PDFs, 12th Hackers Series, Offline PWA, and Signed Android APK (v3.4) created by AriYan Pal (Keśava Dāsa).",
+            "description": "Free Class 12 CBSE PCMB study workspace covering Physics (042), Chemistry (043), Biology (044), and Mathematics (041) with 50 Interactive Virtual Lab simulations, a 50-chapter NCERT Syllabus Tracker, 4 chapter Study Libraries with printable A4 handwritten Formula & Derivation Sheets, Teacher-Verified OMR Examination Hall with 720 verified practice questions, CBSE-identical 2026–27 SQP Archive, local A4 Practice Sheet & Marking Scheme PDFs, 12th Hackers Series, Offline PWA, and Signed Android APK (v3.5) created by AriYan Pal (Keśava Dāsa).",
             "author": {
               "@type": "Person",
               "name": "AriYan Pal (Keśava Dāsa)",
@@ -75,14 +75,14 @@
               "50 Synced 12th Hackers One-Shot Video Lectures with Landscape Full-Screen Lock, Notes & Formulas",
               "Live Apple-Style Official CBSE 2027 Date Sheet Countdown Clock (Auto-Advancing IST Schedule)",
               "Installable Offline Progressive Web App (PWA) for Android, iOS, Windows & macOS",
-              "Free Standalone Signed Android APK (Quadra12-v3.4-Android.apk, v3.4) with Downloads/Quadra12/ PDF Export"
+              "Free Standalone Signed Android APK (Quadra12-v3.5-Android.apk, v3.5) with Downloads/Quadra12/ PDF Export"
             ],
             "hasPart": [
               {
                 "@type": "WebPage",
-                "name": "Overview — Quadra 12 Home",
-                "url": "https://ariyanpal1008.github.io/Quadra12/#/overview",
-                "description": "Main Overview dashboard with Board mastery hero, Live Board Exam Countdown Clock, and PCMB summary."
+                "name": "Dashboard — Quadra 12 Home",
+                "url": "https://ariyanpal1008.github.io/Quadra12/#/dashboard",
+                "description": "Main Dashboard with Board mastery hero, Live Board Exam Countdown Clock, and PCMB summary."
               },
               {
                 "@type": "WebPage",
@@ -179,7 +179,7 @@
             .toLowerCase() || '/';
           var routeMeta = document.querySelector('meta[name="q12-route"]');
           var prerendered = routeMeta ? (routeMeta.getAttribute('content') || '/').toLowerCase() : '/';
-          if ((h && h !== 'overview') || p !== prerendered) {
+          if ((h && h !== 'overview' && h !== 'dashboard') || p !== prerendered) {
             document.documentElement.classList.add('is-deep-link');
           }
         } catch (e) {}

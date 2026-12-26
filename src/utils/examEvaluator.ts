@@ -47,7 +47,7 @@ export function canPublishExamPaper(
   if (!paper.markingSchemeId || !markingScheme) {
     return {
       allowed: false,
-      reason: 'Missing human-verified Marking Scheme. Automated AI or unverified answer invention is disabled.',
+      reason: 'Missing teacher-verified Marking Scheme. Automated AI or unverified answer invention is disabled.',
     };
   }
 
@@ -101,7 +101,7 @@ export function canPublishExamPaper(
     ) {
       return {
         allowed: false,
-        reason: `Marking Scheme entry for "${qId}" does not contain a valid human-verified answer index.`,
+        reason: `Marking Scheme entry for "${qId}" does not contain a valid teacher-verified answer index.`,
       };
     }
   }

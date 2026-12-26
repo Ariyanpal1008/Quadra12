@@ -296,7 +296,7 @@ export const BLOCKED_GOVERNANCE_SAMPLES: GovernanceSampleItem[] = [
       ...RAW_MAIN_PAPERS[4],
       id: 'bio-noscheme-blocked-sample',
       title: 'Biology (044) · Genetics Rapid Test (Missing Scheme)',
-      subtitle: 'Published flag attempted without linked human Marking Scheme — auto-blocked',
+      subtitle: 'Published flag attempted without linked teacher-verified Marking Scheme — auto-blocked',
       publicationStatus: 'Published',
       markingSchemeId: null,
       questionIds: BIOLOGY_QUESTIONS.slice(0, 10).map((q) => q.id),

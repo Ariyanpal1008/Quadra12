@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-label="Quadra 12 v3.5 Subject Tracker and A4 Formula & Derivation Sheet Preview">
+  <defs>
+    <filter id="s2" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#1E1B18" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+  <rect width="960" height="600" fill="#F5F2EB"/>
+  <rect x="28" y="24" width="904" height="552" rx="22" fill="#FAF8F3" stroke="#DDD6C7" stroke-width="1.5" filter="url(#s2)"/>
+
+  <!-- Left Pane: Subject Tracker -->
+  <text x="58" y="72" font-family="monospace" font-size="10.5" font-weight="600" letter-spacing="1.2" fill="#A64B33">SUBJECT TRACKER · 50 CHAPTERS × 4 CHECKPOINTS</text>
+  <text x="58" y="108" font-family="Georgia, serif" font-size="28" font-weight="700" fill="#1E1B18">Physics (042)</text>
+  <text x="58" y="132" font-family="system-ui, sans-serif" font-size="12.5" fill="#575048">Lecture · Practice · NCERT · PYQ + Printable A4 Sheets</text>
+
+  <!-- Chapter rows -->
+  <g transform="translate(58, 156)">
+    <rect x="0" y="0" width="380" height="74" rx="14" fill="#F2EDE2" stroke="#A64B33" stroke-width="1.2"/>
+    <text x="16" y="28" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#1E1B18">01 · Electric Charges &amp; Fields</text>
+    <text x="364" y="28" text-anchor="end" font-family="monospace" font-size="11.5" font-weight="600" fill="#3D6B4F">4/4 Done</text>
+    <rect x="16" y="42" width="166" height="22" rx="7" fill="#FAF8F3" stroke="#DDD6C7"/>
+    <text x="99" y="57" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="600" fill="#A64B33">Formula Sheet A4 PDF</text>
+    <rect x="192" y="42" width="172" height="22" rx="7" fill="#1E1B18"/>
+    <text x="278" y="57" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="600" fill="#FAF8F3">Derivation Sheet A4</text>
+
+    <rect x="0" y="88" width="380" height="66" rx="14" fill="#FAF8F3" stroke="#DDD6C7"/>
+    <text x="16" y="115" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#1E1B18">02 · Electrostatic Potential</text>
+    <text x="364" y="115" text-anchor="end" font-family="monospace" font-size="11" fill="#686157">3/4</text>
+    <rect x="16" y="129" width="348" height="6" rx="3" fill="#EAE3D5"/>
+    <rect x="16" y="129" width="261" height="6" rx="3" fill="#A64B33"/>
+
+    <rect x="0" y="168" width="380" height="66" rx="14" fill="#FAF8F3" stroke="#DDD6C7"/>
+    <text x="16" y="195" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#1E1B18">03 · Current Electricity</text>
+    <text x="364" y="195" text-anchor="end" font-family="monospace" font-size="11" fill="#686157">4/4</text>
+    <rect x="16" y="209" width="348" height="6" rx="3" fill="#EAE3D5"/>
+    <rect x="16" y="209" width="348" height="6" rx="3" fill="#3D6B4F"/>
+
+    <rect x="0" y="248" width="380" height="66" rx="14" fill="#FAF8F3" stroke="#DDD6C7"/>
+    <text x="16" y="275" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#1E1B18">04 · Moving Charges &amp; Magnetism</text>
+    <text x="364" y="275" text-anchor="end" font-family="monospace" font-size="11" fill="#686157">2/4</text>
+    <rect x="16" y="289" width="348" height="6" rx="3" fill="#EAE3D5"/>
+    <rect x="16" y="289" width="174" height="6" rx="3" fill="#A64B33"/>
+
+    <rect x="0" y="328" width="380" height="58" rx="14" fill="#F9ECE8" stroke="#A64B33" stroke-opacity="0.35"/>
+    <text x="190" y="362" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#A64B33">4 Study Libraries · 62 Inline SVG Diagrams</text>
+  </g>
+
+  <!-- Right Pane: Printable A4 Ruled Notebook Derivation Sheet -->
+  <g transform="translate(476, 52)">
+    <rect x="0" y="0" width="424" height="496" rx="10" fill="#FFFEFA" stroke="#C9C1B2" stroke-width="1.5" filter="url(#s2)"/>
+    <!-- Margin rule -->
+    <line x1="68" y1="0" x2="68" y2="496" stroke="#D4785E" stroke-opacity="0.45" stroke-width="1.2"/>
+    <!-- Notebook horizontal ruled lines -->
+    <g stroke="#E8E2D5" stroke-width="1">
+      <line x1="0" y1="78" x2="424" y2="78"/>
+      <line x1="0" y1="112" x2="424" y2="112"/>
+      <line x1="0" y1="146" x2="424" y2="146"/>
+      <line x1="0" y1="180" x2="424" y2="180"/>
+      <line x1="0" y1="214" x2="424" y2="214"/>
+      <line x1="0" y1="248" x2="424" y2="248"/>
+      <line x1="0" y1="282" x2="424" y2="282"/>
+      <line x1="0" y1="316" x2="424" y2="316"/>
+      <line x1="0" y1="350" x2="424" y2="350"/>
+      <line x1="0" y1="384" x2="424" y2="384"/>
+      <line x1="0" y1="418" x2="424" y2="418"/>
+      <line x1="0" y1="452" x2="424" y2="452"/>
+    </g>
+    <!-- Header -->
+    <text x="82" y="36" font-family="monospace" font-size="10" font-weight="600" fill="#A64B33">A4 HANDWRITTEN-STYLE · DERIVATION SHEET</text>
+    <text x="82" y="59" font-family="Georgia, serif" font-size="17" font-weight="700" fill="#1B1F2A">Electric Field on Axial Line of Dipole</text>
+    <line x1="82" y1="68" x2="404" y2="68" stroke="#1B1F2A" stroke-width="1.5"/>
+
+    <!-- Margin CBSE Step Marks -->
+    <rect x="14" y="122" width="42" height="20" rx="5" fill="#F9ECE8" stroke="#A64B33" stroke-opacity="0.5"/>
+    <text x="35" y="136" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="#A64B33">[1M]</text>
+
+    <rect x="14" y="224" width="42" height="20" rx="5" fill="#F9ECE8" stroke="#A64B33" stroke-opacity="0.5"/>
+    <text x="35" y="238" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="#A64B33">[1M]</text>
+
+    <rect x="14" y="360" width="42" height="20" rx="5" fill="#EBF3EE" stroke="#3D6B4F" stroke-opacity="0.6"/>
+    <text x="35" y="374" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="#3D6B4F">[1M]</text>
+
+    <!-- Crisp readable derivation lines -->
+    <text x="82" y="102" font-family="Georgia, serif" font-style="italic" font-size="13" fill="#1B1F2A">Dipole moment:  p = q · 2a   (−q to +q)</text>
+    <text x="82" y="136" font-family="Georgia, serif" font-size="13" fill="#1B1F2A">Field due to +q at P:  E₊ = kq / (r − a)²</text>
+    <text x="82" y="170" font-family="Georgia, serif" font-size="13" fill="#1B1F2A">Field due to −q at P:  E₋ = kq / (r + a)²</text>
+    <!-- Dipole mini diagram -->
+    <line x1="92" y1="200" x2="360" y2="200" stroke="#1B1F2A" stroke-width="1.2"/>
+    <circle cx="150" cy="200" r="6" fill="#FAF8F3" stroke="#1B1F2A" stroke-width="1.4"/>
+    <text x="150" y="191" text-anchor="middle" font-family="monospace" font-size="10" fill="#1B1F2A">−q</text>
+    <circle cx="230" cy="200" r="6" fill="#1B1F2A"/>
+    <text x="230" y="191" text-anchor="middle" font-family="monospace" font-size="10" fill="#1B1F2A">+q</text>
+    <circle cx="330" cy="200" r="4" fill="#A64B33"/>
+    <text x="330" y="191" text-anchor="middle" font-family="monospace" font-size="10" fill="#A64B33">P</text>
+    <text x="82" y="238" font-family="Georgia, serif" font-size="13" fill="#1B1F2A">E_net = E₊ − E₋ = kq [ 1/(r−a)² − 1/(r+a)² ]</text>
+    <text x="82" y="272" font-family="Georgia, serif" font-size="13" fill="#1B1F2A">= kq · (4ra) / (r² − a²)²</text>
+    <text x="82" y="306" font-family="Georgia, serif" font-size="13" fill="#1B1F2A">= 2kpr / (r² − a²)²    (since p = 2qa)</text>
+    <text x="82" y="340" font-family="Georgia, serif" font-style="italic" font-size="12.5" fill="#575048">For a short dipole (r ≫ a), neglect a²:</text>
+    <rect x="82" y="356" width="290" height="44" rx="8" fill="#F2EDE2" stroke="#1B1F2A" stroke-width="1.4"/>
+    <text x="227" y="384" text-anchor="middle" font-family="Georgia, serif" font-size="16" font-weight="700" fill="#1B1F2A">E_axial = (1 / 4πε₀) · (2p / r³)</text>
+    <text x="82" y="438" font-family="monospace" font-size="10.5" fill="#3D6B4F">✓ Direction: along dipole moment vector p̂</text>
+    <text x="82" y="472" font-family="monospace" font-size="10" fill="#686157">CBSE Step Marking Total: [3M] · Offline A4 Print Ready</text>
+  </g>
+</svg>

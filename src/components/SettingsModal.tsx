@@ -1,6 +1,5 @@
 import {ChangeEvent, useCallback, useEffect, useRef, useState} from 'react';
 import {AnimatePresence, motion} from 'motion/react';
-import jsQR from 'jsqr';
 import {
   AlertTriangle,
   Atom,
@@ -649,6 +648,7 @@ export function SettingsModal({
         });
       }
       mediaStreamRef.current = stream;
+      const {default: jsQR} = await import('jsqr');
       setScannerOpen(true);
 
       requestAnimationFrame(() => {
@@ -868,12 +868,12 @@ export function SettingsModal({
 
   const categories: {id: SettingsTab; label: string; icon: typeof Cloud}[] = [
     {id: 'sync', label: 'Cloud Sync', icon: Cloud},
-    {id: 'audio', label: 'Audio & Tactile', icon: Volume2},
+    {id: 'audio', label: 'Audio', icon: Volume2},
     {id: 'studio3d', label: '3D Studio', icon: Box},
-    {id: 'exam', label: 'Exam & Paper Audit', icon: Calendar},
-    {id: 'player', label: 'Player & Video', icon: PlayCircle},
+    {id: 'exam', label: 'Exam & Audit', icon: Calendar},
+    {id: 'player', label: 'Player', icon: PlayCircle},
     {id: 'privacy', label: 'Privacy & Reset', icon: ShieldAlert},
-    {id: 'about', label: 'About & Links', icon: Info},
+    {id: 'about', label: 'About', icon: Info},
   ];
 
   return (
@@ -892,7 +892,7 @@ export function SettingsModal({
             exit={{opacity: 0}}
             transition={{duration: 0.2}}
             onClick={onClose}
-            className="fixed inset-0 bg-black/75 backdrop-blur-xs"
+            className="fixed inset-0 bg-q12-overlay q12-modal-backdrop"
             aria-hidden="true"
           />
 
@@ -937,7 +937,7 @@ export function SettingsModal({
             </div>
 
             {/* Mobile Horizontal Category Bar */}
-            <div className="md:hidden px-4 py-2.5 border-b border-q12-border bg-q12-surface/95 flex items-center gap-2 overflow-x-auto shrink-0">
+            <div className="md:hidden px-3 sm:px-4 py-2.5 border-b border-q12-border bg-q12-surface/95 flex items-center gap-2 overflow-x-auto no-scrollbar max-w-full min-w-0 shrink-0">
               {categories.map((cat) => {
                 const Icon = cat.icon;
                 const active = activeTab === cat.id;
@@ -949,13 +949,13 @@ export function SettingsModal({
                       playOmrBubbleSound();
                       setActiveTab(cat.id);
                     }}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 q12-control-radius text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 ${
+                    className={`box-border overflow-hidden inline-flex items-center gap-1.5 px-3 py-1.5 q12-control-radius text-xs font-semibold border transition-colors whitespace-nowrap shrink-0 ${
                       active
                         ? 'bg-q12-accent border-q12-accent text-q12-accent-ink shadow-xs'
                         : 'bg-q12-subtle border-q12-border text-q12-secondary'
                     }`}
                   >
-                    <Icon className="w-3.5 h-3.5" />
+                    <Icon className="w-3.5 h-3.5 shrink-0" />
                     <span>{cat.label}</span>
                   </button>
                 );
@@ -999,7 +999,7 @@ export function SettingsModal({
               </aside>
 
               {/* Right Content Pane */}
-              <div className="flex-1 p-4 sm:p-6 overflow-y-auto space-y-5">
+              <div className="flex-1 min-w-0 p-4 sm:p-6 overflow-y-auto space-y-5">
                 <SkeletonReveal
                   triggerKey={`${isOpen}-${activeTab}`}
                   skeleton={<SettingsSkeleton />}
@@ -1013,10 +1013,10 @@ export function SettingsModal({
                       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-q12-border">
                         <div>
                           <p className="text-xs font-mono tracking-wider uppercase text-q12-accent font-semibold">
-                            Account-Less Cloud Sync
+                            Cloud Sync
                           </p>
                           <h3 className="mt-0.5 text-base font-bold text-q12-ink">
-                            6-Digit Code &amp; Scannable QR Pairing
+                            6-Digit Code &amp; QR Pairing
                           </h3>
                         </div>
 
@@ -1088,7 +1088,7 @@ export function SettingsModal({
                               className="inline-flex items-center gap-2 px-4 py-2.5 q12-control-radius bg-q12-accent hover:bg-q12-accent-hover text-q12-accent-ink text-xs font-semibold disabled:opacity-60 transition-colors"
                             >
                               <CloudUpload className="w-4 h-4" />
-                              <span>Push Progress to Cloud</span>
+                              <span>Push to Cloud</span>
                             </button>
 
                             <button
@@ -1159,11 +1159,10 @@ export function SettingsModal({
                     {/* Manual 6-digit Pairing */}
                     <div className="q12-card-radius border border-q12-border bg-q12-surface p-5 space-y-3 apple-surface">
                       <h4 className="text-sm font-bold text-q12-ink">
-                        Pair This Device With a 6-Digit Code
+                        Pair With a 6-Digit Code
                       </h4>
                       <p className="text-xs text-q12-secondary">
-                        Enter the 6-digit code from another device (for laptops without a
-                        camera) to pull its saved progress here.
+                        Enter a code from another device to load its saved progress.
                       </p>
                       <div className="flex flex-wrap items-center gap-2.5">
                         <div className="inline-flex items-center gap-1.5">
@@ -1210,7 +1209,7 @@ export function SettingsModal({
                           className="inline-flex items-center gap-2 px-4 py-2 q12-control-radius bg-q12-accent hover:bg-q12-accent-hover text-q12-accent-ink text-xs font-semibold transition-colors"
                         >
                           <CloudDownload className="w-4 h-4" />
-                          <span>Pair &amp; Load Progress</span>
+                          <span>Pair &amp; Load</span>
                         </button>
                       </div>
 
@@ -1298,10 +1297,10 @@ export function SettingsModal({
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
                           <h3 className="text-base font-bold text-q12-ink">
-                            Audio &amp; Tactile Feedbacks
+                            Sound Effects
                           </h3>
                           <p className="text-xs text-q12-muted">
-                            Subtle native Web Audio micro-interactions (40–300ms, zero external files).
+                            Subtle UI click and completion tones.
                           </p>
                         </div>
                         <button
@@ -1329,7 +1328,7 @@ export function SettingsModal({
 
                       <div className="pt-3 border-t border-q12-border">
                         <p className="text-xs font-semibold text-q12-secondary mb-2.5">
-                          Test Tactile Sound Effects:
+                          Preview sounds:
                         </p>
                         <div className="flex flex-wrap gap-2">
                           <button
@@ -1382,10 +1381,10 @@ export function SettingsModal({
                     <div className="q12-card-radius border border-q12-border bg-q12-surface p-5 flex flex-wrap items-center justify-between gap-4 apple-surface">
                       <div>
                         <h4 className="text-sm font-bold text-q12-ink">
-                          Workspace Appearance
+                          Appearance
                         </h4>
                         <p className="text-xs text-q12-muted">
-                          Switch between Warm Parchment Light and Deep Espresso Dark Console.
+                          Light parchment or dark mode.
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
@@ -1432,11 +1431,10 @@ export function SettingsModal({
                         Three.js Interactive WebGL Lab
                       </p>
                       <h3 className="mt-0.5 text-base font-bold text-q12-ink">
-                        Interactive 3D NCERT Models &amp; Trophy
+                        3D Models &amp; Trophy
                       </h3>
                       <p className="text-xs text-q12-muted">
-                        Launch studio-lit 3D WebGL assemblies with orbit, zoom, camera presets,
-                        and an Explode Model slider.
+                        Orbit, zoom, or explode any 3D model offline.
                       </p>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1509,12 +1507,11 @@ export function SettingsModal({
                       <div className="flex items-center gap-2">
                         <Calendar className="w-4 h-4 text-q12-accent" />
                         <h3 className="text-base font-bold text-q12-ink">
-                          Board Exam Countdown Target Date
+                          Exam Target Date
                         </h3>
                       </div>
                       <p className="text-xs text-q12-secondary">
-                        Set a custom pre-board or exam target date, or restore the Official CBSE
-                        2027 Date Sheet (auto-advancing 16 Feb – 9 Apr 2027 in IST).
+                        Pick a custom date or restore the CBSE 2027 Date Sheet (16 Feb – 9 Apr 2027 IST).
                       </p>
                       <div className="flex flex-wrap items-center gap-2.5">
                         <input
@@ -1538,7 +1535,7 @@ export function SettingsModal({
                           }}
                           className="px-3 py-2 q12-control-radius border border-q12-border bg-q12-subtle text-xs font-semibold hover:border-q12-accent transition-colors"
                         >
-                          Reset to 2027 Date Sheet
+                          Reset to 2027
                         </button>
                       </div>
                     </div>
@@ -1549,8 +1546,7 @@ export function SettingsModal({
                           Urgency Alert Window
                         </h4>
                         <p className="text-xs text-q12-muted">
-                          Switches the Countdown Clock tiles and dial to alert mode when
-                          days remaining drop below this threshold.
+                          Switches the countdown clock to alert mode once fewer than this many days remain.
                         </p>
                         <div className="mt-3 flex flex-wrap gap-2">
                           {[15, 30, 60, 90].map((d) => (
@@ -1605,10 +1601,10 @@ export function SettingsModal({
                     <div className="q12-card-radius border border-q12-border bg-q12-surface p-5 space-y-4 apple-surface">
                       <div>
                         <h3 className="text-base font-semibold text-q12-ink">
-                          12th Hackers Default YouTube Player
+                          Default Video Player
                         </h3>
                         <p className="text-xs text-q12-muted">
-                          Choose which embed engine opens by default across 12th Hackers lecture modals.
+                          Embed engine for 12th Hackers lectures.
                         </p>
                       </div>
 
@@ -1660,7 +1656,7 @@ export function SettingsModal({
                             Auto-Advance to Next Lecture
                           </p>
                           <p className="text-[11px] text-q12-muted">
-                            Automatically queue the next one-shot chapter when the current video finishes.
+                            Move to the next chapter lecture as soon as the current video finishes.
                           </p>
                         </div>
                         <button
@@ -1705,8 +1701,7 @@ export function SettingsModal({
                         />
                       </div>
                       <p className="text-xs text-q12-muted">
-                        All study checklists, scores, lectures, and theme settings live locally
-                        in your browser—zero mandatory accounts or third-party tracking.
+                        Your progress, scores, watched lectures, and preferences stay on this device—no account needed and no tracking.
                       </p>
                     </div>
 
@@ -1782,8 +1777,7 @@ export function SettingsModal({
                           Clear All Local Progress
                         </h4>
                         <p className="text-xs text-q12-error/90">
-                          Erases all chapters, checkpoints, watched lectures, sample paper scores,
-                          and badges with double confirmation so nothing is lost by accident.
+                          Removes every chapter mark, watched lecture, exam score, and badge saved here. We ask twice so nothing gets wiped by mistake.
                         </p>
                       </div>
                       <button
@@ -1839,7 +1833,7 @@ export function SettingsModal({
                           className="inline-flex items-center gap-2 px-4 py-2.5 q12-control-radius border border-q12-border bg-q12-subtle text-xs font-mono font-medium text-q12-ink hover:border-q12-accent transition-colors"
                         >
                           <FileText className="w-4 h-4 text-q12-accent" />
-                          <span>Terms &amp; Conditions · 2026</span>
+                          <span>Terms &amp; Privacy</span>
                         </button>
 
                         <a
@@ -1854,7 +1848,7 @@ export function SettingsModal({
                             className="w-4 h-4 invert dark:invert-0 shrink-0"
                             referrerPolicy="no-referrer"
                           />
-                          <span>Official GitHub Repository</span>
+                          <span>GitHub Repository</span>
                           <ExternalLink className="w-3.5 h-3.5 opacity-80" />
                         </a>
                       </div>
@@ -1864,14 +1858,14 @@ export function SettingsModal({
                     <div className="q12-card-radius border border-q12-border bg-q12-surface p-5 space-y-3.5 apple-surface">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <h4 className="text-sm font-semibold text-q12-ink">
-                          App Updates &amp; Install (Offline PWA + Signed Android APK)
+                          Updates &amp; Install
                         </h4>
                         <span className="px-2.5 py-0.5 rounded-full bg-q12-success-soft border border-q12-success/30 text-q12-success text-[10px] font-mono font-semibold">
-                          100% Free ($0)
+                          Free
                         </span>
                       </div>
                       <p className="text-xs text-q12-secondary leading-relaxed">
-                        Install Quadra 12 straight onto your Home Screen (Android, iPhone/iPad, Windows, Mac) or check GitHub Releases for the permanently signed Android <code className="font-mono">.apk</code> release.
+                        Install Quadra 12 to your Home Screen on any device, or grab the signed Android <code className="font-mono">.apk</code> from GitHub Releases.
                       </p>
 
                       {/* Version Comparison Strip */}
@@ -1921,8 +1915,8 @@ export function SettingsModal({
                           />
                           <span>
                             {updateCheckState.status === 'checking'
-                              ? 'Checking GitHub Releases…'
-                              : 'Check for App Updates'}
+                              ? 'Checking…'
+                              : 'Check for Updates'}
                           </span>
                         </button>
                         <a
@@ -2130,7 +2124,7 @@ export function SettingsModal({
                   initial={{opacity: 0}}
                   animate={{opacity: 1}}
                   exit={{opacity: 0}}
-                  className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs"
+                  className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-q12-overlay q12-modal-backdrop"
                   onClick={() => {
                     setMasterResetStep(0);
                     setMasterResetAckChecked(false);

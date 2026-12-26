@@ -1,14 +1,5 @@
-import QRCode from 'qrcode';
-import {
-  Timestamp,
-  doc,
-  getDoc,
-  serverTimestamp,
-  setDoc,
-  updateDoc,
-} from 'firebase/firestore';
-import {OperationType, db, handleFirestoreError} from '../firebase';
-import {ChapterTaskState, SubjectId} from '../data/pcmbData';
+import type {Timestamp} from 'firebase/firestore';
+import type {ChapterTaskState, SubjectId} from '../data/pcmbData';
 
 export const STORAGE_SYNC_CODE_KEY = 'pcmb_desk_sync_code_v1';
 export const STORAGE_AUTO_SYNC_KEY = 'pcmb_desk_auto_sync_v1';
@@ -188,6 +179,8 @@ export async function pushSyncSession(
   if (!isValidSixDigitCode(syncCode)) {
     throw new Error('Sync code must be exactly 6 digits.');
   }
+  const [{doc, getDoc, serverTimestamp, setDoc, updateDoc}, {OperationType, db, handleFirestoreError}] =
+    await Promise.all([import('firebase/firestore'), import('../firebase')]);
   const path = `syncSessions/${syncCode}`;
   const ref = doc(db, 'syncSessions', syncCode);
   const cleanPayload = sanitizeStateForCloud(syncCode, state);
@@ -218,6 +211,7 @@ export async function pushSyncSession(
     return nowIso;
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
+    throw error;
   }
 }
 
@@ -228,6 +222,8 @@ export async function pullSyncSession(syncCode: string): Promise<{
   if (!isValidSixDigitCode(syncCode)) {
     throw new Error('Sync code must be exactly 6 digits.');
   }
+  const [{doc, getDoc}, {OperationType, db, handleFirestoreError}] =
+    await Promise.all([import('firebase/firestore'), import('../firebase')]);
   const path = `syncSessions/${syncCode}`;
   const ref = doc(db, 'syncSessions', syncCode);
 
@@ -276,6 +272,7 @@ export async function pullSyncSession(syncCode: string): Promise<{
     };
   } catch (error) {
     handleFirestoreError(error, OperationType.GET, path);
+    throw error;
   }
 }
 
@@ -293,6 +290,7 @@ export async function generateSyncQrDataUrl(
   darkMode: boolean,
 ): Promise<string> {
   const shareUrl = buildSyncShareUrl(syncCode);
+  const {default: QRCode} = await import('qrcode');
   return QRCode.toDataURL(shareUrl, {
     width: 240,
     margin: 2,

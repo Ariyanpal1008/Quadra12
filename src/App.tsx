@@ -1,5 +1,5 @@
-import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {flushSync} from 'react-dom';
+import {Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {createPortal, flushSync} from 'react-dom';
 import {
   AnimatePresence,
   MotionConfig,
@@ -60,18 +60,50 @@ import {
   StudyStageKey,
   SubjectId,
 } from './data/pcmbData';
-import {SubjectTrackerSection} from './components/SubjectTrackerSection';
-import {ExamHallSection} from './components/ExamHallSection';
-import {HackersPlaylistSection} from './components/HackersPlaylistSection';
-import {
-  HelpDeskModal,
+import type {
   HelpDeskTab,
   NavSection,
 } from './components/HelpDeskModal';
-import {TermsModal} from './components/TermsModal';
-import {SettingsModal, SettingsTab} from './components/SettingsModal';
-import {ThreeLabModal, ThreeSceneId} from './components/ThreeLabModal';
+import type {SettingsTab} from './components/SettingsModal';
+import type {ThreeSceneId} from './components/ThreeLabModal';
 import {OfflineIndicator} from './components/PWAInstallButton';
+import {ChunkErrorBoundary} from './components/ChunkErrorBoundary';
+
+const SubjectTrackerSection = lazy(() =>
+  import('./components/SubjectTrackerSection').then((m) => ({
+    default: m.SubjectTrackerSection,
+  })),
+);
+const ExamHallSection = lazy(() =>
+  import('./components/ExamHallSection').then((m) => ({
+    default: m.ExamHallSection,
+  })),
+);
+const HackersPlaylistSection = lazy(() =>
+  import('./components/HackersPlaylistSection').then((m) => ({
+    default: m.HackersPlaylistSection,
+  })),
+);
+const HelpDeskModal = lazy(() =>
+  import('./components/HelpDeskModal').then((m) => ({
+    default: m.HelpDeskModal,
+  })),
+);
+const TermsModal = lazy(() =>
+  import('./components/TermsModal').then((m) => ({
+    default: m.TermsModal,
+  })),
+);
+const SettingsModal = lazy(() =>
+  import('./components/SettingsModal').then((m) => ({
+    default: m.SettingsModal,
+  })),
+);
+const ThreeLabModal = lazy(() =>
+  import('./components/ThreeLabModal').then((m) => ({
+    default: m.ThreeLabModal,
+  })),
+);
 import {
   ExamHallSkeleton,
   HackersSkeleton,
@@ -90,10 +122,12 @@ import {
 import {ensureV2ToV3SafeMigration} from './utils/v3Storage';
 import {ResilientImage} from './components/ResilientImage';
 import {BoardCountdownClock} from './components/BoardCountdownClock';
-import {
-  AchievementsModal,
-  AchievementsTriggerCard,
-} from './components/AchievementsSection';
+import {AchievementsTriggerCard} from './components/AchievementsSection';
+const AchievementsModal = lazy(() =>
+  import('./components/AchievementsSection').then((m) => ({
+    default: m.AchievementsModal,
+  })),
+);
 import {
   ACHIEVEMENTS,
   AchievementActionTarget,
@@ -113,8 +147,16 @@ import {
   ScrollRevealBand,
   ScrollStaggerCard,
 } from './components/FluidPrimitives';
-import {LabHubSection} from './components/lab/LabHubSection';
-import {LabWorkbench} from './components/lab/LabWorkbench';
+const LabHubSection = lazy(() =>
+  import('./components/lab/LabHubSection').then((m) => ({
+    default: m.LabHubSection,
+  })),
+);
+const LabWorkbench = lazy(() =>
+  import('./components/lab/LabWorkbench').then((m) => ({
+    default: m.LabWorkbench,
+  })),
+);
 import {
   ALL_SIMULATIONS,
   LAB_HUB_PATH,
@@ -224,7 +266,12 @@ function resolveAppRoute(rawHash: string, rawPathname: string): ResolvedAppRoute
     if (cleanHash === 'hackers' || cleanHash.startsWith('hackers/') || cleanHash === '12th-hackers') {
       return {view: 'hackers', trackerSubject: 'physics', labFilter: 'all', simId: null};
     }
-    if (cleanHash === 'overview' || cleanHash.startsWith('overview/')) {
+    if (
+      cleanHash === 'overview' ||
+      cleanHash.startsWith('overview/') ||
+      cleanHash === 'dashboard' ||
+      cleanHash.startsWith('dashboard/')
+    ) {
       return {view: 'overview', trackerSubject: 'physics', labFilter: 'all', simId: null};
     }
   }
@@ -329,7 +376,7 @@ function HeroPreviewQuadrant({
             scale: APPLE_SPRING,
             y: APPLE_SPRING,
           }}
-          className="text-left group overflow-hidden q12-card-radius border border-q12-border bg-q12-surface apple-surface will-change-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-q12-accent"
+          className="text-left group overflow-hidden q12-card-radius border border-q12-border bg-q12-surface apple-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-q12-accent"
         >
           <div className="overflow-hidden border-b border-q12-border bg-q12-subtle">
             <ResilientImage
@@ -370,6 +417,7 @@ export default function App() {
   const [trackerDeepLinkChapterId, setTrackerDeepLinkChapterId] = useState<string | null>(null);
   const [examTargetSubject, setExamTargetSubject] = useState<SubjectId>('physics');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const headerRef = useRef<HTMLElement | null>(null);
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
   const [helpDeskOpen, setHelpDeskOpen] = useState(false);
   const [helpDeskTab, setHelpDeskTab] = useState<HelpDeskTab>('guide');
@@ -450,13 +498,50 @@ export default function App() {
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
+
+    const htmlEl = document.documentElement;
+    const bodyEl = document.body;
+
+    const syncHeaderMetrics = () => {
+      // Auto-close as soon as the full navigation bar takes over so scroll can never stay locked on desktop/tablet landscape
+      if (window.innerWidth >= 768) {
+        setMobileMenuOpen(false);
+        return;
+      }
+      const bottom = headerRef.current?.getBoundingClientRect().bottom;
+      if (typeof bottom === 'number' && bottom > 0) {
+        htmlEl.style.setProperty('--q12-header-bottom', `${Math.round(bottom)}px`);
+      }
+    };
+    syncHeaderMetrics();
+
+    const prevHtmlOverflow = htmlEl.style.overflow;
+    const prevHtmlOverscroll = htmlEl.style.overscrollBehavior;
+    const prevBodyOverflow = bodyEl.style.overflow;
+    const prevBodyOverscroll = bodyEl.style.overscrollBehavior;
+
+    htmlEl.style.overflow = 'hidden';
+    htmlEl.style.overscrollBehavior = 'none';
+    bodyEl.style.overflow = 'hidden';
+    bodyEl.style.overscrollBehavior = 'none';
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMobileMenuOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('resize', syncHeaderMetrics);
+    window.addEventListener('orientationchange', syncHeaderMetrics);
+    return () => {
+      htmlEl.style.overflow = prevHtmlOverflow;
+      htmlEl.style.overscrollBehavior = prevHtmlOverscroll;
+      bodyEl.style.overflow = prevBodyOverflow;
+      bodyEl.style.overscrollBehavior = prevBodyOverscroll;
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', syncHeaderMetrics);
+      window.removeEventListener('orientationchange', syncHeaderMetrics);
+    };
   }, [mobileMenuOpen]);
 
   useEffect(() => {
@@ -1465,7 +1550,7 @@ export default function App() {
   };
 
   const navItems: {id: ActiveView; label: string}[] = [
-    {id: 'overview', label: 'Overview'},
+    {id: 'overview', label: 'Dashboard'},
     {id: 'tracker', label: 'Subject Tracker'},
     {id: 'lab', label: 'Interactive Lab'},
     {id: 'exam-hall', label: 'Examination Hall'},
@@ -1477,7 +1562,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-dvh flex flex-col bg-q12-canvas text-q12-ink transition-colors duration-200 apple-hydrate-root">
-        <header className="sticky top-0 z-40 apple-glass-bar transition-colors duration-300">
+        <header ref={headerRef} className="sticky top-0 z-40 apple-glass-bar transition-colors duration-300">
           <div className="max-w-[1200px] mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-6 q12-narrow-tight">
             {/* Zone 1: Brand icon + wordmark */}
             <motion.button
@@ -1656,86 +1741,93 @@ export default function App() {
             style={{scaleX: scrollScaleX}}
             className="h-[2px] w-full origin-left bg-q12-accent"
           />
-
-          {/* Floating Apple Frosted-Glass Mobile Menu */}
-          <AnimatePresence>
-            {mobileMenuOpen && (
-              <motion.div
-                key="mobile-glass-menu"
-                id="mobile-glass-menu"
-                role="dialog"
-                aria-label="Mobile Navigation"
-                initial={{opacity: 0, y: -8, scale: 0.97}}
-                animate={{opacity: 1, y: 0, scale: 1}}
-                exit={{opacity: 0, y: -6, scale: 0.97}}
-                transition={{duration: 0.2, ease: [0.22, 1, 0.36, 1]}}
-                className="md:hidden absolute left-3 right-3 top-[calc(100%+8px)] z-50 q12-card-radius border border-q12-border apple-glass-menu p-2.5 space-y-1 origin-top"
-              >
-                {navItems.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => navigateTo(item.id)}
-                    className={`w-full text-left px-3.5 py-2.5 text-sm font-medium q12-control-radius transition-colors ${
-                      activeView === item.id
-                        ? 'bg-q12-accent-soft text-q12-accent'
-                        : 'text-q12-ink hover:bg-q12-subtle'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-                <div className="pt-2 mt-1.5 border-t border-q12-border space-y-1">
-                  <button
-                    type="button"
-                    onClick={() => openSettings('sync')}
-                    className="w-full text-left px-3.5 py-2.5 text-sm font-medium q12-control-radius text-q12-ink hover:bg-q12-subtle transition-colors flex items-center gap-2.5"
-                  >
-                    <Settings className="w-4 h-4 text-q12-accent" aria-hidden="true" />
-                    <span>Settings</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      openHelpDesk('about');
-                    }}
-                    className="w-full text-left px-3.5 py-2.5 text-sm font-medium q12-control-radius text-q12-ink hover:bg-q12-subtle transition-colors flex items-center gap-2.5"
-                  >
-                    <ShieldCheck className="w-4 h-4 text-q12-accent" aria-hidden="true" />
-                    <span>About the Creator</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      openHelpDesk('guide');
-                    }}
-                    className="w-full text-left px-3.5 py-2.5 text-sm font-medium q12-control-radius text-q12-secondary hover:bg-q12-subtle transition-colors flex items-center gap-2.5"
-                  >
-                    <HelpCircle className="w-4 h-4 text-q12-accent" aria-hidden="true" />
-                    <span>Help Desk</span>
-                  </button>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
         </header>
 
-        <AnimatePresence>
-          {mobileMenuOpen && (
-            <motion.div
-              key="mobile-glass-backdrop"
-              initial={{opacity: 0}}
-              animate={{opacity: 1}}
-              exit={{opacity: 0}}
-              transition={{duration: 0.2, ease: [0.22, 1, 0.36, 1]}}
-              onClick={() => setMobileMenuOpen(false)}
-              aria-hidden="true"
-              className="md:hidden fixed inset-0 top-16 z-30 bg-q12-canvas/55 backdrop-blur-[6px]"
-            />
+        {/* Portaled to document.body as siblings so <header> backdrop-filter never disables drawer blur in Chromium/Android WebView */}
+        {typeof document !== 'undefined' &&
+          createPortal(
+            <>
+              <AnimatePresence>
+                {mobileMenuOpen && (
+                  <motion.div
+                    key="mobile-glass-backdrop"
+                    initial={{opacity: 0}}
+                    animate={{opacity: 1}}
+                    exit={{opacity: 0}}
+                    transition={{duration: 0.2, ease: [0.22, 1, 0.36, 1]}}
+                    onClick={() => setMobileMenuOpen(false)}
+                    aria-hidden="true"
+                    className="md:hidden fixed inset-0 z-[35] apple-glass-menu-backdrop touch-none will-change-[opacity]"
+                  />
+                )}
+              </AnimatePresence>
+
+              <AnimatePresence>
+                {mobileMenuOpen && (
+                  <motion.div
+                    key="mobile-glass-menu"
+                    id="mobile-glass-menu"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Mobile Navigation"
+                    initial={{opacity: 0, y: -10, scale: 0.98}}
+                    animate={{opacity: 1, y: 0, scale: 1}}
+                    exit={{opacity: 0, y: -8, scale: 0.98}}
+                    transition={{duration: 0.2, ease: [0.22, 1, 0.36, 1]}}
+                    className="md:hidden z-[80] q12-mobile-menu-panel q12-card-radius apple-glass-menu p-2.5 space-y-1 origin-top will-change-[transform,opacity]"
+                  >
+                    {navItems.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => navigateTo(item.id)}
+                        className={`w-full text-left px-3.5 py-2.5 text-sm font-medium q12-control-radius transition-colors ${
+                          activeView === item.id
+                            ? 'bg-q12-accent-soft text-q12-accent'
+                            : 'text-q12-ink hover:bg-q12-subtle/80'
+                        }`}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                    <div className="pt-2 mt-1.5 border-t border-q12-border/80 space-y-1">
+                      <button
+                        type="button"
+                        onClick={() => openSettings('sync')}
+                        className="w-full text-left px-3.5 py-2.5 text-sm font-medium q12-control-radius text-q12-ink hover:bg-q12-subtle/80 transition-colors flex items-center gap-2.5"
+                      >
+                        <Settings className="w-4 h-4 text-q12-accent" aria-hidden="true" />
+                        <span>Settings</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMobileMenuOpen(false);
+                          openHelpDesk('about');
+                        }}
+                        className="w-full text-left px-3.5 py-2.5 text-sm font-medium q12-control-radius text-q12-ink hover:bg-q12-subtle/80 transition-colors flex items-center gap-2.5"
+                      >
+                        <ShieldCheck className="w-4 h-4 text-q12-accent" aria-hidden="true" />
+                        <span>About the Creator</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMobileMenuOpen(false);
+                          openHelpDesk('guide');
+                        }}
+                        className="w-full text-left px-3.5 py-2.5 text-sm font-medium q12-control-radius text-q12-secondary hover:bg-q12-subtle/80 transition-colors flex items-center gap-2.5"
+                      >
+                        <HelpCircle className="w-4 h-4 text-q12-accent" aria-hidden="true" />
+                        <span>Help Desk</span>
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </>,
+            document.body,
           )}
-        </AnimatePresence>
 
         <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-10 lg:py-12 apple-hydrate-main">
           <AnimatePresence mode="wait" initial={false}>
@@ -1773,7 +1865,7 @@ export default function App() {
                             className="w-6 h-px mt-[0.55em] bg-q12-accent shrink-0"
                             aria-hidden="true"
                           />
-                          <span>Quadra 12 · CBSE Class 12 PCMB · Created by AriYan Pal (Keśava Dāsa)</span>
+                          <span>CBSE Class 12 PCMB</span>
                         </div>
 
                         <h1
@@ -1790,17 +1882,15 @@ export default function App() {
                           paced.
                         </h1>
 
-                        <div className="mt-4 pt-4 sm:mt-6 sm:pt-6 border-t border-q12-border">
-                          <p className="text-[15px] sm:text-base leading-relaxed text-q12-secondary max-w-[58ch]">
-                            Track every NCERT chapter across Physics, Chemistry, Biology,
-                            and Mathematics with 4 Study Libraries, attempt teacher-verified
-                            OMR papers and 720 practice questions inside the Examination
-                            Hall, and revise with the 12th Hackers series.
+                        <div className="mt-4 pt-4 sm:mt-5 sm:pt-5 border-t border-q12-border">
+                          <p className="text-[15px] sm:text-base leading-relaxed text-q12-secondary max-w-[54ch]">
+                            Track 50 NCERT chapters, attempt teacher-verified OMR papers and
+                            720 practice questions, and revise with 12th Hackers.
                           </p>
                         </div>
                       </div>
 
-                      <div className="mt-5 sm:mt-8 flex flex-wrap items-center gap-3.5 sm:gap-4">
+                      <div className="mt-5 sm:mt-7 flex flex-wrap items-center gap-3.5 sm:gap-4">
                         <motion.button
                           type="button"
                           whileHover={{y: -2, scale: 1.015}}
@@ -1809,7 +1899,7 @@ export default function App() {
                           onClick={() => navigateTo('tracker')}
                           className="inline-flex items-center gap-2.5 px-5 py-2.5 text-sm font-medium text-q12-btn-ink bg-q12-btn hover:bg-q12-btn-hover q12-control-radius transition-colors whitespace-nowrap shrink-0 shadow-xs"
                         >
-                          <span>Open Subject Tracker</span>
+                          <span>Open Tracker</span>
                           <ArrowRight className="w-4 h-4" aria-hidden="true" />
                         </motion.button>
 
@@ -1838,9 +1928,9 @@ export default function App() {
                   </div>
 
                   {/* 4-Column PCMB Summary Metrics with Live Spring Counters */}
-                  <div className="relative z-10 mt-10 pt-8 border-t border-q12-border grid grid-cols-2 lg:grid-cols-4 gap-6">
+                  <div className="relative z-10 mt-8 pt-6 border-t border-q12-border grid grid-cols-2 lg:grid-cols-4 gap-5">
                     <div>
-                      <p className="text-xs text-q12-muted">Overall Syllabus</p>
+                      <p className="text-xs text-q12-muted">Syllabus</p>
                       <p className="mt-1 text-2xl sm:text-3xl font-semibold text-q12-ink font-mono tabular-nums">
                         <AnimatedNumber value={overallProgress} suffix="%" />
                       </p>
@@ -1850,38 +1940,32 @@ export default function App() {
                     </div>
 
                     <div>
-                      <p className="text-xs text-q12-muted">Subjects Completed</p>
+                      <p className="text-xs text-q12-muted">Subjects Done</p>
                       <p className="mt-1 text-2xl sm:text-3xl font-semibold text-q12-ink font-mono tabular-nums">
                         <AnimatedNumber value={completedSubjects} /> / 4
                       </p>
-                      <p className="mt-0.5 text-xs text-q12-muted">
-                        Auto-completed at 100%
-                      </p>
+                      <p className="mt-0.5 text-xs text-q12-muted">100% completed</p>
                     </div>
 
                     <div>
-                      <p className="text-xs text-q12-muted">Exam Hall Papers</p>
+                      <p className="text-xs text-q12-muted">Exam Papers</p>
                       <p className="mt-1 text-2xl sm:text-3xl font-semibold text-q12-ink font-mono tabular-nums">
                         <AnimatedNumber value={papersAttempted} /> / 4
                       </p>
-                      <p className="mt-0.5 text-xs text-q12-muted">
-                        Published OMR &amp; A4 PDFs
-                      </p>
+                      <p className="mt-0.5 text-xs text-q12-muted">OMR &amp; PDFs</p>
                     </div>
 
                     <div>
-                      <p className="text-xs text-q12-muted">12th Hackers Watched</p>
+                      <p className="text-xs text-q12-muted">12th Hackers</p>
                       <p className="mt-1 text-2xl sm:text-3xl font-semibold text-q12-ink font-mono tabular-nums">
                         <AnimatedNumber value={watchedLecturesCount} /> / {totalPlaylistVideos}
                       </p>
-                      <p className="mt-0.5 text-xs text-q12-muted">
-                        Auto-synced with Lecture done
-                      </p>
+                      <p className="mt-0.5 text-xs text-q12-muted">Lectures watched</p>
                     </div>
                   </div>
                 </section>
 
-                {/* Live StandBy–Inspired Board Exam Countdown Clock */}
+                {/* Live Board Exam Countdown Clock */}
                 <ScrollRevealBand>
                   <BoardCountdownClock
                     remainingChapters={totalChapters - doneChapters}
@@ -1891,29 +1975,21 @@ export default function App() {
                   />
                 </ScrollRevealBand>
 
-                {/* Subject Progress Grid — Selected Subjects Catalogue */}
-                <section aria-labelledby="overview-subjects-heading" className="space-y-6">
-                  <ScrollHeadlineScrub className="pb-5 border-b border-q12-border flex flex-wrap items-end justify-between gap-4">
-                    <div>
-                      <p className="text-xs font-medium tracking-[0.14em] text-q12-accent">
-                        A Closer Look
-                      </p>
-                      <h2
-                        id="overview-subjects-heading"
-                        className="mt-1.5 text-2xl sm:text-3xl font-semibold tracking-tight text-q12-ink"
-                      >
-                        Subject progress by section
-                      </h2>
-                      <p className="mt-1 text-sm text-q12-secondary">
-                        Complete every chapter in a subject to mark that section Completed.
-                      </p>
-                    </div>
+                {/* Subject Progress Grid */}
+                <section aria-labelledby="overview-subjects-heading" className="space-y-5">
+                  <ScrollHeadlineScrub className="pb-4 border-b border-q12-border flex flex-wrap items-end justify-between gap-4">
+                    <h2
+                      id="overview-subjects-heading"
+                      className="text-2xl sm:text-3xl font-semibold tracking-tight text-q12-ink"
+                    >
+                      Subjects
+                    </h2>
                     <button
                       type="button"
                       onClick={() => navigateTo('tracker')}
                       className="text-sm font-medium text-q12-accent hover:underline whitespace-nowrap"
                     >
-                      Manage all chapters →
+                      All chapters →
                     </button>
                   </ScrollHeadlineScrub>
 
@@ -1929,19 +2005,9 @@ export default function App() {
                       const indexLabel = String(idx + 1).padStart(2, '0');
 
                       return (
-                        <motion.article
+                        <article
                           key={subject.id}
-                          initial={{opacity: 0, y: 28, scale: 0.97}}
-                          whileInView={{opacity: 1, y: 0, scale: 1}}
-                          viewport={{once: true, amount: 0.08}}
-                          whileHover={{y: -4}}
-                          transition={{
-                            duration: 0.5,
-                            delay: idx * 0.06,
-                            ease: APPLE_EASE,
-                            y: APPLE_SPRING,
-                          }}
-                          className="group bg-q12-surface border border-q12-border q12-card-radius overflow-hidden flex flex-col justify-between apple-surface will-change-transform"
+                          className="group bg-q12-surface border border-q12-border q12-card-radius overflow-hidden flex flex-col justify-between apple-surface"
                         >
                           <div>
                             <ScrollParallaxMedia className="aspect-[16/9] border-b border-q12-border bg-q12-subtle">
@@ -2051,7 +2117,7 @@ export default function App() {
                                 onClick={() => navigateTo('tracker')}
                                 className="px-3 py-1.5 text-xs font-medium text-q12-btn-ink bg-q12-btn hover:bg-q12-btn-hover q12-control-radius whitespace-nowrap"
                               >
-                                Update Chapters
+                                Chapters
                               </motion.button>
                               <motion.button
                                 type="button"
@@ -2063,7 +2129,7 @@ export default function App() {
                               </motion.button>
                             </div>
                           </div>
-                        </motion.article>
+                        </article>
                       );
                     })}
                   </div>
@@ -2089,16 +2155,16 @@ export default function App() {
                       <ScrollHeadlineScrub>
                         <div className="flex items-center gap-3 text-xs font-medium tracking-[0.14em] text-q12-success">
                           <span className="w-5 h-px bg-q12-success shrink-0" aria-hidden="true" />
-                          <span>50 NCERT Chapters · Live Visual Simulations &amp; Equations</span>
+                          <span>50 NCERT Simulations</span>
                         </div>
                         <h2 className="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-q12-ink">
-                          Interactive PCMB{' '}
+                          Interactive{' '}
                           <em className="italic font-medium text-q12-accent">
                             Virtual Lab.
                           </em>
                         </h2>
-                        <p className="mt-2 text-sm text-q12-secondary max-w-[65ch]">
-                          Experiment directly with Faraday&apos;s Law, Young&apos;s Interference, Daniell Cells, Crystal Field Splitting, PCR Gel Electrophoresis, Punnett Squares, and 3D Calculus &amp; Vectors — 100% offline.
+                        <p className="mt-1.5 text-sm text-q12-secondary max-w-[56ch]">
+                          Explore live 3D simulations across Physics, Chemistry, Biology, and Maths.
                         </p>
                       </ScrollHeadlineScrub>
 
@@ -2111,7 +2177,7 @@ export default function App() {
                         className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium q12-control-radius bg-q12-accent hover:bg-q12-accent-hover text-q12-accent-ink transition-colors whitespace-nowrap shrink-0 self-start lg:self-center"
                       >
                         <FlaskConical className="w-4 h-4" aria-hidden="true" />
-                        <span>Open Interactive Lab (50)</span>
+                        <span>Open Lab</span>
                       </a>
                     </div>
 
@@ -2135,7 +2201,7 @@ export default function App() {
                                 {hub.label.replace(' Interactive Lab', '')}
                               </p>
                               <p className="text-[11px] font-mono text-q12-muted">
-                                {hub.chapterCount} Simulations
+                                {hub.chapterCount} Sims
                               </p>
                             </div>
                             <ArrowRight className="w-4 h-4 text-q12-accent shrink-0" aria-hidden="true" />
@@ -2148,7 +2214,7 @@ export default function App() {
 
                 {/* Signature Dark Spotlight Feature Band (Examination Hall) */}
                 <ScrollRevealBand>
-                  <section className="relative overflow-hidden bg-q12-banner-bg text-q12-banner-ink border border-q12-banner-border q12-card-radius p-8 sm:p-10 lg:p-12 apple-surface">
+                  <section className="relative overflow-hidden bg-q12-banner-bg text-q12-banner-ink border border-q12-banner-border q12-card-radius p-6 sm:p-10 apple-surface">
                     <ScrollParallaxBackdrop
                       strength={1.35}
                       className="apple-ambient-orb pointer-events-none absolute -top-24 -right-16 w-80 h-80 rounded-full bg-[radial-gradient(circle,rgba(212,120,94,0.18)_0%,transparent_70%)]"
@@ -2159,30 +2225,29 @@ export default function App() {
                           <span className="live-beacon-ring absolute inline-flex h-full w-full rounded-full bg-q12-banner-accent" />
                           <span className="relative inline-flex rounded-full h-2 w-2 bg-q12-banner-accent" />
                         </span>
-                        <span>Verified PCMB OMR · 720-Q Practice &amp; SQP Archive</span>
+                        <span>OMR · 720 Qs · SQP Archive</span>
                       </div>
 
                       <ScrollHeadlineScrub>
                         <h2
-                          className="mt-4 text-3xl sm:text-4xl font-semibold tracking-tight text-q12-banner-ink leading-[1.1]"
+                          className="mt-3 text-3xl sm:text-4xl font-semibold tracking-tight text-q12-banner-ink leading-[1.1]"
                           style={{textWrap: 'balance'}}
                         >
-                          Inside the{' '}
+                          Examination{' '}
                           <em className="italic font-medium text-q12-banner-accent">
-                            Examination Hall.
+                            Hall.
                           </em>
                         </h2>
                       </ScrollHeadlineScrub>
 
-                      <div className="mt-6 pt-6 border-t border-q12-banner-border">
+                      <div className="mt-4 pt-4 border-t border-q12-banner-border">
                         <p className="text-sm sm:text-base text-q12-banner-muted leading-relaxed">
-                          Practice with competitive (+4/-1) and board sprint (+1/0) OMR sheets,
-                          solve 720 verified PCMB questions, or browse the 2026-2027 CBSE SQP
-                          archive with printable PDFs.
+                          Timed OMR papers (+4/−1, +1/0), 720 teacher-verified questions, and the
+                          2026–27 SQP archive.
                         </p>
                       </div>
 
-                      <div className="mt-8 flex flex-wrap items-center gap-4">
+                      <div className="mt-6 flex flex-wrap items-center gap-4">
                         <motion.button
                           type="button"
                           whileHover={{y: -2, scale: 1.015}}
@@ -2192,7 +2257,7 @@ export default function App() {
                           className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-q12-banner-btn-ink bg-q12-banner-btn hover:bg-q12-banner-btn-hover q12-control-radius transition-colors whitespace-nowrap"
                         >
                           <FileCheck2 className="w-4 h-4" aria-hidden="true" />
-                          <span>Open Examination Hall</span>
+                          <span>Open Exam Hall</span>
                           <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                         </motion.button>
                       </div>
@@ -2202,7 +2267,7 @@ export default function App() {
 
                 {/* Closing Editorial Callout Band — 12th Hackers Playlist */}
                 <ScrollRevealBand>
-                  <section className="relative overflow-hidden bg-q12-surface border border-q12-border q12-card-radius p-8 sm:p-10 lg:p-12 apple-surface">
+                  <section className="relative overflow-hidden bg-q12-surface border border-q12-border q12-card-radius p-6 sm:p-10 apple-surface">
                     <ScrollParallaxBackdrop
                       strength={-1.15}
                       className="apple-ambient-orb pointer-events-none absolute -bottom-24 -right-16 w-72 h-72 rounded-full bg-[radial-gradient(circle,rgba(166,75,51,0.1)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(212,120,94,0.12)_0%,transparent_70%)]"
@@ -2213,40 +2278,38 @@ export default function App() {
                           className="w-6 h-px bg-q12-accent shrink-0"
                           aria-hidden="true"
                         />
-                        <span>Official YouTube Series · PCMB</span>
+                        <span>12th Hackers</span>
                       </div>
 
                       <ScrollHeadlineScrub>
                         <h2
-                          className="mt-4 text-3xl sm:text-4xl font-semibold tracking-tight text-q12-ink leading-[1.1]"
+                          className="mt-3 text-3xl sm:text-4xl font-semibold tracking-tight text-q12-ink leading-[1.1]"
                           style={{textWrap: 'balance'}}
                         >
-                          Ready for{' '}
+                          One-shot{' '}
                           <em className="italic font-medium text-q12-accent">
-                            one-shot
-                          </em>{' '}
-                          revision?
+                            revision.
+                          </em>
                         </h2>
                       </ScrollHeadlineScrub>
 
-                      <p className="mt-4 text-sm sm:text-base text-q12-secondary leading-relaxed">
-                        Stream the official 12th Hackers playlists for Physics, Chemistry,
-                        Biology, and Mathematics with chapter formulas, timestamps, and
-                        completion tracking.
+                      <p className="mt-3 text-sm sm:text-base text-q12-secondary leading-relaxed">
+                        Stream Physics, Chemistry, Biology, and Maths lectures with formulas and
+                        progress tracking.
                       </p>
 
-                      <div className="mt-7">
+                      <div className="mt-6">
                         <motion.button
                           type="button"
                           whileHover={{y: -2, scale: 1.015}}
                           whileTap={{scale: 0.965}}
                           transition={APPLE_SPRING}
                           onClick={() => navigateTo('hackers')}
-                          className="w-full sm:w-auto sm:min-w-[260px] inline-flex items-center justify-between gap-4 px-5 py-3 text-sm font-medium text-q12-btn-ink bg-q12-btn hover:bg-q12-btn-hover q12-control-radius transition-colors whitespace-nowrap"
+                          className="w-full sm:w-auto sm:min-w-[200px] inline-flex items-center justify-between gap-4 px-5 py-3 text-sm font-medium text-q12-btn-ink bg-q12-btn hover:bg-q12-btn-hover q12-control-radius transition-colors whitespace-nowrap"
                         >
                           <span className="inline-flex items-center gap-2">
                             <Play className="w-4 h-4" aria-hidden="true" />
-                            <span>Open 12th Hackers Playlist</span>
+                            <span>Watch Series</span>
                           </span>
                           <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                         </motion.button>
@@ -2271,26 +2334,30 @@ export default function App() {
                   skeleton={<TrackerSkeleton />}
                   delayMs={150}
                 >
-                  <SubjectTrackerSection
-                    selectedSubjectId={trackerSubject}
-                    initialChapterId={trackerDeepLinkChapterId}
-                    onSelectSubject={(subId) => {
-                      setTrackerSubject(subId);
-                      setTrackerDeepLinkChapterId(null);
-                      pushHash(`#tracker/${subId}`);
-                    }}
-                    completedChapters={completedChapters}
-                    chapterTasks={chapterTasks}
-                    onToggleChapter={handleToggleChapter}
-                    onToggleChapterTask={handleToggleChapterTask}
-                    onToggleSubjectStage={handleToggleSubjectStage}
-                    onMarkSubjectComplete={handleMarkSubjectComplete}
-                    onResetSubject={handleResetSubject}
-                    onEnterExamHallForSubject={handleEnterExamForSubject}
-                    onOpenThreeLab={(subId) => openThreeLab(subId)}
-                    onOpenInteractiveLab={handleOpenChapterSimulation}
-                    onOpenSubjectLab={handleOpenSubjectLab}
-                  />
+                  <ChunkErrorBoundary fallbackLabel="Subject Tracker">
+                    <Suspense fallback={<TrackerSkeleton />}>
+                      <SubjectTrackerSection
+                        selectedSubjectId={trackerSubject}
+                        initialChapterId={trackerDeepLinkChapterId}
+                        onSelectSubject={(subId) => {
+                          setTrackerSubject(subId);
+                          setTrackerDeepLinkChapterId(null);
+                          pushHash(`#tracker/${subId}`);
+                        }}
+                        completedChapters={completedChapters}
+                        chapterTasks={chapterTasks}
+                        onToggleChapter={handleToggleChapter}
+                        onToggleChapterTask={handleToggleChapterTask}
+                        onToggleSubjectStage={handleToggleSubjectStage}
+                        onMarkSubjectComplete={handleMarkSubjectComplete}
+                        onResetSubject={handleResetSubject}
+                        onEnterExamHallForSubject={handleEnterExamForSubject}
+                        onOpenThreeLab={(subId) => openThreeLab(subId)}
+                        onOpenInteractiveLab={handleOpenChapterSimulation}
+                        onOpenSubjectLab={handleOpenSubjectLab}
+                      />
+                    </Suspense>
+                  </ChunkErrorBoundary>
                 </SkeletonReveal>
               </motion.div>
             )}
@@ -2308,12 +2375,16 @@ export default function App() {
                   skeleton={<LabHubSkeleton />}
                   delayMs={150}
                 >
-                  <LabHubSection
-                    initialSubjectFilter={labFilter}
-                    onNavigatePath={navigateByLabPath}
-                    onOpenStudyNotes={handleOpenChapterInTracker}
-                    onOpenThreeLab={(sceneId) => openThreeLab(sceneId)}
-                  />
+                  <ChunkErrorBoundary fallbackLabel="Interactive Lab">
+                    <Suspense fallback={<LabHubSkeleton />}>
+                      <LabHubSection
+                        initialSubjectFilter={labFilter}
+                        onNavigatePath={navigateByLabPath}
+                        onOpenStudyNotes={handleOpenChapterInTracker}
+                        onOpenThreeLab={(sceneId) => openThreeLab(sceneId)}
+                      />
+                    </Suspense>
+                  </ChunkErrorBoundary>
                 </SkeletonReveal>
               </motion.div>
             )}
@@ -2331,11 +2402,15 @@ export default function App() {
                   skeleton={<SimulationSkeleton />}
                   delayMs={150}
                 >
-                  <LabWorkbench
-                    spec={activeSimulation}
-                    onNavigatePath={navigateByLabPath}
-                    onOpenStudyNotes={handleOpenChapterInTracker}
-                  />
+                  <ChunkErrorBoundary fallbackLabel="Simulation">
+                    <Suspense fallback={<SimulationSkeleton />}>
+                      <LabWorkbench
+                        spec={activeSimulation}
+                        onNavigatePath={navigateByLabPath}
+                        onOpenStudyNotes={handleOpenChapterInTracker}
+                      />
+                    </Suspense>
+                  </ChunkErrorBoundary>
                 </SkeletonReveal>
               </motion.div>
             )}
@@ -2353,12 +2428,16 @@ export default function App() {
                   skeleton={<ExamHallSkeleton />}
                   delayMs={160}
                 >
-                  <ExamHallSection
-                    initialSubjectId={examTargetSubject}
-                    bestScores={bestScores}
-                    onSaveAttempt={handleSaveExamAttempt}
-                    onOpenChapterInTracker={handleOpenChapterInTracker}
-                  />
+                  <ChunkErrorBoundary fallbackLabel="Examination Hall">
+                    <Suspense fallback={<ExamHallSkeleton />}>
+                      <ExamHallSection
+                        initialSubjectId={examTargetSubject}
+                        bestScores={bestScores}
+                        onSaveAttempt={handleSaveExamAttempt}
+                        onOpenChapterInTracker={handleOpenChapterInTracker}
+                      />
+                    </Suspense>
+                  </ChunkErrorBoundary>
                 </SkeletonReveal>
               </motion.div>
             )}
@@ -2376,12 +2455,16 @@ export default function App() {
                   skeleton={<HackersSkeleton />}
                   delayMs={150}
                 >
-                  <HackersPlaylistSection
-                    watchedLectures={watchedLectures}
-                    chapterTasks={chapterTasks}
-                    onToggleWatched={handleToggleWatched}
-                    onSetChapterLectureDone={handleSetChapterLectureDone}
-                  />
+                  <ChunkErrorBoundary fallbackLabel="12th Hackers">
+                    <Suspense fallback={<HackersSkeleton />}>
+                      <HackersPlaylistSection
+                        watchedLectures={watchedLectures}
+                        chapterTasks={chapterTasks}
+                        onToggleWatched={handleToggleWatched}
+                        onSetChapterLectureDone={handleSetChapterLectureDone}
+                      />
+                    </Suspense>
+                  </ChunkErrorBoundary>
                 </SkeletonReveal>
               </motion.div>
             )}
@@ -2502,52 +2585,82 @@ export default function App() {
           </div>
         </footer>
 
-        <HelpDeskModal
-          isOpen={helpDeskOpen}
-          initialTab={helpDeskTab}
-          onClose={() => setHelpDeskOpen(false)}
-          onNavigateSection={handleHelpDeskNavigate}
-        />
+        {helpDeskOpen && (
+          <ChunkErrorBoundary fallbackLabel="Help Desk">
+            <Suspense fallback={null}>
+              <HelpDeskModal
+                isOpen={helpDeskOpen}
+                initialTab={helpDeskTab}
+                onClose={() => setHelpDeskOpen(false)}
+                onNavigateSection={handleHelpDeskNavigate}
+              />
+            </Suspense>
+          </ChunkErrorBoundary>
+        )}
 
-        <AchievementsModal
-          isOpen={achievementsModalOpen}
-          achievements={evaluatedAchievements}
-          stats={achievementStats}
-          onClose={() => setAchievementsModalOpen(false)}
-          onNavigateTarget={handleAchievementAction}
-          onOpenThreeLab={() => openThreeLab('trophy')}
-        />
+        {achievementsModalOpen && (
+          <ChunkErrorBoundary fallbackLabel="Achievements">
+            <Suspense fallback={null}>
+              <AchievementsModal
+                isOpen={achievementsModalOpen}
+                achievements={evaluatedAchievements}
+                stats={achievementStats}
+                onClose={() => setAchievementsModalOpen(false)}
+                onNavigateTarget={handleAchievementAction}
+                onOpenThreeLab={() => openThreeLab('trophy')}
+              />
+            </Suspense>
+          </ChunkErrorBoundary>
+        )}
 
-        <TermsModal
-          isOpen={termsModalOpen}
-          onClose={() => setTermsModalOpen(false)}
-        />
+        {termsModalOpen && (
+          <ChunkErrorBoundary fallbackLabel="Terms">
+            <Suspense fallback={null}>
+              <TermsModal
+                isOpen={termsModalOpen}
+                onClose={() => setTermsModalOpen(false)}
+              />
+            </Suspense>
+          </ChunkErrorBoundary>
+        )}
 
-        <SettingsModal
-          isOpen={settingsModalOpen}
-          initialTab={settingsTab}
-          initialReleaseInfo={availableUpdate}
-          theme={theme}
-          isMuted={isMuted}
-          workspaceState={currentWorkspaceState}
-          onClose={() => setSettingsModalOpen(false)}
-          onToggleTheme={(nextTheme) => setTheme(nextTheme)}
-          onToggleMute={() => {
-            const nextMuted = toggleSoundMuted();
-            setIsMuted(nextMuted);
-          }}
-          onApplySyncedState={applySyncedWorkspaceState}
-          onResetSubject={handleResetSubject}
-          onResetAllData={handleResetAllLocalData}
-          onOpenThreeLab={(sceneId) => openThreeLab(sceneId)}
-          onOpenTerms={() => setTermsModalOpen(true)}
-        />
+        {settingsModalOpen && (
+          <ChunkErrorBoundary fallbackLabel="Settings">
+            <Suspense fallback={null}>
+              <SettingsModal
+                isOpen={settingsModalOpen}
+                initialTab={settingsTab}
+                initialReleaseInfo={availableUpdate}
+                theme={theme}
+                isMuted={isMuted}
+                workspaceState={currentWorkspaceState}
+                onClose={() => setSettingsModalOpen(false)}
+                onToggleTheme={(nextTheme) => setTheme(nextTheme)}
+                onToggleMute={() => {
+                  const nextMuted = toggleSoundMuted();
+                  setIsMuted(nextMuted);
+                }}
+                onApplySyncedState={applySyncedWorkspaceState}
+                onResetSubject={handleResetSubject}
+                onResetAllData={handleResetAllLocalData}
+                onOpenThreeLab={(sceneId) => openThreeLab(sceneId)}
+                onOpenTerms={() => setTermsModalOpen(true)}
+              />
+            </Suspense>
+          </ChunkErrorBoundary>
+        )}
 
-        <ThreeLabModal
-          isOpen={threeLabOpen}
-          initialScene={threeLabScene}
-          onClose={() => setThreeLabOpen(false)}
-        />
+        {threeLabOpen && (
+          <ChunkErrorBoundary fallbackLabel="3D Models Studio">
+            <Suspense fallback={null}>
+              <ThreeLabModal
+                isOpen={threeLabOpen}
+                initialScene={threeLabScene}
+                onClose={() => setThreeLabOpen(false)}
+              />
+            </Suspense>
+          </ChunkErrorBoundary>
+        )}
 
         <OfflineIndicator />
 

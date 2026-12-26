@@ -24,7 +24,6 @@ import {HardwareArtwork} from './HardwareArtworks';
 import {EmbedPlayerMode, YouTubeSyncPlayer} from './YouTubeSyncPlayer';
 import {
   APPLE_EASE,
-  APPLE_SPRING,
   AnimatedNumber,
   KineticScrambleText,
   LiquidGlassTabs,
@@ -563,25 +562,23 @@ export function HackersPlaylistSection({
           <div>
             <div className="flex items-center gap-3 text-xs font-mono font-medium tracking-[0.12em] uppercase text-q12-accent">
               <span className="w-5 h-px bg-q12-accent shrink-0" aria-hidden="true" />
-              <span>12th Hackers Official YouTube Playlists · Auto-Synced with Lecture Done</span>
+              <span>12th Hackers · YouTube Series</span>
             </div>
             <h1
               id="hackers-heading"
               className="mt-2.5 text-2xl sm:text-3xl font-semibold tracking-tight text-q12-ink"
               style={{fontFamily: 'var(--font-display)'}}
             >
-              <KineticScrambleText text="12th Hackers" accentTail="One-Shot Playlist" intervalMs={11000} />
+              <KineticScrambleText text="12th" accentTail="Hackers." intervalMs={11000} />
             </h1>
-            <p className="mt-2 text-sm sm:text-base text-q12-secondary max-w-[65ch]">
-              Browse every chapter lecture across all four official 12th Hackers
-              YouTube playlists inside Quadra 12. Finishing a lecture in the player
-              automatically marks it watched and updates your Subject Tracker.
+            <p className="mt-1.5 text-sm text-q12-secondary max-w-[60ch]">
+              Chapter playlists synced directly with your Subject Tracker.
             </p>
           </div>
 
           <div className="flex items-center gap-6 pt-4 lg:pt-0 border-t lg:border-t-0 border-q12-border">
             <div>
-              <p className="text-xs text-q12-muted">Playlist Lectures Watched</p>
+              <p className="text-xs text-q12-muted">Watched</p>
               <p className="mt-1 text-2xl font-semibold text-q12-accent font-mono tabular-nums">
                 <AnimatedNumber value={watchedPlaylistVideos} /> / {totalPlaylistVideos}
               </p>
@@ -591,7 +588,7 @@ export function HackersPlaylistSection({
 
         {/* 4 Official Subject Playlist Launchers */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
-          {SUBJECTS.map((subject, idx) => {
+          {SUBJECTS.map((subject) => {
             const subTotal = subject.playlistVideos.length;
             const subDone = subject.playlistVideos.filter((v) =>
               Boolean(chapterTasks[v.chapterId]?.lecture),
@@ -599,18 +596,8 @@ export function HackersPlaylistSection({
             const subPct = subTotal === 0 ? 0 : Math.round((subDone / subTotal) * 100);
 
             return (
-              <motion.div
+              <div
                 key={subject.id}
-                initial={{opacity: 0, y: 18}}
-                whileInView={{opacity: 1, y: 0}}
-                viewport={{once: true, amount: 0.06}}
-                whileHover={{y: -3}}
-                transition={{
-                  duration: 0.4,
-                  delay: idx * 0.05,
-                  ease: APPLE_EASE,
-                  y: APPLE_SPRING,
-                }}
                 className="p-4 q12-card-radius border border-q12-border bg-q12-subtle flex flex-col justify-between gap-4 apple-surface hover:border-q12-accent/60"
               >
                 <div>
@@ -630,7 +617,7 @@ export function HackersPlaylistSection({
                     className="mt-1 text-base font-semibold text-q12-ink"
                     style={{fontFamily: 'var(--font-display)'}}
                   >
-                    12th Hackers {subject.name}
+                    {subject.name}
                   </h2>
                   <div className="mt-2.5 h-1.5 w-full bg-q12-elevated rounded-full overflow-hidden">
                     <motion.div
@@ -667,7 +654,7 @@ export function HackersPlaylistSection({
                     <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                   </a>
                 </div>
-              </motion.div>
+              </div>
             );
           })}
         </div>
@@ -719,7 +706,7 @@ export function HackersPlaylistSection({
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredLectures.map((lecture, idx) => {
+          {filteredLectures.map((lecture) => {
             const subject = getSubjectMeta(lecture.subjectId);
             const episodeChapterDoneCount = lecture.chapterIds.filter((id) =>
               Boolean(chapterTasks[id]?.lecture),
@@ -730,18 +717,8 @@ export function HackersPlaylistSection({
                 episodeChapterDoneCount === lecture.chapterIds.length);
 
             return (
-              <motion.article
+              <article
                 key={lecture.id}
-                initial={{opacity: 0, y: 20}}
-                whileInView={{opacity: 1, y: 0}}
-                viewport={{once: true, amount: 0.06}}
-                whileHover={{y: -4}}
-                transition={{
-                  duration: 0.42,
-                  delay: (idx % 3) * 0.05,
-                  ease: APPLE_EASE,
-                  y: APPLE_SPRING,
-                }}
                 className="group bg-q12-surface border border-q12-border q12-card-radius overflow-hidden flex flex-col justify-between apple-surface hover:border-q12-accent/60"
               >
                 <div>
@@ -795,7 +772,7 @@ export function HackersPlaylistSection({
                     <span>Watch Lecture</span>
                   </motion.button>
                 </div>
-              </motion.article>
+              </article>
             );
           })}
         </div>
@@ -830,7 +807,7 @@ export function HackersPlaylistSection({
                     exit={{opacity: 0}}
                     transition={{duration: 0.16, ease: APPLE_EASE}}
                     onClick={() => setActivePlaylistSubject(null)}
-                    className="fixed inset-0 z-0 bg-q12-overlay backdrop-blur-[3px]"
+                    className="fixed inset-0 z-0 bg-q12-overlay q12-modal-backdrop"
                     aria-hidden="true"
                   />
                   <motion.div
@@ -838,19 +815,19 @@ export function HackersPlaylistSection({
                     animate={{opacity: 1, y: 0, scale: 1}}
                     exit={{opacity: 0, y: 10, scale: 0.98}}
                     transition={{duration: 0.2, ease: APPLE_EASE}}
-                    className="relative z-10 w-full max-w-6xl max-h-[92dvh] flex flex-col bg-q12-surface border border-q12-border q12-card-radius shadow-2xl overflow-hidden will-change-transform"
+                    className="relative z-10 w-full max-w-6xl max-h-[92dvh] flex flex-col bg-q12-surface border border-q12-border q12-card-radius shadow-2xl overflow-hidden"
                     onClick={(e) => e.stopPropagation()}
                   >
                 <div className="flex flex-wrap items-center justify-between gap-4 px-5 sm:px-6 py-4 border-b border-q12-border shrink-0">
                   <div>
                     <p className="text-xs text-q12-muted font-mono tabular-nums">
-                      Official 12th Hackers Series · Code {activePlaylistSubject.code} · {doneInPlaylist}/{videos.length} Watched
+                      Code {activePlaylistSubject.code} · {doneInPlaylist}/{videos.length} Watched
                     </p>
                     <h2
                       id="playlist-player-title"
                       className="text-lg font-semibold text-q12-ink"
                     >
-                      12th Hackers — {activePlaylistSubject.name} Full Playlist
+                      {activePlaylistSubject.name} Playlist
                     </h2>
                   </div>
 
@@ -914,7 +891,7 @@ export function HackersPlaylistSection({
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
                           <p className="text-xs font-mono tabular-nums text-q12-accent">
-                            Lecture {String(safeIdx + 1).padStart(2, '0')} of {videos.length} · Auto-marks Lecture done on finish
+                            Lecture {String(safeIdx + 1).padStart(2, '0')} / {videos.length}
                           </p>
                           <h3 className="mt-0.5 text-base sm:text-lg font-semibold text-q12-ink">
                             {currentVideo?.title}
@@ -1023,9 +1000,9 @@ export function HackersPlaylistSection({
                         </div>
                       )}
 
-                      <div className="px-3.5 py-2.5 q12-control-radius bg-q12-subtle border border-q12-border flex flex-wrap items-center justify-between gap-2.5 text-[11px] text-q12-secondary">
+                      <div className="px-3.5 py-2 q12-control-radius bg-q12-subtle border border-q12-border flex flex-wrap items-center justify-between gap-2 text-[11px] text-q12-secondary">
                         <span>
-                          If the embed spins endlessly, an ad-blocker/browser shield or nested preview frame is blocking YouTube&rsquo;s pre-roll ad check. Try cycling <strong className="text-q12-ink">{embedModeLabel}</strong>, pausing shields/ad-block for this site, or opening in a full tab.
+                          Video stuck loading? Switch <strong className="text-q12-ink">{embedModeLabel}</strong> or open on YouTube.
                         </span>
                         <div className="flex items-center gap-2 shrink-0">
                           {isNestedPreview && standaloneUrl && (
@@ -1170,7 +1147,7 @@ export function HackersPlaylistSection({
                     exit={{opacity: 0}}
                     transition={{duration: 0.16, ease: APPLE_EASE}}
                     onClick={() => setActiveLecture(null)}
-                    className="fixed inset-0 z-0 bg-q12-overlay backdrop-blur-[3px]"
+                    className="fixed inset-0 z-0 bg-q12-overlay q12-modal-backdrop"
                     aria-hidden="true"
                   />
                   <motion.div
@@ -1178,7 +1155,7 @@ export function HackersPlaylistSection({
                     animate={{opacity: 1, y: 0, scale: 1}}
                     exit={{opacity: 0, y: 10, scale: 0.98}}
                     transition={{duration: 0.2, ease: APPLE_EASE}}
-                    className="relative z-10 w-full max-w-4xl max-h-[92dvh] overflow-y-auto overscroll-contain bg-q12-surface border border-q12-border q12-card-radius shadow-2xl will-change-transform"
+                    className="relative z-10 w-full max-w-4xl max-h-[92dvh] overflow-y-auto overscroll-contain bg-q12-surface border border-q12-border q12-card-radius shadow-2xl"
                     onClick={(e) => e.stopPropagation()}
                   >
                 <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 bg-q12-surface px-4 sm:px-6 py-3.5 sm:py-4 border-b border-q12-border">
@@ -1303,8 +1280,7 @@ export function HackersPlaylistSection({
                         Playing:{' '}
                         <span className="font-semibold text-q12-ink">
                           {currentEpVideo.title}
-                        </span>{' '}
-                        · Auto-syncs with Subject Tracker Lecture done
+                        </span>
                       </div>
                       <button
                         type="button"
@@ -1363,9 +1339,9 @@ export function HackersPlaylistSection({
                     </div>
                   )}
 
-                  <div className="px-3.5 py-2.5 q12-control-radius bg-q12-subtle border border-q12-border flex flex-wrap items-center justify-between gap-2.5 text-[11px] text-q12-secondary">
+                  <div className="px-3.5 py-2 q12-control-radius bg-q12-subtle border border-q12-border flex flex-wrap items-center justify-between gap-2 text-[11px] text-q12-secondary">
                     <span>
-                      Embed spinning endlessly? Pause ad-blockers/shields for this site (blocked ads stall embedded YouTube), switch <strong className="text-q12-ink">{embedModeLabel}</strong>, or open in a full browser tab.
+                      Video stuck loading? Switch <strong className="text-q12-ink">{embedModeLabel}</strong> or open on YouTube.
                     </span>
                     {isNestedPreview && standaloneUrl && (
                       <a

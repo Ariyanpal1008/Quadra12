@@ -1,6 +1,3 @@
-import html2canvas from 'html2canvas-pro';
-import {jsPDF} from 'jspdf';
-
 export interface PdfExportOptions {
   filename: string;
   documentTitle?: string;
@@ -263,6 +260,11 @@ export async function exportElementToA4Pdf(
 
     // Clear measureHost and render each A4 page sequentially
     stagingRoot.innerHTML = '';
+
+    const [{default: html2canvas}, {jsPDF}] = await Promise.all([
+      import('html2canvas-pro'),
+      import('jspdf'),
+    ]);
 
     const pdf = new jsPDF({
       orientation: 'portrait',

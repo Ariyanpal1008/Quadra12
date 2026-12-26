@@ -67,8 +67,7 @@ export function ExamResultView({
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-q12-success">
               <ShieldCheck className="w-4 h-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
               <span>
-                Deterministic Evaluation Complete · Profile: {attempt.studentName} · Attempt ID:{' '}
-                {attempt.attemptId}
+                Evaluation Complete · {attempt.studentName} · {attempt.attemptId}
               </span>
             </div>
             <h2 className="text-xl sm:text-2xl font-bold text-q12-ink">
@@ -88,7 +87,7 @@ export function ExamResultView({
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold q12-control-radius border border-q12-border bg-q12-subtle text-q12-ink hover:border-q12-accent transition-colors whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
-              <span>Practice Sheet PDF</span>
+              <span>Practice PDF</span>
             </button>
             <button
               type="button"
@@ -96,7 +95,7 @@ export function ExamResultView({
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold q12-control-radius bg-q12-accent hover:bg-q12-accent-hover text-q12-accent-ink transition-colors whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
-              <span>Marking Scheme PDF</span>
+              <span>Marking Scheme</span>
             </button>
             <button
               type="button"
@@ -104,7 +103,7 @@ export function ExamResultView({
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium q12-control-radius bg-q12-btn hover:bg-q12-btn-hover text-q12-btn-ink transition-colors whitespace-nowrap"
             >
               <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
-              <span>Exam Hall Home</span>
+              <span>Exam Hall</span>
             </button>
           </div>
         </div>
@@ -158,11 +157,10 @@ export function ExamResultView({
         {/* Unconditional Zero-Mark Guarantee Notice */}
         <div className="p-3.5 q12-control-radius border border-q12-success/40 bg-q12-success-soft text-xs text-q12-success flex flex-wrap items-center justify-between gap-2">
           <span>
-            Unconditional Learning Access: Your Practice Sheet snapshot, human Marking Scheme,
-            Practice Sheet PDF, Marking Scheme PDF, Study Sheets, and SVG Diagrams are always unlocked—even at 0 marks.
+            Practice Sheet, teacher-verified Marking Scheme, PDFs, Study Sheets, and Diagrams are unlocked even at 0 marks.
           </span>
           <span className="font-mono font-semibold">
-            Snapshot ID: {attempt.practiceSheet.snapshotId}
+            {attempt.practiceSheet.snapshotId}
           </span>
         </div>
 
@@ -170,18 +168,18 @@ export function ExamResultView({
         <div className="flex flex-wrap gap-2 pt-1">
           {(
             [
-              {id: 'overview', label: 'Chapter & Difficulty Breakdown'},
+              {id: 'overview', label: 'Breakdown'},
               {
                 id: 'solutions',
-                label: `Marking Scheme & Solutions (${attempt.questionResults.length})`,
+                label: `Solutions (${attempt.questionResults.length})`,
               },
               {
                 id: 'practice_sheet',
-                label: `Immutable Practice Sheet (${attempt.practiceSheet.questions.length})`,
+                label: `Practice Sheet (${attempt.practiceSheet.questions.length})`,
               },
               {
                 id: 'study_diagrams',
-                label: `Study Sheets (${relatedChapters.length}) & Diagrams (${validDiagramIds.length})`,
+                label: `Study & Diagrams`,
               },
             ] as const
           ).map((tab) => (
@@ -405,7 +403,7 @@ export function ExamResultView({
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold q12-control-radius bg-q12-accent hover:bg-q12-accent-hover text-q12-accent-ink transition-colors"
             >
               <Download className="w-3.5 h-3.5" strokeWidth={1.5} />
-              <span>Export Practice Sheet PDF</span>
+              <span>Export PDF</span>
             </button>
           </div>
 
@@ -460,7 +458,7 @@ export function ExamResultView({
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-q12-accent hover:underline self-start"
                   >
                     <BookOpen className="w-3.5 h-3.5" strokeWidth={1.5} />
-                    <span>Open Chapter Study Sheets &amp; Tracker</span>
+                    <span>Study Sheets</span>
                     <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                   </button>
                 </div>

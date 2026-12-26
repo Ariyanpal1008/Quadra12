@@ -30,11 +30,11 @@ interface LabHubSectionProps {
 }
 
 const SUBJECT_FILTER_TABS: {id: SubjectId | 'all'; label: string}[] = [
-  {id: 'all', label: 'All 50 Simulations'},
+  {id: 'all', label: 'All (50)'},
   {id: 'physics', label: 'Physics (14)'},
   {id: 'chemistry', label: 'Chemistry (10)'},
   {id: 'biology', label: 'Biology (13)'},
-  {id: 'maths', label: 'Mathematics (13)'},
+  {id: 'maths', label: 'Maths (13)'},
 ];
 
 const SUBJECT_LABELS: Record<SubjectId | 'all', string> = {
@@ -138,38 +138,38 @@ export function LabHubSection({
           <div>
             <div className="flex items-center gap-3 text-xs font-medium tracking-[0.12em] text-q12-accent">
               <span className="w-5 h-px bg-q12-accent shrink-0" aria-hidden="true" />
-              <span>Interactive Science &amp; Mathematics Lab · 50 CBSE NCERT Chapters</span>
+              <span>50 NCERT Simulations</span>
             </div>
             <h1
               id="lab-hub-heading"
               className="mt-2.5 text-2xl sm:text-3xl font-semibold tracking-tight text-q12-ink"
               style={{fontFamily: 'var(--font-display)'}}
             >
-              Quadra 12{' '}
+              Virtual{' '}
               <em className="italic font-medium text-q12-accent">
-                Virtual Lab
+                Lab.
               </em>
             </h1>
-            <p className="mt-2 text-sm sm:text-base text-q12-secondary max-w-[68ch]">
-              Run real-time interactive 3D &amp; analytical simulations across Physics, Chemistry, Biology, and Mathematics — complete with synchronized sliders, manual numeric inputs, live response graphs, repeatable trials, and chapter Study Note integration.
+            <p className="mt-1.5 text-sm text-q12-secondary max-w-[60ch]">
+              Interactive PCMB simulations with sliders, live graphs, and trial logging.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-6 pt-4 lg:pt-0 border-t lg:border-t-0 border-q12-border shrink-0">
             <div>
-              <p className="text-xs text-q12-muted">Labs Explored</p>
+              <p className="text-xs text-q12-muted">Explored</p>
               <p className="mt-1 text-2xl font-mono font-semibold text-q12-ink tabular-nums">
                 {labProgress.experimentsOpened.length}/50
               </p>
             </div>
             <div>
-              <p className="text-xs text-q12-muted">Trials Logged</p>
+              <p className="text-xs text-q12-muted">Trials</p>
               <p className="mt-1 text-2xl font-mono font-semibold text-q12-ink tabular-nums">
                 {totalRepeats}
               </p>
             </div>
             <div>
-              <p className="text-xs text-q12-muted">Quizzes Passed</p>
+              <p className="text-xs text-q12-muted">Quizzes</p>
               <p className="mt-1 text-2xl font-mono font-semibold text-q12-success tabular-nums">
                 {quizzesPassed}
               </p>
@@ -183,7 +183,7 @@ export function LabHubSection({
             <div className="flex-1 p-4 q12-card-radius border border-q12-success/40 bg-q12-success-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="min-w-0">
                 <p className="text-[11px] font-mono uppercase tracking-wider text-q12-success">
-                  Resume Recent Simulation
+                  Resume
                 </p>
                 <p className="mt-0.5 text-sm font-semibold text-q12-ink break-words leading-snug">
                   Ch {lastSim.chapterNumber}: {lastSim.title}
@@ -194,7 +194,7 @@ export function LabHubSection({
                 onClick={(e) => handleLinkClick(e, lastSim.path)}
                 className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-medium q12-control-radius bg-q12-success text-q12-surface hover:opacity-90 whitespace-nowrap shrink-0 touch-manipulation active:scale-[0.98] transition-all"
               >
-                <span>Continue Experiment</span>
+                <span>Continue</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
             </div>
@@ -210,7 +210,7 @@ export function LabHubSection({
             >
               <span className="inline-flex items-center gap-2 text-xs font-semibold text-q12-ink">
                 <Box className="w-4 h-4 text-q12-accent" aria-hidden="true" />
-                <span>Open 3D Models Studio</span>
+                <span>3D Studio</span>
               </span>
               <Sparkles className="w-3.5 h-3.5 text-q12-accent" aria-hidden="true" />
             </button>
@@ -276,7 +276,7 @@ export function LabHubSection({
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-xs font-mono text-q12-accent">
-                      {hub.chapterCount} Virtual Labs
+                      {hub.chapterCount} Labs
                     </p>
                     {isSelected && (
                       <span className="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 q12-control-radius bg-q12-accent text-q12-accent-ink">
@@ -289,7 +289,7 @@ export function LabHubSection({
                   </h2>
                 </div>
                 <span className="inline-flex items-center gap-1.5 text-xs font-medium text-q12-secondary group-hover:text-q12-accent transition-colors">
-                  <span>{isSelected ? 'Jump to Experiments' : 'Explore Hub'}</span>
+                  <span>{isSelected ? 'View Sims' : 'Explore'}</span>
                   <ArrowRight
                     className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5"
                     aria-hidden="true"
@@ -403,7 +403,7 @@ export function LabHubSection({
                           className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium q12-control-radius bg-q12-btn hover:bg-q12-btn-hover text-q12-btn-ink whitespace-nowrap touch-manipulation active:scale-[0.98] transition-all"
                         >
                           <FlaskConical className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Launch Lab</span>
+                          <span>Launch</span>
                         </a>
 
                         <button
@@ -412,7 +412,7 @@ export function LabHubSection({
                           className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium q12-control-radius border border-q12-border bg-q12-subtle text-q12-secondary hover:text-q12-ink whitespace-nowrap touch-manipulation active:scale-[0.98] transition-all"
                         >
                           <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Study Notes</span>
+                          <span>Notes</span>
                         </button>
                       </div>
                     </div>

@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" role="img" aria-label="Quadra 12 v3.5 Dashboard Preview">
+  <defs>
+    <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#1E1B18" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+  <!-- Warm Parchment Canvas -->
+  <rect width="960" height="600" fill="#F5F2EB"/>
+  <!-- Outer Frame -->
+  <rect x="28" y="24" width="904" height="552" rx="22" fill="#FAF8F3" stroke="#DDD6C7" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <!-- Frosted Glass Header -->
+  <path d="M28 46 Q28 24 50 24 L910 24 Q932 24 932 46 L932 84 L28 84 Z" fill="#FAF8F3" fill-opacity="0.9"/>
+  <line x1="28" y1="84" x2="932" y2="84" stroke="#DDD6C7" stroke-width="1"/>
+  <rect x="52" y="40" width="28" height="28" rx="8" fill="#1E1B18"/>
+  <text x="66" y="59" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-weight="700" fill="#FAF8F3">12</text>
+  <text x="90" y="60" font-family="Georgia, serif" font-size="17" font-weight="700" fill="#1E1B18">Quadra 12</text>
+  <!-- Nav Links -->
+  <text x="278" y="59" font-family="system-ui, sans-serif" font-size="12.5" font-weight="600" fill="#A64B33">Dashboard</text>
+  <rect x="278" y="79" width="64" height="2.5" rx="1.25" fill="#A64B33"/>
+  <text x="366" y="59" font-family="system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#575048">Subject Tracker</text>
+  <text x="480" y="59" font-family="system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#575048">Virtual Lab</text>
+  <text x="568" y="59" font-family="system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#575048">Exam Hall</text>
+  <text x="648" y="59" font-family="system-ui, sans-serif" font-size="12.5" font-weight="500" fill="#575048">12th Hackers</text>
+  <!-- Header Action Chips -->
+  <rect x="780" y="41" width="54" height="26" rx="8" fill="#F2EDE2" stroke="#DDD6C7"/>
+  <text x="807" y="58" text-anchor="middle" font-family="monospace" font-size="11" font-weight="600" fill="#575048">v3.5</text>
+  <rect x="844" y="41" width="64" height="26" rx="8" fill="#1E1B18"/>
+  <text x="876" y="58" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#FAF8F3">Menu</text>
+
+  <!-- Hero Section Left -->
+  <line x1="60" y1="128" x2="82" y2="128" stroke="#A64B33" stroke-width="2"/>
+  <text x="92" y="132" font-family="monospace" font-size="10.5" font-weight="600" letter-spacing="1.2" fill="#A64B33">CBSE CLASS 12 PCMB · OFFLINE-FIRST</text>
+  <text x="60" y="182" font-family="Georgia, serif" font-size="38" font-weight="700" fill="#1E1B18">Board mastery,</text>
+  <text x="60" y="226" font-family="Georgia, serif" font-size="38" font-style="italic" font-weight="500" fill="#A64B33">deliberately</text>
+  <text x="278" y="226" font-family="Georgia, serif" font-size="38" font-weight="700" fill="#1E1B18">paced.</text>
+  <text x="60" y="264" font-family="system-ui, sans-serif" font-size="13.5" fill="#575048">50 NCERT chapters, A4 Formula &amp; Derivation Sheets,</text>
+  <text x="60" y="284" font-family="system-ui, sans-serif" font-size="13.5" fill="#575048">2026–27 SQPs, 720 MCQs, Virtual Lab &amp; 12th Hackers.</text>
+  <rect x="60" y="308" width="186" height="40" rx="12" fill="#1E1B18"/>
+  <text x="153" y="333" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#FAF8F3">Open Subject Tracker →</text>
+
+  <!-- 2x2 PCMB Cards Right -->
+  <g transform="translate(500, 114)">
+    <!-- Physics -->
+    <rect x="0" y="0" width="194" height="122" rx="16" fill="#F2EDE2" stroke="#DDD6C7"/>
+    <polygon points="97,24 64,74 130,74" fill="none" stroke="#1E1B18" stroke-width="1.6"/>
+    <line x1="34" y1="56" x2="77" y2="50" stroke="#A64B33" stroke-width="1.6"/>
+    <line x1="77" y1="50" x2="117" y2="56" stroke="#1E1B18" stroke-width="1.4"/>
+    <line x1="117" y1="56" x2="158" y2="66" stroke="#A64B33" stroke-width="1.4"/>
+    <text x="16" y="106" font-family="Georgia, serif" font-size="15" font-weight="700" fill="#1E1B18">Physics</text>
+    <text x="178" y="106" text-anchor="end" font-family="monospace" font-size="12" fill="#686157">01 · 14 Ch</text>
+
+    <!-- Chemistry -->
+    <rect x="208" y="0" width="194" height="122" rx="16" fill="#F2EDE2" stroke="#DDD6C7"/>
+    <rect x="262" y="36" width="86" height="44" rx="4" fill="none" stroke="#1E1B18" stroke-width="1.5"/>
+    <line x1="282" y1="24" x2="282" y2="66" stroke="#A64B33" stroke-width="4"/>
+    <line x1="328" y1="24" x2="328" y2="66" stroke="#1E1B18" stroke-width="4"/>
+    <path d="M282 24 L282 18 L328 18 L328 24" fill="none" stroke="#575048" stroke-width="1.4"/>
+    <circle cx="305" cy="18" r="7" fill="#FAF8F3" stroke="#1E1B18" stroke-width="1.2"/>
+    <text x="305" y="21.5" text-anchor="middle" font-family="monospace" font-size="8" font-weight="700" fill="#1E1B18">V</text>
+    <text x="224" y="106" font-family="Georgia, serif" font-size="15" font-weight="700" fill="#1E1B18">Chemistry</text>
+    <text x="386" y="106" text-anchor="end" font-family="monospace" font-size="12" fill="#686157">02 · 10 Ch</text>
+
+    <!-- Biology -->
+    <rect x="0" y="136" width="194" height="122" rx="16" fill="#F2EDE2" stroke="#DDD6C7"/>
+    <path d="M56 164 C78 152, 116 152, 138 164 C116 176, 78 176, 56 164 M56 184 C78 172, 116 172, 138 184 C116 196, 78 196, 56 184" fill="none" stroke="#3D6B4F" stroke-width="1.8"/>
+    <line x1="78" y1="164" x2="78" y2="184" stroke="#3D6B4F" stroke-width="1.4"/>
+    <line x1="97" y1="160" x2="97" y2="188" stroke="#A64B33" stroke-width="1.4"/>
+    <line x1="116" y1="164" x2="116" y2="184" stroke="#3D6B4F" stroke-width="1.4"/>
+    <text x="16" y="242" font-family="Georgia, serif" font-size="15" font-weight="700" fill="#1E1B18">Biology</text>
+    <text x="178" y="242" text-anchor="end" font-family="monospace" font-size="12" fill="#686157">03 · 13 Ch</text>
+
+    <!-- Maths -->
+    <rect x="208" y="136" width="194" height="122" rx="16" fill="#F2EDE2" stroke="#DDD6C7"/>
+    <line x1="252" y1="202" x2="358" y2="202" stroke="#686157" stroke-width="1"/>
+    <line x1="305" y1="150" x2="305" y2="212" stroke="#686157" stroke-width="1"/>
+    <path d="M254 202 C278 148, 304 148, 326 196 C340 220, 352 178, 360 162" fill="none" stroke="#1E1B18" stroke-width="2"/>
+    <text x="224" y="242" font-family="Georgia, serif" font-size="15" font-weight="700" fill="#1E1B18">Mathematics</text>
+    <text x="386" y="242" text-anchor="end" font-family="monospace" font-size="12" fill="#686157">04 · 13 Ch</text>
+  </g>
+
+  <!-- Split-Flap Countdown Clock Bar -->
+  <rect x="60" y="408" width="842" height="134" rx="18" fill="#1E1B18"/>
+  <text x="90" y="446" font-family="monospace" font-size="11" font-weight="600" letter-spacing="1.4" fill="#D4785E">LIVE SPLIT-FLAP COUNTDOWN · IST</text>
+  <text x="90" y="482" font-family="Georgia, serif" font-size="24" font-weight="700" fill="#FAF8F3">CBSE 2027 Board Exam</text>
+  <text x="90" y="508" font-family="system-ui, sans-serif" font-size="12.5" fill="#CBC3B6">16 Feb – 9 Apr 2027 · Custom date &amp; urgency alerts in Settings</text>
+  <!-- Flap Digits -->
+  <g transform="translate(534, 434)">
+    <rect x="0" y="0" width="76" height="68" rx="10" fill="#2A2520" stroke="#423B33"/>
+    <line x1="0" y1="34" x2="76" y2="34" stroke="#12100E" stroke-width="2"/>
+    <text x="38" y="46" text-anchor="middle" font-family="monospace" font-size="32" font-weight="700" fill="#FAF8F3">52</text>
+    <text x="38" y="84" text-anchor="middle" font-family="monospace" font-size="10" fill="#CBC3B6">DAYS</text>
+
+    <rect x="88" y="0" width="76" height="68" rx="10" fill="#2A2520" stroke="#423B33"/>
+    <line x1="88" y1="34" x2="164" y2="34" stroke="#12100E" stroke-width="2"/>
+    <text x="126" y="46" text-anchor="middle" font-family="monospace" font-size="32" font-weight="700" fill="#FAF8F3">14</text>
+    <text x="126" y="84" text-anchor="middle" font-family="monospace" font-size="10" fill="#CBC3B6">HRS</text>
+
+    <rect x="176" y="0" width="76" height="68" rx="10" fill="#2A2520" stroke="#423B33"/>
+    <line x1="176" y1="34" x2="252" y2="34" stroke="#12100E" stroke-width="2"/>
+    <text x="214" y="46" text-anchor="middle" font-family="monospace" font-size="32" font-weight="700" fill="#FAF8F3">26</text>
+    <text x="214" y="84" text-anchor="middle" font-family="monospace" font-size="10" fill="#CBC3B6">MIN</text>
+
+    <rect x="264" y="0" width="76" height="68" rx="10" fill="#3B211A" stroke="#D4785E" stroke-opacity="0.6"/>
+    <line x1="264" y1="34" x2="340" y2="34" stroke="#1C0E0A" stroke-width="2"/>
+    <text x="302" y="46" text-anchor="middle" font-family="monospace" font-size="32" font-weight="700" fill="#FAF8F3">09</text>
+    <text x="302" y="84" text-anchor="middle" font-family="monospace" font-size="10" fill="#D4785E">SEC</text>
+  </g>
+</svg>

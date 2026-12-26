@@ -239,7 +239,7 @@ export function InteractiveTourTab({onJumpToSection}: InteractiveTourTabProps) {
       <div
         role="tablist"
         aria-label="Interactive walkthrough steps"
-        className="flex flex-wrap items-center gap-1.5 p-1.5 q12-card-radius border border-q12-border bg-q12-subtle"
+        className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 p-1.5 overflow-x-auto no-scrollbar max-w-full min-w-0 q12-card-radius border border-q12-border bg-q12-subtle"
       >
         {TOUR_STEPS.map((step, idx) => {
           const isCurrent = idx === stepIdx;

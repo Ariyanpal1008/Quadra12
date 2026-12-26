@@ -30,7 +30,7 @@ export function TermsModal({isOpen, onClose}: TermsModalProps) {
             exit={{opacity: 0}}
             transition={{duration: 0.2}}
             onClick={onClose}
-            className="fixed inset-0 bg-black/65 backdrop-blur-sm"
+            className="fixed inset-0 bg-q12-overlay q12-modal-backdrop"
             aria-hidden="true"
           />
 
@@ -56,10 +56,10 @@ export function TermsModal({isOpen, onClose}: TermsModalProps) {
                     className="text-base sm:text-lg font-bold text-q12-ink"
                     style={{fontFamily: 'var(--font-display)'}}
                   >
-                    Terms &amp; Conditions (Copyright, Privacy &amp; Self-Assessment)
+                    Terms &amp; Privacy
                   </h2>
                   <p className="text-xs text-q12-muted">
-                    Quadra 12 · Class 12 CBSE PCMB Study Workspace
+                    Quadra 12 · Class 12 PCMB
                   </p>
                 </div>
               </div>
@@ -81,38 +81,38 @@ export function TermsModal({isOpen, onClose}: TermsModalProps) {
                 delayMs={125}
                 className="space-y-6"
               >
-              <div className="p-4 sm:p-5 q12-card-radius border border-q12-border bg-q12-subtle space-y-2">
+              <div className="p-4 sm:p-5 q12-card-radius border border-q12-border bg-q12-subtle space-y-1.5">
                 <p className="font-semibold text-q12-ink">
-                  Official Terms of Use, Local Privacy Policy &amp; Copyright Notice
+                  Terms of Use, Privacy &amp; Copyright
                 </p>
                 <p>
-                  Please review our terms of use, fair use guidelines, offline-first browser storage architecture, and deterministic examination disclaimers governing Quadra 12.
+                  Short and plain: how Quadra 12 handles your study data, practice papers, and offline PDFs.
                 </p>
               </div>
 
               <ol className="space-y-4 list-decimal pl-5">
                 <li>
-                  <strong className="text-q12-ink">Personal Educational Self-Assessment &amp; Non-Commercial Use:</strong> Quadra 12 is a 100% free ($0), non-commercial educational study workspace designed for Class 12 CBSE PCMB students. All 50 Interactive Virtual Lab simulations, 720 verified OMR questions, four NCERT Subject Study Libraries, visual SVG diagrams and graphs, teacher-verified marking schemes, downloadable A4 Practice Sheet &amp; Marking Scheme PDFs, and local OMR grading are provided strictly for personal educational self-assessment and not for commercial resale, scraping, or redistribution.
+                  <strong className="text-q12-ink">Free for Personal Study:</strong> Quadra 12 is completely free and built for personal Class 12 CBSE PCMB revision. The 50 Virtual Lab simulations, 720 practice MCQs, 2026–27 SQP Archive, Study Libraries, diagrams, teacher-verified marking schemes, and printable A4 PDFs are meant for learning—not resale or commercial scraping.
                 </li>
                 <li>
-                  <strong className="text-q12-ink">Teacher-Verified Papers, Idealized Models &amp; Intellectual Property:</strong> All active Examination Hall Main Sheets, marking schemes, chapter study sheets, interactive simulation models (idealized pedagogical NCERT approximations for offline classroom learning), and embedded vector SVG diagrams are independently authored, copyright-safe educational material created for Quadra 12. Embedded 12th Hackers YouTube lecture playlists belong to their respective educators and creators; Quadra 12 organizes them strictly for student revision convenience.
+                  <strong className="text-q12-ink">Content &amp; Credits:</strong> Active Examination Hall papers, marking schemes, study sheets, simulations, and vector diagrams are created independently for Quadra 12. 12th Hackers YouTube playlists belong to their respective educators and are embedded purely for convenient revision.
                 </li>
                 <li>
-                  <strong className="text-q12-ink">Offline-First Local Storage &amp; Student Profile Isolation:</strong> To protect privacy and work 100% offline:
+                  <strong className="text-q12-ink">Your Data Stays on Your Device:</strong> Quadra 12 works offline without requiring an account:
                   <ul className="mt-1.5 list-disc pl-5 space-y-1 text-xs">
-                    <li>Your chapter progress, countdown preferences, multi-student profiles, OMR attempt history, immutable Practice Sheet snapshots, and Practice Mode accuracy stay locally inside your browser&apos;s <code className="font-mono">localStorage</code> (no exam answers are sent to any external grading server).</li>
-                    <li>If you export a <strong className="text-q12-ink">Practice Sheet PDF</strong> or <strong className="text-q12-ink">Marking Scheme PDF</strong>, generation runs entirely locally on your device (saving directly to <code className="font-mono">Downloads/Quadra12/</code> on Android).</li>
-                    <li>Optional account-less Cloud Sync (<code className="font-mono">syncSessions</code>) transfers study progress only when you explicitly pair via your 6-digit sync code or QR code.</li>
+                    <li>Chapter progress, countdown settings, student profiles, OMR history, and practice accuracy live in your browser&apos;s <code className="font-mono">localStorage</code>.</li>
+                    <li>Exported A4 study sheets, Practice Sheet PDFs, and Marking Scheme PDFs generate offline (saved to <code className="font-mono">Downloads/Quadra12/</code> on Android).</li>
+                    <li>Optional 6-digit Cloud Sync (<code className="font-mono">syncSessions</code>) uploads your snapshot only when you push or pair a code.</li>
                   </ul>
                 </li>
                 <li>
-                  <strong className="text-q12-ink">Deterministic OMR Scoring &amp; Unconditional Resource Access:</strong> Examination Hall evaluations run 100% deterministically inside your browser against pre-approved, human-verified Marking Schemes (+4/-1 or +1/0 rules). Even if an attempt scores 0 marks (or negative net marks), your immutable Practice Sheet, Marking Scheme, Study Sheets, Diagrams, and A4 PDF downloads remain completely unlocked.
+                  <strong className="text-q12-ink">Local Grading &amp; Full Access:</strong> OMR papers are scored locally against teacher-verified marking schemes (+4/−1 or +1/0). Even if you score 0 or submit blank, your Practice Sheet, Marking Scheme, Study Library links, and PDF downloads stay open.
                 </li>
                 <li>
-                  <strong className="text-q12-ink">Copyright Claims &amp; Takedown Procedure:</strong> We respect intellectual property rights. If you believe any content or link on Quadra 12 infringes your copyright or if you wish to request a correction, please email <span className="font-mono text-q12-ink">ariyanpal090@gmail.com</span> with: (a) identification of the copyrighted work, (b) the exact section on Quadra 12, and (c) your contact details. Valid inquiries are addressed promptly.
+                  <strong className="text-q12-ink">Corrections &amp; Copyright Requests:</strong> Spotted an issue or want a link removed? Email <span className="font-mono text-q12-ink">ariyanpal090@gmail.com</span> with the section name and details, and it will be addressed promptly.
                 </li>
                 <li>
-                  <strong className="text-q12-ink">Disclaimer of Warranties &amp; Limitation of Liability:</strong> Study schedules, countdown timers, practice OMR scores, and answer keys are provided &ldquo;as is&rdquo; strictly for personal self-assessment and do not constitute official CBSE board marks. Students should always verify official circulars and examination schedules on <span className="font-mono">cbse.gov.in</span>.
+                  <strong className="text-q12-ink">Disclaimer:</strong> Timers, mock scores, and answer keys are for self-assessment only and are not official CBSE marks. Always confirm official dates and circulars on <span className="font-mono">cbse.gov.in</span>.
                 </li>
               </ol>
 
@@ -134,7 +134,7 @@ export function TermsModal({isOpen, onClose}: TermsModalProps) {
                 onClick={onClose}
                 className="px-4 py-2 text-xs font-semibold q12-control-radius bg-q12-btn hover:bg-q12-btn-hover text-q12-btn-ink transition-colors"
               >
-                Got it, Close Terms
+                Close
               </button>
             </div>
           </motion.div>

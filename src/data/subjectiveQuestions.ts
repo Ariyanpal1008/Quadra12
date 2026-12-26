@@ -1,5 +1,6 @@
 import type {BoardFrequencyMeta, SubjectId} from './pcmbData';
 import {QUESTION_DIAGRAM_SVGS} from './diagramSvgs';
+import {SQP_V35_QUESTION_ENHANCEMENTS} from './sqpV35Enhancements';
 
 export type SubjectiveQuestionType =
   | 'short'
@@ -21,10 +22,12 @@ export interface SubjectiveExamQuestion {
   caseContext?: string;
   diagramId?: string;
   questionDiagramSvg?: string;
+  orDiagramId?: string;
+  orQuestionDiagramSvg?: string;
   boardFrequency: BoardFrequencyMeta;
 }
 
-export const SUBJECTIVE_QUESTIONS: SubjectiveExamQuestion[] = [
+const BASE_SUBJECTIVE_QUESTIONS: SubjectiveExamQuestion[] = [
   // =========================================================================
   // PHYSICS (042) — Sections B to E (Q17 – Q33, Total 54 Marks)
   // =========================================================================
@@ -1259,3 +1262,16 @@ export const SUBJECTIVE_QUESTIONS: SubjectiveExamQuestion[] = [
     },
   },
 ];
+
+export const SUBJECTIVE_QUESTIONS: SubjectiveExamQuestion[] = BASE_SUBJECTIVE_QUESTIONS.map(
+  (q) => {
+    const patch = SQP_V35_QUESTION_ENHANCEMENTS[q.id];
+    if (!patch) return q;
+    return {
+      ...q,
+      ...(patch.orPrompt ? {orPrompt: patch.orPrompt} : {}),
+      ...(patch.diagramId ? {diagramId: patch.diagramId} : {}),
+      ...(patch.orDiagramId ? {orDiagramId: patch.orDiagramId} : {}),
+    };
+  },
+);

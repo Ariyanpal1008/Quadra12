@@ -168,14 +168,14 @@ const GUIDE_SECTIONS: {
   {
     id: 'hackers',
     title: '12th Hackers',
-    tagline: 'All 50 Official One-Shot Lectures Synced to Tracker',
+    tagline: 'All 50 Chapter Lectures Synced to Tracker',
     description:
-      'Browse and watch every chapter lecture from all four 12th Hackers YouTube playlists, auto-synced with the Lecture done box in Subject Tracker.',
+      'Watch every chapter lecture from all four 12th Hackers YouTube playlists, auto-synced with the Lecture checkbox in Subject Tracker.',
     howToUse: [
-      'Click Watch Playlist on any subject card to open the full 10–14 lecture playlist queue beside the player.',
-      'Or click Watch Lecture on any unit card to inspect High-Yield Board Topics, formulas, and switch chapter videos.',
-      'Tap the Full Screen button at the bottom-right corner of any lecture player to automatically lock mobile full-screen into Landscape view.',
-      'If embedded video stalls in your browser, cycle Player: Standard / Pure Embed / No-Cookie, open Quadra 12 in a full tab, or click Open on YouTube and tap Mark Done & Next when you return.',
+      'Click Watch Playlist on any subject card to open the full lecture queue beside the player.',
+      'Or click Watch Lecture on any unit card to view key board topics, formulas, and switch videos.',
+      'Tap Full Screen at the bottom-right corner of the player to rotate mobile video into landscape.',
+      'If an embed stalls, switch Player mode (Standard / Pure Embed / No-Cookie) or open the video on YouTube and tap Mark Done & Next when you return.',
     ],
     icon: PlaySquare,
   },
@@ -443,7 +443,7 @@ export function HelpDeskModal({
           animate={{opacity: 1}}
           exit={{opacity: 0}}
           transition={{duration: 0.18}}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-q12-overlay backdrop-blur-xs p-3 sm:p-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-q12-overlay q12-modal-backdrop p-3 sm:p-6"
           onClick={onClose}
           role="dialog"
           aria-modal="true"
@@ -461,14 +461,14 @@ export function HelpDeskModal({
             <div className="px-5 sm:px-7 py-4 border-b border-q12-border bg-q12-subtle flex flex-wrap items-center justify-between gap-4 shrink-0">
               <div>
                 <p className="text-xs font-mono font-semibold tracking-[0.1em] uppercase text-q12-accent">
-                  Quadra 12 Support · Creator: AriYan Pal (Keśava Dāsa)
+                  Quadra 12 Support
                 </p>
                 <h2
                   id="helpdesk-modal-title"
                   className="mt-0.5 text-lg sm:text-xl font-bold text-q12-ink"
                   style={{fontFamily: 'var(--font-display)'}}
                 >
-                  Website Help Desk &amp; Change Requests
+                  Help Desk
                 </h2>
               </div>
 
@@ -502,11 +502,11 @@ export function HelpDeskModal({
             </div>
 
             {/* Sub-Navigation Tabs with Gliding Spring Pill */}
-            <div className="px-5 sm:px-7 py-2.5 border-b border-q12-border bg-q12-surface flex flex-wrap items-center gap-2 shrink-0">
+            <div className="px-4 sm:px-7 py-2.5 border-b border-q12-border bg-q12-surface flex flex-nowrap sm:flex-wrap items-center gap-2 overflow-x-auto no-scrollbar max-w-full min-w-0 shrink-0">
               <button
                 type="button"
                 onClick={() => setActiveTab('guide')}
-                className={`relative inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold q12-control-radius border transition-colors ${
+                className={`relative box-border overflow-hidden inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold q12-control-radius border transition-colors whitespace-nowrap shrink-0 ${
                   activeTab === 'guide'
                     ? 'text-q12-accent-ink border-transparent'
                     : 'bg-q12-subtle text-q12-secondary border-q12-border hover:text-q12-ink'
@@ -519,14 +519,14 @@ export function HelpDeskModal({
                     className="absolute inset-0 q12-control-radius bg-q12-accent"
                   />
                 )}
-                <HelpCircle className="relative z-10 w-3.5 h-3.5" aria-hidden="true" />
-                <span className="relative z-10">Help Desk</span>
+                <HelpCircle className="relative z-10 w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span className="relative z-10">Guide</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setActiveTab('tour')}
-                className={`relative inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold q12-control-radius border transition-colors whitespace-nowrap shrink-0 ${
+                className={`relative box-border overflow-hidden inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold q12-control-radius border transition-colors whitespace-nowrap shrink-0 ${
                   activeTab === 'tour'
                     ? 'text-q12-accent-ink border-transparent'
                     : 'bg-q12-subtle text-q12-secondary border-q12-border hover:text-q12-ink'
@@ -539,14 +539,14 @@ export function HelpDeskModal({
                     className="absolute inset-0 q12-control-radius bg-q12-accent"
                   />
                 )}
-                <Compass className="relative z-10 w-3.5 h-3.5" aria-hidden="true" />
-                <span className="relative z-10">Interactive Tour</span>
+                <Compass className="relative z-10 w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span className="relative z-10">Tour</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setActiveTab('about')}
-                className={`relative inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold q12-control-radius border transition-colors ${
+                className={`relative box-border overflow-hidden inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold q12-control-radius border transition-colors whitespace-nowrap shrink-0 ${
                   activeTab === 'about'
                     ? 'text-q12-accent-ink border-transparent'
                     : 'bg-q12-subtle text-q12-secondary border-q12-border hover:text-q12-ink'
@@ -559,14 +559,14 @@ export function HelpDeskModal({
                     className="absolute inset-0 q12-control-radius bg-q12-accent"
                   />
                 )}
-                <ShieldCheck className="relative z-10 w-3.5 h-3.5" aria-hidden="true" />
-                <span className="relative z-10">Creator &amp; Disclaimers</span>
+                <ShieldCheck className="relative z-10 w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span className="relative z-10">About</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setActiveTab('suggest')}
-                className={`relative inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold q12-control-radius border transition-colors ${
+                className={`relative box-border overflow-hidden inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold q12-control-radius border transition-colors whitespace-nowrap shrink-0 ${
                   activeTab === 'suggest'
                     ? 'text-q12-accent-ink border-transparent'
                     : 'bg-q12-subtle text-q12-secondary border-q12-border hover:text-q12-ink'
@@ -579,15 +579,15 @@ export function HelpDeskModal({
                     className="absolute inset-0 q12-control-radius bg-q12-accent"
                   />
                 )}
-                <MessageSquarePlus className="relative z-10 w-3.5 h-3.5" aria-hidden="true" />
-                <span className="relative z-10">Suggest Addition / Change</span>
+                <MessageSquarePlus className="relative z-10 w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span className="relative z-10">Suggest</span>
               </button>
 
               {isCreatorAdmin && (
                 <button
                   type="button"
                   onClick={() => setActiveTab('inbox')}
-                  className={`relative inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold q12-control-radius border transition-colors ${
+                  className={`relative box-border overflow-hidden inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold q12-control-radius border transition-colors whitespace-nowrap shrink-0 ${
                     activeTab === 'inbox'
                       ? 'text-q12-accent-ink border-transparent'
                       : 'bg-q12-accent-soft text-q12-accent border-q12-accent/35'
@@ -600,7 +600,7 @@ export function HelpDeskModal({
                       className="absolute inset-0 q12-control-radius bg-q12-accent"
                     />
                   )}
-                  <Inbox className="relative z-10 w-3.5 h-3.5" aria-hidden="true" />
+                  <Inbox className="relative z-10 w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span className="relative z-10">
                     Creator Inbox ({newInboxCount} new · {allRequests.length} total)
                   </span>
@@ -621,10 +621,10 @@ export function HelpDeskModal({
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:p-5 q12-card-radius bg-q12-subtle border border-q12-border">
                     <div>
                       <h3 className="text-sm font-bold text-q12-ink">
-                        How Quadra 12 Works
+                        Quick Guide
                       </h3>
                       <p className="mt-1 text-xs text-q12-secondary leading-relaxed">
-                        Every tab in the top navigation covers one part of your Class 12 CBSE PCMB preparation. All study checkboxes, exam best scores, and theme settings save automatically in your browser. You can also install Quadra 12 as a free <strong>Offline PWA App</strong> or download the free <strong>Android .apk</strong> in <strong>Settings → About</strong>.
+                        Progress saves automatically on your device. Install offline or get the Android APK in <strong>Settings → About</strong>.
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -634,7 +634,7 @@ export function HelpDeskModal({
                         className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold q12-control-radius border border-q12-border bg-q12-surface text-q12-ink hover:border-q12-accent whitespace-nowrap shrink-0 transition-colors"
                       >
                         <Compass className="w-3.5 h-3.5 text-q12-accent" aria-hidden="true" />
-                        <span>Interactive Tour</span>
+                        <span>Tour</span>
                       </button>
                       <button
                         type="button"
@@ -642,7 +642,7 @@ export function HelpDeskModal({
                         className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold q12-control-radius bg-q12-accent hover:bg-q12-accent-hover text-q12-accent-ink whitespace-nowrap shrink-0 transition-colors"
                       >
                         <MessageSquarePlus className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Suggest a Change</span>
+                        <span>Suggest</span>
                       </button>
                     </div>
                   </div>
@@ -699,7 +699,7 @@ export function HelpDeskModal({
                             }}
                             className="self-start px-3.5 py-2 text-xs font-semibold q12-control-radius border border-q12-border bg-q12-surface text-q12-ink hover:border-q12-accent transition-colors"
                           >
-                            Open {sec.title} Tab
+                            Open {sec.title}
                           </button>
                         </div>
                       );
@@ -1143,25 +1143,25 @@ export function HelpDeskModal({
                       <li className="flex items-start gap-2.5">
                         <span className="text-q12-accent font-bold" aria-hidden="true">–</span>
                         <span>
-                          <strong className="text-q12-ink">Independent Student Initiative:</strong> Quadra 12 is an educational study tracker and self-practice tool. Always verify official CBSE circulars, exam schedules, and syllabus updates on <span className="font-mono">cbse.gov.in</span>.
+                          <strong className="text-q12-ink">Independent Student Project:</strong> Quadra 12 is built for self-study and practice, not affiliated with CBSE. Check <span className="font-mono">cbse.gov.in</span> for official circulars, exam dates, and syllabus notices.
                         </span>
                       </li>
                       <li className="flex items-start gap-2.5">
                         <span className="text-q12-accent font-bold" aria-hidden="true">–</span>
                         <span>
-                          <strong className="text-q12-ink">Independently Authored Practice Material:</strong> All Class 12 PCMB mock papers, questions, and step-by-step marking schemes on Quadra 12 are independently authored, copyright-safe original materials (including bespoke visual SVG diagrams/graphs and unique numerical values) strictly for personal educational self-assessment. 12th Hackers YouTube lecture playlists belong to their respective educators and creators.
+                          <strong className="text-q12-ink">Original Practice Material:</strong> Mock papers, SQP-style sets, SVGs, and step-by-step marking schemes are authored independently for personal study. 12th Hackers YouTube playlists belong to their respective educators.
                         </span>
                       </li>
                       <li className="flex items-start gap-2.5">
                         <span className="text-q12-accent font-bold" aria-hidden="true">–</span>
                         <span>
-                          <strong className="text-q12-ink">Privacy, Offline Storage &amp; Local A4 PDFs:</strong> All OMR attempts, immutable Practice Sheet snapshots, student profiles, and study statuses stay locally on your device (<code className="font-mono">localStorage</code>) unless you explicitly enable optional 6-digit Cloud Sync. Every Practice Sheet PDF and Marking Scheme PDF is generated offline on your device via <code className="font-mono">jsPDF</code> with zero third-party AI calls.
+                          <strong className="text-q12-ink">Local Privacy &amp; Offline PDFs:</strong> Progress, student profiles, and exam history stay on your device (<code className="font-mono">localStorage</code>) unless you turn on optional 6-digit Cloud Sync. All A4 study sheets and exam PDFs render offline on your device.
                         </span>
                       </li>
                       <li className="flex items-start gap-2.5">
                         <span className="text-q12-accent font-bold" aria-hidden="true">–</span>
                         <span>
-                          <strong className="text-q12-ink">Deterministic OMR, Simulations &amp; Governance Disclaimer:</strong> Quadra 12 runs deterministic client-side simulations (idealized NCERT conceptual models) and pre-verified OMR marking schemes locally with zero third-party AI calls. Submitted results never restrict access to Practice Sheets, Marking Schemes, Study Libraries, or PDFs regardless of score.
+                          <strong className="text-q12-ink">Scoring &amp; Open Access:</strong> OMR grading runs locally against teacher-verified marking schemes—no AI decides your marks. Whatever you score, your Practice Sheet, Marking Scheme, Study Libraries, and PDFs stay unlocked.
                         </span>
                       </li>
                     </ul>

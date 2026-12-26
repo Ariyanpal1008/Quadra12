@@ -12,6 +12,11 @@ export interface MarkingSchemeEntry {
   finalAnswerValue?: string;
   diagramSvg?: string;
   examinerCheckpoints: string[];
+  orModelAnswer?: string;
+  orStepMarks?: StepMarkSplit[];
+  orFinalAnswerValue?: string;
+  orDiagramSvg?: string;
+  orExaminerCheckpoints?: string[];
 }
 
 export type SubjectMarkingSchemeMap = Record<string, MarkingSchemeEntry>;

@@ -149,17 +149,17 @@ export function ExamPdfModal({
       : 'Marking-Scheme';
 
   const modalTitleText = isV3Mode
-    ? `${subject.name} (Code ${subject.code}) — ${
-        effectiveMode === 'question_paper' ? 'Practice Sheet PDF' : 'Official Marking Scheme PDF'
+    ? `${subject.name} (${subject.code}) — ${
+        effectiveMode === 'question_paper' ? 'Practice Sheet' : 'Marking Scheme'
       }`
-    : `${subject.name} (Code ${subject.code}) — ${
-        effectiveMode === 'question_paper' ? 'Archive SQP PDF' : 'Archive Marking Scheme PDF'
+    : `${subject.name} (${subject.code}) — ${
+        effectiveMode === 'question_paper' ? 'SQP Paper' : 'Marking Scheme'
       }`;
 
   const modalContent = (
     <div
       id="exam-pdf-modal-portal"
-      className="fixed inset-0 z-50 overflow-y-auto bg-q12-overlay backdrop-blur-xs flex flex-col items-center justify-start p-3 sm:p-6 print:p-0 print:bg-white print:static print:inset-auto"
+      className="fixed inset-0 z-50 overflow-y-auto bg-q12-overlay q12-modal-backdrop flex flex-col items-center justify-start p-3 sm:p-6 print:p-0 print:bg-white print:static print:inset-auto print:backdrop-blur-none"
       role="dialog"
       aria-modal="true"
       aria-labelledby="exam-pdf-modal-title"
@@ -257,12 +257,12 @@ export function ExamPdfModal({
             {isExportingPdf ? (
               <>
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span>Generating PDF...</span>
+                <span>Saving...</span>
               </>
             ) : (
               <>
                 <Download className="w-3.5 h-3.5" />
-                <span>Print / Save PDF</span>
+                <span>Download PDF</span>
               </>
             )}
           </button>
@@ -397,7 +397,7 @@ export function ExamPdfModal({
             <div className="space-y-6">
               <div data-pdf-block className="text-center space-y-1 py-2 border-b-2 border-black pb-3">
                 <p className="text-[11px] font-sans uppercase tracking-widest text-gray-600">
-                  Quadra 12 · Human-Verified Official Marking Scheme
+                  Quadra 12 · Teacher-Verified Official Marking Scheme
                 </p>
                 <h1 className="text-lg sm:text-xl font-bold tracking-wide uppercase font-serif">
                   {activeV3Scheme?.title ?? `${activeV3Paper?.title ?? subject.name} — Marking Scheme`}
@@ -493,8 +493,8 @@ export function ExamPdfModal({
           <div className="space-y-6">
             <div data-pdf-block className="flex justify-between items-start text-[11px] font-sans pb-3 border-b-2 border-black">
               <div>
-                <p className="font-semibold">Series: Q12-2027 (Archive)</p>
-                <p className="text-[10px] text-gray-700">Set No. 1 · View-Only SQP Edition</p>
+                <p className="font-semibold">Series: Q12-2027 (v3.5)</p>
+                <p className="text-[10px] text-gray-700">Set No. 1 · CBSE-Identical SQP Edition</p>
               </div>
               <div className="text-center font-bold">
                 <span className="px-2 py-0.5 border border-black rounded text-xs">
@@ -512,7 +512,7 @@ export function ExamPdfModal({
                 Central Board of Secondary Education
               </h1>
               <p className="text-xs uppercase tracking-wider font-semibold text-gray-800">
-                Senior School Certificate Examination 2026–27 (Archive SQP)
+                Senior School Certificate Examination 2026–27 (SQP Archive)
               </p>
               <h2 className="text-base sm:text-lg font-bold uppercase underline underline-offset-4 pt-1">
                 {subject.name} (Theory)
@@ -616,14 +616,29 @@ export function ExamPdfModal({
                               <p className="text-[13px] leading-relaxed text-black font-serif whitespace-pre-line">
                                 {q.prompt}
                               </p>
-                              {q.orPrompt && (
-                                <p className="text-[12.5px] italic leading-relaxed text-black font-serif whitespace-pre-line">
-                                  OR: {q.orPrompt}
-                                </p>
-                              )}
                               {(q.diagramId || q.questionDiagramSvg) && (
                                 <div className="py-1 exam-pdf-diagram-wrap">
                                   <ExamDiagram diagramId={q.diagramId} svg={q.questionDiagramSvg} />
+                                </div>
+                              )}
+                              {q.orPrompt && (
+                                <div className="space-y-1.5 pt-1">
+                                  <div className="flex items-center gap-3 text-[11px] font-sans font-bold tracking-widest text-black">
+                                    <span className="h-px flex-1 bg-gray-400" />
+                                    <span>OR</span>
+                                    <span className="h-px flex-1 bg-gray-400" />
+                                  </div>
+                                  <p className="text-[12.5px] leading-relaxed text-black font-serif whitespace-pre-line">
+                                    {q.orPrompt}
+                                  </p>
+                                  {(q.orDiagramId || q.orQuestionDiagramSvg) && (
+                                    <div className="py-1 exam-pdf-diagram-wrap">
+                                      <ExamDiagram
+                                        diagramId={q.orDiagramId}
+                                        svg={q.orQuestionDiagramSvg}
+                                      />
+                                    </div>
+                                  )}
                                 </div>
                               )}
                             </div>
@@ -722,13 +737,65 @@ export function ExamPdfModal({
                                 <span className="font-bold text-gray-800">[{q.marks} Marks]</span>
                               </div>
                               {schemeEntry && (
-                                <div className="space-y-1.5">
-                                  <p className="font-serif text-[12px] text-black whitespace-pre-line">
-                                    {schemeEntry.exactModelAnswer}
-                                  </p>
-                                  {schemeEntry.diagramSvg && (
-                                    <div className="pt-1 exam-pdf-diagram-wrap">
-                                      <ExamDiagram svg={schemeEntry.diagramSvg} />
+                                <div className="space-y-2.5">
+                                  <div className="space-y-1.5">
+                                    {q.orPrompt && (
+                                      <p className="font-bold text-[11.5px] uppercase tracking-wide text-black">
+                                        Option (a) — Step Marks &amp; Model Answer
+                                      </p>
+                                    )}
+                                    {schemeEntry.stepMarks.length > 0 && (
+                                      <ul className="list-disc list-inside text-[11.5px] text-gray-900 space-y-0.5">
+                                        {schemeEntry.stepMarks.map((st, sIdx) => (
+                                          <li key={sIdx}>
+                                            {st.label} <strong>[+{st.marks}m]</strong>
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    )}
+                                    <p className="font-serif text-[12px] text-black whitespace-pre-line">
+                                      {schemeEntry.exactModelAnswer}
+                                    </p>
+                                    {schemeEntry.finalAnswerValue && (
+                                      <p className="font-mono text-[11.5px] font-bold text-black">
+                                        Final Answer: {schemeEntry.finalAnswerValue}
+                                      </p>
+                                    )}
+                                    {schemeEntry.diagramSvg && (
+                                      <div className="pt-1 exam-pdf-diagram-wrap">
+                                        <ExamDiagram svg={schemeEntry.diagramSvg} />
+                                      </div>
+                                    )}
+                                  </div>
+
+                                  {q.orPrompt && schemeEntry.orModelAnswer && (
+                                    <div className="pt-2.5 border-t border-gray-400 space-y-1.5">
+                                      <p className="font-bold text-[11.5px] uppercase tracking-wide text-black">
+                                        OR Option (b) — Step Marks &amp; Model Answer
+                                      </p>
+                                      {schemeEntry.orStepMarks &&
+                                        schemeEntry.orStepMarks.length > 0 && (
+                                          <ul className="list-disc list-inside text-[11.5px] text-gray-900 space-y-0.5">
+                                            {schemeEntry.orStepMarks.map((st, sIdx) => (
+                                              <li key={sIdx}>
+                                                {st.label} <strong>[+{st.marks}m]</strong>
+                                              </li>
+                                            ))}
+                                          </ul>
+                                        )}
+                                      <p className="font-serif text-[12px] text-black whitespace-pre-line">
+                                        {schemeEntry.orModelAnswer}
+                                      </p>
+                                      {schemeEntry.orFinalAnswerValue && (
+                                        <p className="font-mono text-[11.5px] font-bold text-black">
+                                          Final Answer (OR): {schemeEntry.orFinalAnswerValue}
+                                        </p>
+                                      )}
+                                      {schemeEntry.orDiagramSvg && (
+                                        <div className="pt-1 exam-pdf-diagram-wrap">
+                                          <ExamDiagram svg={schemeEntry.orDiagramSvg} />
+                                        </div>
+                                      )}
                                     </div>
                                   )}
                                 </div>

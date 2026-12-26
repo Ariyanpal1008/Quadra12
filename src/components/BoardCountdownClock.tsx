@@ -458,24 +458,24 @@ export function BoardCountdownClock({
 
   const paceHint =
     remainingChapters === 0
-      ? 'All 50 NCERT chapters marked complete — lock in final paper revisions.'
+      ? 'All 50 chapters done.'
       : days > 0
-        ? `${remainingChapters} of ${totalChapters} chapters remaining across ${days} ${
+        ? `${remainingChapters}/${totalChapters} chapters left · ${days} ${
             days === 1 ? 'day' : 'days'
           }.`
-        : `${remainingChapters} of ${totalChapters} chapters remaining — exam bell hours.`;
+        : `${remainingChapters}/${totalChapters} chapters left.`;
 
   const headingText = customReached
-    ? 'Target custom exam date reached — switch back to the 2027 Date Sheet.'
+    ? 'Custom target reached.'
     : targetInfo.isCustom
-      ? `Countdown to Custom Target · ${targetInfo.formattedDate}.`
+      ? `Custom Target · ${targetInfo.formattedDate}.`
       : activeExamRunning
-        ? `${targetInfo.subjectLabel} (${targetInfo.subjectCode}) in progress now.`
+        ? `${targetInfo.subjectLabel} (${targetInfo.subjectCode}) live now.`
         : activeExamToday
-          ? `Exam Today: ${targetInfo.subjectLabel} (Code ${targetInfo.subjectCode}).`
+          ? `Today: ${targetInfo.subjectLabel} (${targetInfo.subjectCode}).`
           : days <= urgencyDays
-            ? `Next up: ${targetInfo.subjectLabel} (${targetInfo.subjectCode}) — Final ${urgencyDays}-day sprint.`
-            : `Next up: ${targetInfo.subjectLabel} (Code ${targetInfo.subjectCode}).`;
+            ? `Next: ${targetInfo.subjectLabel} (${targetInfo.subjectCode}) · Final ${urgencyDays}d.`
+            : `Next: ${targetInfo.subjectLabel} (${targetInfo.subjectCode}).`;
 
   return (
     <section
@@ -504,7 +504,7 @@ export function BoardCountdownClock({
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-q12-accent animate-pulse" />
               </span>
               <span className="tracking-[0.08em]">
-                Official CBSE Class XII Date Sheet 2027
+                CBSE Date Sheet 2027
               </span>
               <span aria-hidden="true" className="text-q12-muted">
                 ·
@@ -540,7 +540,7 @@ export function BoardCountdownClock({
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold q12-control-radius bg-q12-accent hover:bg-q12-accent-hover text-q12-accent-ink transition-colors whitespace-nowrap active:scale-[0.98]"
             >
               <Calendar className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
-              <span>View 2027 Date Sheet</span>
+              <span>Date Sheet</span>
             </button>
 
             <button
@@ -579,7 +579,7 @@ export function BoardCountdownClock({
                   <span>Countdown Schedule Mode</span>
                 </p>
                 <p className="text-xs text-q12-secondary">
-                  Official CBSE 2027 mode automatically advances from Physics (16 Feb) through Web Application (9 Apr) in IST. Set a custom override date if needed.
+                  Auto-advances in IST from Physics (16 Feb) to Web App (9 Apr).
                 </p>
               </div>
 
@@ -762,8 +762,8 @@ export function BoardCountdownClock({
 
               <p className="text-[11px] font-mono tabular-nums text-q12-muted">
                 {targetInfo.isCustom
-                  ? `${elapsedPercent}% of custom span · Custom date active`
-                  : `Auto-advances across all 8 CBSE 2027 dates in IST`}
+                  ? `${elapsedPercent}% elapsed`
+                  : 'IST · 8 CBSE 2027 exams'}
               </p>
             </div>
           </div>
@@ -798,7 +798,7 @@ export function BoardCountdownClock({
           <p className="text-xs text-q12-muted">
             {customReached
               ? 'Custom exam date reached.'
-              : 'Synced to Indian Standard Time (IST / UTC+5:30) · Auto-expires after 9 Apr 2027'}
+              : 'IST (UTC+5:30)'}
           </p>
 
           <div className="flex flex-wrap items-center gap-2.5">
@@ -808,7 +808,7 @@ export function BoardCountdownClock({
                 onClick={resetToOfficial2027DateSheet}
                 className="px-3 py-1.5 text-xs font-semibold q12-control-radius bg-q12-accent hover:bg-q12-accent-hover text-q12-accent-ink whitespace-nowrap"
               >
-                Reset to 2027 Date Sheet
+                Reset to 2027
               </button>
             )}
             <motion.button
@@ -818,7 +818,7 @@ export function BoardCountdownClock({
               onClick={onOpenTracker}
               className="px-3.5 py-2 text-xs font-medium q12-control-radius border border-q12-border bg-q12-subtle text-q12-ink hover:border-q12-accent transition-colors whitespace-nowrap"
             >
-              Finish Remaining Chapters
+              Open Tracker
             </motion.button>
             <motion.button
               type="button"
@@ -827,7 +827,7 @@ export function BoardCountdownClock({
               onClick={onOpenExamHall}
               className="px-3.5 py-2 text-xs font-semibold q12-control-radius bg-q12-btn hover:bg-q12-btn-hover text-q12-btn-ink transition-colors whitespace-nowrap"
             >
-              Test Yourself in Exam Hall
+              Open Exam Hall
             </motion.button>
           </div>
         </div>
@@ -848,7 +848,7 @@ export function BoardCountdownClock({
               exit={{opacity: 0}}
               transition={{duration: 0.18}}
               onClick={() => setDateSheetOpen(false)}
-              className="fixed inset-0 bg-q12-overlay backdrop-blur-xs"
+              className="fixed inset-0 bg-q12-overlay q12-modal-backdrop"
               aria-hidden="true"
             />
 
@@ -864,16 +864,16 @@ export function BoardCountdownClock({
               <div className="px-5 sm:px-6 py-4 border-b border-q12-border bg-q12-subtle flex items-start justify-between gap-4 shrink-0">
                 <div>
                   <p className="text-[11px] font-mono tracking-[0.1em] uppercase text-q12-accent">
-                    CBSE Class 12 Board Schedule · IST (UTC+5:30)
+                    CBSE Class 12 · IST
                   </p>
                   <h3
                     id="cbse-datesheet-modal-title"
                     className="mt-1 text-base sm:text-lg font-semibold text-q12-ink"
                   >
-                    Official CBSE 2027 Date Sheet
+                    2027 Date Sheet
                   </h3>
                   <p className="mt-0.5 text-xs text-q12-secondary">
-                    {scheduleState.completedCount} of {scheduleState.exams.length} exams completed · Updates automatically in real time
+                    {scheduleState.completedCount}/{scheduleState.exams.length} completed
                   </p>
                 </div>
 
@@ -980,7 +980,7 @@ export function BoardCountdownClock({
                   onClick={() => setDateSheetOpen(false)}
                   className="px-4 py-2 text-xs font-semibold q12-control-radius bg-q12-btn hover:bg-q12-btn-hover text-q12-btn-ink transition-colors"
                 >
-                  Close Date Sheet
+                  Close
                 </button>
               </div>
             </motion.div>

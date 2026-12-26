@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useState} from 'react';
+import {Suspense, lazy, useEffect, useMemo, useState} from 'react';
 import {AnimatePresence, motion} from 'motion/react';
 import {
   ArrowRight,
@@ -43,12 +43,17 @@ import {HardwareArtwork} from './HardwareArtworks';
 import {ChapterIllustration} from './ChapterIllustrations';
 import {ExamDiagram} from './ExamDiagrams';
 import {
-  APPLE_EASE,
   APPLE_SPRING,
   AnimatedNumber,
   KineticScrambleText,
 } from './FluidPrimitives';
 import {useRegisterBackLayer} from '../hooks/useNavigationHistory';
+import {ChunkErrorBoundary} from './ChunkErrorBoundary';
+import type {A4SheetMode} from './A4StudySheetModal';
+
+const A4StudySheetModal = lazy(() =>
+  import('./A4StudySheetModal').then((m) => ({default: m.A4StudySheetModal})),
+);
 
 interface SubjectTrackerSectionProps {
   selectedSubjectId?: SubjectId;
@@ -150,9 +155,19 @@ export function SubjectTrackerSection({
     }
   }, [initialChapterId]);
 
+  const [a4SheetState, setA4SheetState] = useState<{
+    open: boolean;
+    mode: A4SheetMode;
+    entries: {chapter: ChapterItem; bundle: ChapterStudyBundle}[];
+  }>({open: false, mode: 'formula', entries: []});
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        if (a4SheetState.open) {
+          setA4SheetState((prev) => ({...prev, open: false}));
+          return;
+        }
         setPreviewChapter(null);
         setStudyDrawerChapter(null);
         setShowSubjectSheetModal(false);
@@ -160,7 +175,7 @@ export function SubjectTrackerSection({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [a4SheetState.open]);
 
   useRegisterBackLayer(
     'tracker-subject-sheet',
@@ -173,6 +188,12 @@ export function SubjectTrackerSection({
     Boolean(studyDrawerChapter),
     studyDrawerChapter ? `#tracker/${activeSubjectId}/${studyDrawerChapter.id}` : null,
     () => setStudyDrawerChapter(null),
+  );
+  useRegisterBackLayer(
+    'tracker-a4-sheet',
+    a4SheetState.open,
+    `#tracker/${activeSubjectId}/a4-sheet`,
+    () => setA4SheetState((prev) => ({...prev, open: false})),
   );
   useRegisterBackLayer(
     'tracker-preview-diagram',
@@ -280,19 +301,17 @@ export function SubjectTrackerSection({
           <div>
             <div className="flex items-center gap-3 text-xs font-mono font-medium tracking-[0.12em] uppercase text-q12-accent">
               <span className="w-5 h-px bg-q12-accent shrink-0" aria-hidden="true" />
-              <span>CBSE Class 12 Syllabus · Study Library, Diagrams &amp; Chapter Matrix</span>
+              <span>CBSE Class 12 PCMB</span>
             </div>
             <h1
               id="tracker-heading"
               className="mt-2.5 text-2xl sm:text-3xl font-semibold tracking-tight text-q12-ink"
               style={{fontFamily: 'var(--font-display)'}}
             >
-              <KineticScrambleText text="PCMB Subject" accentTail="Tracker." intervalMs={11000} />
+              <KineticScrambleText text="Subject" accentTail="Tracker." intervalMs={11000} />
             </h1>
-            <p className="mt-2 text-sm sm:text-base text-q12-secondary max-w-[65ch]">
-              Check off completed chapters, inspect dedicated NCERT Formula, Derivation,
-              Reaction, Genetics &amp; Method sheets anytime (without auto-completing
-              chapters), and review past attempts directly per chapter.
+            <p className="mt-1.5 text-sm text-q12-secondary max-w-[60ch]">
+              50 NCERT chapters with formulas, derivations, diagrams, and progress checks.
             </p>
           </div>
 
@@ -320,31 +339,20 @@ export function SubjectTrackerSection({
 
         {/* 4 Subject Progress Cards */}
         <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {SUBJECTS.map((subject, idx) => {
+          {SUBJECTS.map((subject) => {
             const stats = getSubjectStats(subject.id);
             const isSelected = subject.id === activeSubjectId;
             return (
-              <motion.button
+              <button
                 key={subject.id}
                 type="button"
-                initial={{opacity: 0, y: 16}}
-                whileInView={{opacity: 1, y: 0}}
-                viewport={{once: true, amount: 0.08}}
-                whileHover={{y: -3}}
-                whileTap={{scale: 0.98}}
-                transition={{
-                  duration: 0.38,
-                  delay: idx * 0.05,
-                  ease: APPLE_EASE,
-                  y: APPLE_SPRING,
-                }}
                 onClick={() => {
                   setActiveSubjectId(subject.id);
                   setSearchQuery('');
                   onSelectSubject?.(subject.id);
                 }}
                 aria-pressed={isSelected}
-                className={`relative text-left p-4 q12-card-radius border transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-q12-accent ${
+                className={`relative overflow-hidden text-left p-4 q12-card-radius border transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-q12-accent ${
                   isSelected
                     ? 'bg-q12-accent-soft border-q12-accent '
                     : 'bg-q12-subtle border-q12-border hover:border-q12-accent/50'
@@ -399,7 +407,7 @@ export function SubjectTrackerSection({
                     }`}
                   />
                 </div>
-              </motion.button>
+              </button>
             );
           })}
         </div>
@@ -418,21 +426,20 @@ export function SubjectTrackerSection({
           <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-5">
             <div>
               <div className="flex flex-wrap items-center gap-2 text-xs text-q12-muted">
-                <span>Subject Code {activeSubject.code}</span>
+                <span>Code {activeSubject.code}</span>
                 <span aria-hidden="true">·</span>
                 <span className="tabular-nums">
-                  {activeSubject.chapters.length} Chapters &amp; Study Libraries
+                  {activeSubject.chapters.length} Chapters
                 </span>
                 <span aria-hidden="true">·</span>
                 <span className="tabular-nums">
-                  Theory {activeSubject.boardTheoryMarks}M + Practical{' '}
-                  {activeSubject.practicalMarks}M
+                  {activeSubject.boardTheoryMarks}M + {activeSubject.practicalMarks}M
                 </span>
                 <span aria-hidden="true">·</span>
                 {activeStats.isCompleted ? (
                   <span className="inline-flex items-center gap-1 font-semibold text-q12-success">
                     <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Section Completed</span>
+                    <span>Completed</span>
                   </span>
                 ) : (
                   <span>In Progress</span>
@@ -440,10 +447,10 @@ export function SubjectTrackerSection({
               </div>
 
               <h2
-                className="mt-2.5 text-2xl font-semibold tracking-tight text-q12-ink"
+                className="mt-2 text-2xl font-semibold tracking-tight text-q12-ink"
                 style={{fontFamily: 'var(--font-display)'}}
               >
-                {activeSubject.name} Overview &amp; Study Library
+                {activeSubject.name}
               </h2>
 
               <div className="mt-4 max-w-xl">
@@ -476,8 +483,7 @@ export function SubjectTrackerSection({
                   />
                 </div>
                 <p className="mt-2 text-xs text-q12-muted font-mono tabular-nums">
-                  Board Weightage Covered: {activeStats.totalMarksCovered} /{' '}
-                  {activeStats.totalMarks} Marks · Past Subject Attempts:{' '}
+                  Weightage: {activeStats.totalMarksCovered}/{activeStats.totalMarks}M · Attempts:{' '}
                   {pastAttemptsForSubject.length}
                 </p>
               </div>
@@ -574,78 +580,72 @@ export function SubjectTrackerSection({
               )}
             </AnimatePresence>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <p className="text-xs text-q12-muted">
-                Click Study Library on any chapter for formula sheets, derivations, diagrams &amp; practice solutions
-              </p>
-
-              <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+              <motion.button
+                type="button"
+                whileTap={{scale: 0.97}}
+                onClick={() => {
+                  setSheetChapterFilter('all');
+                  setSheetFocusSection('all');
+                  setShowSubjectSheetModal(true);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium q12-control-radius border border-q12-success/45 bg-q12-success-soft text-q12-success hover:bg-q12-success hover:text-white transition-colors whitespace-nowrap"
+              >
+                <Layers className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Study Sheets</span>
+              </motion.button>
+              {onOpenSubjectLab && (
                 <motion.button
                   type="button"
                   whileTap={{scale: 0.97}}
-                  onClick={() => {
-                    setSheetChapterFilter('all');
-                    setSheetFocusSection('all');
-                    setShowSubjectSheetModal(true);
-                  }}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium q12-control-radius border border-q12-success/45 bg-q12-success-soft text-q12-success hover:bg-q12-success hover:text-white transition-colors whitespace-nowrap"
+                  onClick={() => onOpenSubjectLab(activeSubject.id)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold q12-control-radius border border-q12-accent bg-q12-accent hover:bg-q12-accent-hover text-q12-accent-ink transition-colors whitespace-nowrap"
                 >
-                  <Layers className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Formula, Derivation &amp; Diagram Sheet</span>
+                  <FlaskConical className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Open Lab</span>
                 </motion.button>
-                {onOpenSubjectLab && (
-                  <motion.button
-                    type="button"
-                    whileTap={{scale: 0.97}}
-                    onClick={() => onOpenSubjectLab(activeSubject.id)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold q12-control-radius border border-q12-accent bg-q12-accent hover:bg-q12-accent-hover text-q12-accent-ink transition-colors whitespace-nowrap"
-                  >
-                    <FlaskConical className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Interactive Lab ({activeSubject.chapters.length})</span>
-                  </motion.button>
-                )}
-                {onOpenThreeLab && (
-                  <motion.button
-                    type="button"
-                    whileTap={{scale: 0.97}}
-                    onClick={() => onOpenThreeLab(activeSubject.id)}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium q12-control-radius border border-q12-accent/40 bg-q12-accent-soft text-q12-accent hover:bg-q12-accent hover:text-q12-accent-ink transition-colors whitespace-nowrap"
-                  >
-                    <Box className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>3D Lab Model</span>
-                  </motion.button>
-                )}
+              )}
+              {onOpenThreeLab && (
                 <motion.button
                   type="button"
                   whileTap={{scale: 0.97}}
-                  onClick={() => onEnterExamHallForSubject(activeSubject.id)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium q12-control-radius border border-q12-border bg-q12-subtle text-q12-ink hover:border-q12-accent/50 whitespace-nowrap"
+                  onClick={() => onOpenThreeLab(activeSubject.id)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium q12-control-radius border border-q12-accent/40 bg-q12-accent-soft text-q12-accent hover:bg-q12-accent hover:text-q12-accent-ink transition-colors whitespace-nowrap"
                 >
-                  <FileText className="w-3.5 h-3.5" />
-                  <span>Examination Hall</span>
+                  <Box className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>3D Model</span>
                 </motion.button>
-                {!activeStats.isCompleted ? (
-                  <motion.button
-                    type="button"
-                    whileTap={{scale: 0.97}}
-                    onClick={() => onMarkSubjectComplete(activeSubject.id)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-q12-accent-ink bg-q12-btn hover:bg-q12-btn-hover q12-control-radius transition-colors whitespace-nowrap shrink-0"
-                  >
-                    <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Mark All Complete</span>
-                  </motion.button>
-                ) : (
-                  <motion.button
-                    type="button"
-                    whileTap={{scale: 0.97}}
-                    onClick={() => onResetSubject(activeSubject.id)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-q12-secondary bg-q12-subtle border border-q12-border hover:text-q12-ink q12-control-radius transition-colors whitespace-nowrap shrink-0"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Reset Subject</span>
-                  </motion.button>
-                )}
-              </div>
+              )}
+              <motion.button
+                type="button"
+                whileTap={{scale: 0.97}}
+                onClick={() => onEnterExamHallForSubject(activeSubject.id)}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium q12-control-radius border border-q12-border bg-q12-subtle text-q12-ink hover:border-q12-accent/50 whitespace-nowrap"
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span>Exam Hall</span>
+              </motion.button>
+              {!activeStats.isCompleted ? (
+                <motion.button
+                  type="button"
+                  whileTap={{scale: 0.97}}
+                  onClick={() => onMarkSubjectComplete(activeSubject.id)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-q12-accent-ink bg-q12-btn hover:bg-q12-btn-hover q12-control-radius transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Complete All</span>
+                </motion.button>
+              ) : (
+                <motion.button
+                  type="button"
+                  whileTap={{scale: 0.97}}
+                  onClick={() => onResetSubject(activeSubject.id)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-q12-secondary bg-q12-subtle border border-q12-border hover:text-q12-ink q12-control-radius transition-colors whitespace-nowrap shrink-0"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Reset</span>
+                </motion.button>
+              )}
             </div>
           </div>
         </div>
@@ -659,10 +659,10 @@ export function SubjectTrackerSection({
               className="text-xl sm:text-2xl font-semibold tracking-tight text-q12-ink"
               style={{fontFamily: 'var(--font-display)'}}
             >
-              {activeSubject.name} Chapter Checklist &amp; Study Sheets
+              {activeSubject.name} Chapters
             </h2>
-            <p className="mt-1 text-xs text-q12-muted">
-              {activeSubject.chapters.length} NCERT chapters · Opening study sheets never marks a chapter complete automatically
+            <p className="mt-0.5 text-xs text-q12-muted">
+              {activeSubject.chapters.length} NCERT chapters
             </p>
           </div>
 
@@ -708,12 +708,8 @@ export function SubjectTrackerSection({
               ).length;
 
               return (
-                <motion.div
+                <div
                   key={chapter.id}
-                  initial={{opacity: 0, y: 12}}
-                  whileInView={{opacity: 1, y: 0}}
-                  viewport={{once: true, amount: 0.04}}
-                  transition={{duration: 0.28, ease: APPLE_EASE}}
                   className={`flex flex-col lg:flex-row lg:items-center justify-between gap-4 px-5 sm:px-6 py-4 transition-colors duration-150 ${
                     isDone
                       ? 'bg-q12-subtle/75'
@@ -830,7 +826,7 @@ export function SubjectTrackerSection({
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium q12-control-radius border border-q12-success/45 bg-q12-success-soft text-q12-success hover:bg-q12-success hover:text-white transition-colors whitespace-nowrap"
                       >
                         <FlaskConical className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Interactive Lab</span>
+                        <span>Lab</span>
                       </button>
                     )}
                     {bundle && (
@@ -843,7 +839,7 @@ export function SubjectTrackerSection({
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium q12-control-radius border border-q12-accent/40 bg-q12-accent-soft text-q12-accent hover:bg-q12-accent hover:text-q12-accent-ink transition-colors whitespace-nowrap"
                       >
                         <BookOpen className="w-3.5 h-3.5" />
-                        <span>Study Sheets &amp; Diagrams</span>
+                        <span>Study Sheets</span>
                       </button>
                     )}
 
@@ -878,7 +874,7 @@ export function SubjectTrackerSection({
                       {isDone ? 'Undo' : 'Mark Done'}
                     </motion.button>
                   </div>
-                </motion.div>
+                </div>
               );
             })}
           </div>
@@ -893,7 +889,7 @@ export function SubjectTrackerSection({
             animate={{opacity: 1}}
             exit={{opacity: 0}}
             transition={{duration: 0.18}}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-q12-overlay backdrop-blur-xs p-3 sm:p-6 overflow-y-auto"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-q12-overlay q12-modal-backdrop p-3 sm:p-6 overflow-y-auto"
             onClick={() => setStudyDrawerChapter(null)}
             role="dialog"
             aria-modal="true"
@@ -917,13 +913,26 @@ export function SubjectTrackerSection({
                     className="mt-0.5 text-lg font-semibold text-q12-ink"
                     style={{fontFamily: 'var(--font-display)'}}
                   >
-                    {studyDrawerChapter.title} — Study Reference Sheets
+                    {studyDrawerChapter.title}
                   </h2>
-                  <p className="mt-1 text-xs text-q12-secondary">
-                    Dedicated formula sheets, complete derivations, and diagrams (Study Notes, not a question paper · Status: {studyStatusMap[studyDrawerChapter.id] ?? (completedChapters[studyDrawerChapter.id] ? 'Completed' : 'Not Started')}).
-                  </p>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setA4SheetState({
+                        open: true,
+                        mode: drawerTab === 'derivations' ? 'derivation' : 'formula',
+                        entries: [
+                          {chapter: studyDrawerChapter, bundle: activeStudyBundle},
+                        ],
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold q12-control-radius border border-q12-accent/40 bg-q12-accent-soft text-q12-accent hover:opacity-90 transition-colors whitespace-nowrap"
+                  >
+                    <Printer className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>A4 Sheet</span>
+                  </button>
                   {onOpenInteractiveLab && (
                     <button
                       type="button"
@@ -935,7 +944,7 @@ export function SubjectTrackerSection({
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold q12-control-radius bg-q12-success hover:opacity-90 text-q12-accent-ink transition-colors whitespace-nowrap"
                     >
                       <FlaskConical className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Launch Interactive Lab</span>
+                      <span>Open Lab</span>
                     </button>
                   )}
                   <button
@@ -960,7 +969,7 @@ export function SubjectTrackerSection({
                   }`}
                 >
                   <FlaskConical className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Formula Sheet ({activeBundleFormulaCount})</span>
+                  <span>Formulas ({activeBundleFormulaCount})</span>
                 </button>
                 <button
                   type="button"
@@ -972,7 +981,7 @@ export function SubjectTrackerSection({
                   }`}
                 >
                   <Layers className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Derivation Sheet ({activeBundleDerivations.length})</span>
+                  <span>Derivations ({activeBundleDerivations.length})</span>
                 </button>
                 <button
                   type="button"
@@ -984,7 +993,7 @@ export function SubjectTrackerSection({
                   }`}
                 >
                   <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Diagrams &amp; Graphs ({activeStudyBundle.diagramIds.length})</span>
+                  <span>Diagrams ({activeStudyBundle.diagramIds.length})</span>
                 </button>
                 <button
                   type="button"
@@ -996,7 +1005,7 @@ export function SubjectTrackerSection({
                   }`}
                 >
                   <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Practice Qs ({activeChapterQuestions.length})</span>
+                  <span>Questions ({activeChapterQuestions.length})</span>
                 </button>
               </div>
 
@@ -1004,10 +1013,7 @@ export function SubjectTrackerSection({
                 {drawerTab === 'formulas' && (
                   <div className="space-y-4">
                     <div className="p-3.5 q12-card-radius border border-q12-border bg-q12-subtle">
-                      <p className="text-[11px] font-mono uppercase tracking-wider text-q12-success">
-                        Formula &amp; Concept Reference Sheet · Study Revision
-                      </p>
-                      <p className="mt-1 text-xs sm:text-sm text-q12-secondary leading-relaxed">
+                      <p className="text-xs sm:text-sm text-q12-secondary leading-relaxed">
                         {activeStudyBundle.summary}
                       </p>
                     </div>
@@ -1187,14 +1193,6 @@ export function SubjectTrackerSection({
 
                 {drawerTab === 'derivations' && (
                   <div className="space-y-4">
-                    <div className="p-3.5 q12-card-radius border border-q12-border bg-q12-subtle">
-                      <p className="text-[11px] font-mono uppercase tracking-wider text-q12-accent">
-                        Step-by-Step Derivation Sheet · Not a Question Paper
-                      </p>
-                      <p className="mt-1 text-xs text-q12-secondary">
-                        Complete worked textbook derivations with given geometry/setup, physical/mathematical principles, intermediate steps, boxed final result, special cases, and graph interpretation.
-                      </p>
-                    </div>
 
                     {activeBundleDerivations.length > 0 ? (
                       activeBundleDerivations.map((deriv, dIdx) => (
@@ -1409,7 +1407,7 @@ export function SubjectTrackerSection({
             animate={{opacity: 1}}
             exit={{opacity: 0}}
             transition={{duration: 0.18}}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-q12-overlay backdrop-blur-xs p-2 sm:p-6 overflow-y-auto"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-q12-overlay q12-modal-backdrop p-2 sm:p-6 overflow-y-auto"
             onClick={() => setShowSubjectSheetModal(false)}
             role="dialog"
             aria-modal="true"
@@ -1423,31 +1421,42 @@ export function SubjectTrackerSection({
               onClick={(e) => e.stopPropagation()}
               className="relative w-full max-w-5xl max-h-[92vh] flex flex-col bg-q12-surface border border-q12-border q12-card-radius shadow-2xl overflow-hidden"
             >
-              <div className="px-6 py-4.5 border-b border-q12-border bg-q12-subtle flex flex-wrap items-start justify-between gap-4 shrink-0">
+              <div className="px-6 py-4 border-b border-q12-border bg-q12-subtle flex flex-wrap items-center justify-between gap-4 shrink-0">
                 <div>
                   <p className="text-xs font-mono text-q12-success">
-                    {activeSubject.name} (Code {activeSubject.code}) · Study Reference Sheet (Not a Question Paper)
+                    {activeSubject.name} · Code {activeSubject.code} · {activeSubject.chapters.length} Chapters
                   </p>
                   <h2
                     id="subject-sheet-modal-title"
                     className="mt-0.5 text-lg sm:text-xl font-bold text-q12-ink"
                     style={{fontFamily: 'var(--font-display)'}}
                   >
-                    {activeSubject.name} Complete Formula, Derivation &amp; Diagram Sheet
+                    {activeSubject.name} Study Sheets
                   </h2>
-                  <p className="mt-1 text-xs text-q12-secondary">
-                    All {activeSubject.chapters.length} NCERT chapters organised by formulas, step-by-step derivations, and labelled diagrams &amp; graphs.
-                  </p>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <button
                     type="button"
-                    onClick={() => window.print()}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold q12-control-radius border border-q12-border bg-q12-surface text-q12-ink hover:border-q12-accent whitespace-nowrap transition-colors"
+                    onClick={() => {
+                      const validEntries = subjectSheetEntries.filter(
+                        (e): e is {chapter: ChapterItem; bundle: ChapterStudyBundle} =>
+                          Boolean(e.bundle),
+                      );
+                      if (validEntries.length === 0) return;
+                      setA4SheetState({
+                        open: true,
+                        mode:
+                          sheetFocusSection === 'derivations'
+                            ? 'derivation'
+                            : 'formula',
+                        entries: validEntries,
+                      });
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold q12-control-radius bg-q12-accent text-q12-accent-ink hover:opacity-90 whitespace-nowrap transition-colors"
                   >
                     <Printer className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Print / Save PDF</span>
+                    <span>A4 Sheet</span>
                   </button>
                   <button
                     type="button"
@@ -1704,7 +1713,7 @@ export function SubjectTrackerSection({
             animate={{opacity: 1}}
             exit={{opacity: 0}}
             transition={{duration: 0.18}}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-q12-overlay backdrop-blur-xs p-4 sm:p-6"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-q12-overlay q12-modal-backdrop p-4 sm:p-6"
             onClick={() => setPreviewChapter(null)}
             role="dialog"
             aria-modal="true"
@@ -1764,7 +1773,7 @@ export function SubjectTrackerSection({
                         className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold q12-control-radius border border-q12-success/40 bg-q12-success-soft text-q12-success"
                       >
                         <FlaskConical className="w-3.5 h-3.5" />
-                        <span>Interactive Lab</span>
+                        <span>Lab</span>
                       </button>
                     )}
                     <button
@@ -1778,7 +1787,7 @@ export function SubjectTrackerSection({
                       className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold q12-control-radius border border-q12-accent/40 bg-q12-accent-soft text-q12-accent"
                     >
                       <BookOpen className="w-3.5 h-3.5" />
-                      <span>Open Study Sheets</span>
+                      <span>Study Sheets</span>
                     </button>
                     <button
                       type="button"
@@ -1790,8 +1799,8 @@ export function SubjectTrackerSection({
                       }`}
                     >
                       {completedChapters[previewChapter.id]
-                        ? 'Completed (Click to Undo)'
-                        : 'Mark Chapter Completed'}
+                        ? 'Completed'
+                        : 'Mark Done'}
                     </button>
                   </div>
                 </div>
@@ -1800,6 +1809,20 @@ export function SubjectTrackerSection({
           </motion.div>
         )}
       </AnimatePresence>
+
+      {a4SheetState.open && (
+        <ChunkErrorBoundary fallbackLabel="A4 Study Sheet">
+          <Suspense fallback={null}>
+            <A4StudySheetModal
+              isOpen={a4SheetState.open}
+              subject={activeSubject}
+              entries={a4SheetState.entries}
+              initialMode={a4SheetState.mode}
+              onClose={() => setA4SheetState((prev) => ({...prev, open: false}))}
+            />
+          </Suspense>
+        </ChunkErrorBoundary>
+      )}
     </section>
   );
 }

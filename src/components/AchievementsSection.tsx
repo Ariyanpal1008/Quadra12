@@ -125,24 +125,24 @@ export function AchievementsTriggerCard({
           {/* Left: Kicker, Title & Live Summary */}
           <div className="space-y-1.5 min-w-0">
             <p className="text-xs font-mono uppercase tracking-[0.14em] text-q12-accent">
-              Milestones &amp; Badges
+              Badges
             </p>
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <h2
                 id="overview-achievements-heading"
                 className="text-xl sm:text-2xl font-semibold tracking-tight text-q12-ink"
               >
-                My Achievements
+                Achievements
               </h2>
               <span className="text-xs font-mono tabular-nums text-q12-muted">
-                {unlockedCount} / {totalBadges} Unlocked
+                {unlockedCount}/{totalBadges}
               </span>
             </div>
             <p className="text-xs sm:text-sm text-q12-secondary">
-              Today&apos;s sprint: {stats.todayChaptersCount}/3 chapters (Quick Learner) ·{' '}
+              Today: {stats.todayChaptersCount}/3 chapters ·{' '}
               {stats.bestExamPercentage > 90
-                ? 'Exam Ready (>90%) unlocked'
-                : 'Score >90% on a sample paper for Exam Ready'}
+                ? 'Exam Ready unlocked'
+                : 'Score >90% for Exam Ready'}
             </p>
           </div>
 
@@ -164,7 +164,7 @@ export function AchievementsTriggerCard({
             </div>
 
             <span className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold q12-control-radius bg-q12-btn text-q12-btn-ink group-hover:bg-q12-accent group-hover:text-q12-accent-ink transition-colors whitespace-nowrap shrink-0">
-              <span>View Achievements</span>
+              <span>View Badges</span>
               <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
             </span>
           </div>
@@ -238,7 +238,7 @@ export function AchievementsModal({
               exit={{opacity: 0}}
               transition={{duration: 0.2}}
               onClick={onClose}
-              className="fixed inset-0 bg-q12-overlay backdrop-blur-xs"
+              className="fixed inset-0 bg-q12-overlay q12-modal-backdrop"
               aria-hidden="true"
             />
 
@@ -258,13 +258,13 @@ export function AchievementsModal({
                 </div>
                 <div className="min-w-0">
                   <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-q12-accent">
-                    Milestones &amp; Badges
+                    Badges
                   </p>
                   <h2
                     id="achievements-modal-title"
                     className="text-lg sm:text-xl font-semibold tracking-tight text-q12-ink truncate"
                   >
-                    My Achievements · {unlockedCount} / {totalBadges}
+                    Achievements · {unlockedCount}/{totalBadges}
                   </h2>
                 </div>
               </div>
@@ -280,7 +280,7 @@ export function AchievementsModal({
                     className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold q12-control-radius border border-q12-accent/40 bg-q12-accent-soft text-q12-accent hover:bg-q12-accent hover:text-q12-accent-ink transition-colors"
                   >
                     <Box className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
-                    <span className="hidden sm:inline">Inspect 3D Trophy</span>
+                    <span className="hidden sm:inline">3D Trophy</span>
                     <span className="sm:hidden">3D</span>
                   </button>
                 )}
@@ -415,8 +415,8 @@ export function AchievementsModal({
                 <div className="bg-q12-surface border border-q12-border q12-card-radius p-8 text-center">
                   <p className="text-sm font-medium text-q12-ink">
                     {filter === 'unlocked'
-                      ? 'No badges unlocked yet — complete a chapter or submit a sample paper to earn your first seal.'
-                      : 'Every single badge is unlocked — your Quadra 12 honour roll is complete.'}
+                      ? 'No badges unlocked yet.'
+                      : 'All badges unlocked.'}
                   </p>
                   <button
                     type="button"
